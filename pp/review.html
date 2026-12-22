@@ -655,10 +655,23 @@ var TOUR = [
   { t: '[data-rt="sc"]', h: 'Score the six competencies', p: 'Score each man against the proof he named. Your scores average with the other facilitators\', and the pitch judges score the elevator pitch.', x: 'When the scores are in, Release sends him his results by email.' },
   { t: '[data-rt="rs"]', h: 'Know who needs a nudge', p: 'See who has signed in, who has never signed in and who has gone quiet. The lead facilitator can add or remove men and email sign-in links.', x: 'You also get a "Who may need a nudge" list in the 8 PM digest. Replay this tour anytime from <b>Take the tour</b> at the bottom of the page.' }
 ];
+/* Cohort 2 onward: the facilitator tour covers what is new, in the order of a program day. */
+var TOUR1 = TOUR, TOURN = [
+  { t: '.cohsw', h: 'Check the cohort first', p: 'Everything on the page follows the cohort picked here. Make sure it is right before you approve, score or take attendance.' },
+  { t: '[data-rt="db"]', h: 'Start on your dashboard', p: 'Everything that needs you is here: the next session, what is waiting for review, attendance and each man\'s credential progress. Your work saves under your name, so always use your own link.' },
+  { t: '[data-rt="at"]', h: 'Take attendance early', p: 'Mark everyone within the first 15 minutes. The hub uses it to tell the team who is missing, so someone can reach out right away.' },
+  { t: '[data-rt="ch"]', h: 'Verify daily check-ins', p: 'Check each man\'s proof, then verify it or send it back with a note. Points count on the leaderboard after you verify them.' },
+  { t: '[data-rt="pp"]', h: 'Review Proof Packets daily', p: 'Men with pieces waiting are listed first. Check a piece against the standards, then Approve or Request Changes with a short note. The credential depends on all eight, so clear these before 8 PM.' },
+  { t: '[data-rt="su"]', h: 'Answer questions', p: 'Every Get Help question lands here. Try to answer within 24 hours. Your reply goes to his email and shows in his hub.' },
+  { t: '[data-rt="sc"]', h: 'Score the six competencies', p: 'Score each man against the proof he named. When the scores are in, Release emails him his results.' },
+  { t: '[data-rt="in"]', h: 'Learn from every session', p: 'Show the User Reviews QR code from here at the end of each day, then file your Release Notes within two days. Put ideas for the next cohort in the Change Log.' },
+  { t: '[data-rt="rs"]', h: 'Know your men', p: 'See who is ready for Day One, balance the pods, and follow each pod\'s build board.', x: 'Want this again? Tap <b>Take the tour</b> at the bottom of the page.' }
+];
+function tourPick() { TOUR = PP_CO && PP_CO !== 'c1' ? TOURN.filter(function (s) { return document.querySelector(s.t); }) : TOUR1; }
 var TI = -1;
-function tourKey() { return 'bmaiFacTour3:' + (WHO ? (WHO.first + WHO.last) : ''); }
+function tourKey() { return (PP_CO && PP_CO !== 'c1' ? 'bmaiFacTour:' + PP_CO + ':' : 'bmaiFacTour3:') + (WHO ? (WHO.first + WHO.last) : ''); }
 function tourMaybe() { if (TI < 0 && WHO && !ppStore(tourKey())) setTimeout(function () { if (TI < 0 && !ppStore(tourKey())) tourStart(); }, 600); }
-function tourStart() { if (TI >= 0) return; window.scrollTo({ top: 0 }); TI = 0; tourShow(); window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace); document.addEventListener('keydown', tourKeys); }
+function tourStart() { if (TI >= 0) return; window.scrollTo({ top: 0 }); tourPick(); TI = 0; tourShow(); window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace); document.addEventListener('keydown', tourKeys); }
 function tourEnd() { ppStore(tourKey(), String(Date.now())); TI = -1; var o = document.getElementById('tour'); if (o) o.remove(); window.removeEventListener('resize', tourPlace); window.removeEventListener('scroll', tourPlace); document.removeEventListener('keydown', tourKeys); }
 function tourKeys(e) { if (e.key === 'Escape') tourEnd(); }
 function tourShow() {

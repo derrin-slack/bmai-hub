@@ -49,8 +49,8 @@ function calSet(m) {
     acad: 'and get ready for ' + (c.back || 'the next session') + '.', l1: 'Days 1 and 2', l1t: 'Labs from Days 1 and 2', l1x: 'Meet the four AI characters, put them on trial with one prompt, then write two lines and a bullet.', l2: 'Day ' + (c.backN || 3), l2t: 'Day ' + (c.backN || 3) + ' Labs', l2x: 'Your delegation map and your portfolio project.',
     bonusOpen: 'Opens ' + c.last + ' at ' + c.start + '.', bonusDue: 'Due ' + c.finish, d32: 'Due ' + c.due32, d34: 'Pick a job posting, write a summary line and one project bullet, then read it aloud.' + (c.four ? ' Due ' + c.four + '.' : ''), k34: 'Homework' + (c.four ? ' | Due ' + c.four : ''), s34: c.lastDay + ' we use them for the interview question.',
     new3: '2 new labs', open3: c.back2 ? 'Open in the room ' + c.back2 : 'Open in the room', calWd: c.back.slice(0, 3).toUpperCase(), calN: c.backNum, bring: 'Bring them on ' + (c.back || 'Day 3'), start3: 'We start Day ' + (c.backN || 3) + ' with what you found.', bring3: 'Bring what you found to Day ' + (c.backN || 3) + '.', line3: 'Optional: one line to bring to Day ' + (c.backN || 3),
-    refl: c.backDate, reflQ: '3. Day ' + (c.backN || 3) + ' reflection: What did I build today that I will use on Monday?', asst: 'Optional lab: I set up my own assistant', cast: '', in32: 'Build one real thing. Scope it with your partner, build it, show him for 60 seconds, then name the one thing you still need to learn.', show32: c.lastDay + ' we show projects in the room.', lk: 'Opens ' + c.lastLong, dl: '', labT: 'Four steps, about 95 minutes in all', s24: 'Then Labs 2.4 and 3.4', s24x: ' Then write two lines and a bullet for a real job.', wb: 'Meet the Characters page', five: 'come from your five rules (Proof Packet piece 4).', score: 'Same 3, 2, 1 scale we use in the room.' };
-  LAB_OPENS = { '32': c.labs['32'], '33': c.labs['33'], '34': '', '36': c.labs['36'] };
+    refl: c.backDate, reflQ: '3. Day ' + (c.backN || 3) + ' reflection: What did I build today that I will use on Monday?', asst: 'Optional lab: I set up my own assistant', cast: '', in32: 'Build one real thing. Scope it with your partner, build it, show him for 60 seconds, then name the one thing you still need to learn.', show32: c.lastDay + ' we show projects in the room.', lk: 'Opens ' + c.lastLong, tourK: 'New here? | 60 seconds', tourP: 'See where your labs, Proof Packet and daily check-in live, and how to get help. Come back any time.', dl: '', labT: 'Four steps, about 95 minutes in all', s24: 'Then Labs 2.4 and 3.4', s24x: ' Then write two lines and a bullet for a real job.', wb: 'Meet the Characters page', five: 'come from your five rules (Proof Packet piece 4).', score: 'Same 3, 2, 1 scale we use in the room.' };
+  LAB_OPENS = c.labs;
 }
 function ppToday() { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Indiana/Indianapolis' }); }
 var HIDE_FROM = 0;
@@ -141,10 +141,23 @@ var TOUR = [
   { t: '#dbProfile', h: 'Your profile', p: 'Your work, your lab partner and your milestones. Tap Edit my profile to add your photo and LinkedIn.' },
   { t: 'RES', h: 'Help is one tap away', p: 'Download your Road Map and Checklist here. Stuck? Tap Get Help and your facilitators answer, usually the same day.', x: 'Want this tour again? Tap <b>Start the tour</b> on your dashboard.' }
 ];
+/* Cohort 2 onward: every man is new to the hub, so the tour starts from zero and follows the way his week works. */
+function tourNew() {
+  var c = CW.c, went = c.enrollDay && ppToday() > c.enrollDay;
+  return [
+    { t: '#dbHero', h: 'Welcome to your hub', p: 'This is home base for all four days and the week between. Not sure what to do? Your next move is always right here at the top.' },
+    { t: '#tabs [data-tab="lb"]', h: 'Your labs', p: 'Each lab you finish adds 40 points, and your answers save as you type. What we do in class, like the build challenge, is here too and opens that day.' },
+    { t: '#tabs [data-tab="pp"]', h: 'Your Proof Packet', p: 'Eight pieces that show what you can do. Send each one to a facilitator for approval.' + (c.four ? ' Four are due ' + c.four + ', so start there.' : '') },
+    { t: '#tabs [data-tab="ck"]', h: 'Check in every day', p: 'Two minutes: what you finished, one photo or link, and one thing you learned. Check in by 8 PM to count that day.' },
+    { t: '#dbSearch', h: 'Search the hub', p: 'Type what you need, like Lab 2.4 or Coursera, and go straight to it. Nothing found? One tap sends it to a facilitator.' },
+    { t: '#dbCreds', h: 'What you are working toward', p: 'Gold is your BMAI credential, and the goal is to earn it by Day ' + c.lastN + '. Teal is your Google certificate, due ' + c.finish + '. Striped means a facilitator has it. Solid means approved.' },
+    { t: 'RES', h: 'Help is one tap away', p: 'Stuck on anything? Tap Get Help and a facilitator answers, usually the same day.', x: 'Want this again? Tap <b>Start the tour</b> on your dashboard.' }
+  ].filter(function (s) { return s.t === 'RES' || document.querySelector(s.t); });
+}
 var TI = -1;
-function tourKey() { return 'bmaiTour2:' + (ME ? (ME.first + ME.last) : ''); }
+function tourKey() { return (CW ? 'bmaiTour:' + CW.c.name + ':' : 'bmaiTour2:') + (ME ? (ME.first + ME.last) : ''); }
 function tourMaybe() { if (TI < 0 && !ppStore(tourKey())) setTimeout(function () { if (VIEW === 'db' && TI < 0) tourStart(); }, 500); }
-function tourStart() { if (VIEW !== 'db' || !document.getElementById('dbHero')) { if (VIEW !== 'db') go('db'); setTimeout(tourStart, 700); return; } window.scrollTo({ top: 0 }); TI = 0; tourShow(); window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace, { passive: true }); document.addEventListener('keydown', tourKeys); }
+function tourStart() { if (VIEW !== 'db' || !document.getElementById('dbHero')) { if (VIEW !== 'db') go('db'); setTimeout(tourStart, 700); return; } window.scrollTo({ top: 0 }); if (CW) TOUR = tourNew(); TI = 0; tourShow(); window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace, { passive: true }); document.addEventListener('keydown', tourKeys); }
 function tourEnd() { ppStore(tourKey(), String(Date.now())); TI = -1; var o = document.getElementById('tour'); if (o) o.remove(); window.removeEventListener('resize', tourPlace); window.removeEventListener('scroll', tourPlace); document.removeEventListener('keydown', tourKeys); }
 function tourKeys(e) { if (e.key === 'Escape') tourEnd(); }
 function tourEl(s) {
@@ -399,7 +412,7 @@ function dbRender() {
     '<section class="dsh-tour" id="dbTour"><svg viewBox="0 0 360 150" role="img" aria-label="A map of the hub with a dotted route and five numbered stops"><rect x="20" y="22" width="90" height="52" rx="4" fill="#2d2924"/><rect x="135" y="14" width="90" height="60" rx="4" fill="#2d2924"/><rect x="250" y="30" width="90" height="44" rx="4" fill="#2d2924"/><rect x="40" y="94" width="120" height="40" rx="4" fill="#2d2924"/><rect x="190" y="92" width="140" height="44" rx="4" fill="#2d2924"/>' +
     '<path d="M48 52 C 100 60, 140 30, 180 44 S 280 60, 296 52 S 250 118, 230 112 S 120 130, 96 114" fill="none" stroke="#ffbb00" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>' +
     [[48, 52, '#ffbb00', 1], [180, 44, '#45c4a8', 2], [296, 52, '#45c4a8', 3], [230, 112, '#45c4a8', 4], [96, 114, '#45c4a8', 5]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="11" fill="' + c[2] + '"/><text x="' + c[0] + '" y="' + (c[1] + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#14110f" font-family="Arial">' + c[3] + '</text>'; }).join('') + '</svg>' +
-    '<div class="in"><div class="eyebrow" style="color:#ffbb00">New look | 60 seconds</div><h2>Take the tour</h2><p>Your dashboard, your progress, search and where everything lives now. Come back any time.</p><div><button class="btn gold" data-tour="1">Start the tour</button></div></div></section></div></div>';
+    '<div class="in"><div class="eyebrow" style="color:#ffbb00">' + W('tourK', 'New look | 60 seconds') + '</div><h2>Take the tour</h2><p>' + W('tourP', 'Your dashboard, your progress, search and where everything lives now. Come back any time.') + '</p><div><button class="btn gold" data-tour="1">Start the tour</button></div></div></section></div></div>';
   h += supCard();
   app.innerHTML = tabbar() + '<div class="wrap">' + h + '</div>'; bindShell();
   document.getElementById('dbNextBtn').onclick = function () { go(nx.go, nx.k); };
@@ -1217,6 +1230,9 @@ var CHARS = [['The All-Rounder', 'ChatGPT', '#0f6b58', 'you need a first draft o
 var LAB = null, LABN = '23';
 function labView(n) {
   LABN = n; if (!HUB) return loadHub(function () { labView(n); });
+  if (CW && HUB.labOpen && HUB.labOpen[n] === false) { /* a saved link or a search never opens a lab early */
+    app.innerHTML = tabbar() + '<div class="wrap"><section class="box lockcard"><div class="ic">' + ICON.lock.replace(/14/g, '28') + '</div><div class="eyebrow" style="margin-top:14px">' + (n === '36' ? 'Bonus lab' : 'Lab ' + n.charAt(0) + '.' + n.charAt(1)) + '</div><h1 style="font-size:30px;margin-top:4px">This lab isn\u2019t open yet</h1><p class="sub" style="margin:8px auto 0">It opens ' + ppEsc(LAB_OPENS[n] || 'in the room') + '.</p><div class="row" style="justify-content:center;margin-top:20px"><button class="btn gold" data-go="lb">See Labs</button></div></section></div>'; bindShell(); return;
+  }
   LAB = HUB.labs['l' + n] || { f: {}, files: [] };
   var f = LAB.f || {}, done = LAB.done, v = function (k) { return ppEsc(f[k] || ''); };
   var toolSel = function (id, label, cur) { return '<div><label for="' + id + '">' + label + '</label><select id="' + id + '" data-lf="' + id + '"><option value="">Pick a tool</option>' + PP_TOOLS.map(function (t) { return '<option' + (cur === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>'; };
