@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="pp.css?v=9">
-<script src="pp-common.js?v=8"></script>
+<script src="pp-common.js?v=11"></script>
 <style>
 .lw{max-width:1140px;margin:0 auto;padding:26px 24px 60px;font-size:16px;line-height:23px}
 .lw h1{margin:0;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:34px;line-height:40px}
@@ -100,9 +100,30 @@ function openCard() {
   var d = R.status === 'draft', o = R.status === 'open';
   return '<section class="lwcard" style="margin-top:20px"><div class="lwhead"><h2>' + (o ? ppEsc(R.name) + ' is open' : 'Open ' + ppEsc(R.name)) + '</h2><span class="lwpill' + (o ? ' ok' : '') + '">' + (o ? 'Open' : d ? 'Draft' : 'Closed') + '</span></div><p style="margin:0">' + (o ? 'The join link works, approved men get their keys, and team reminders go out by role. Going back to draft pauses all of that and keeps everyone\u2019s work.' : 'Opening turns on the join link, sends a key to each man you approve, starts team reminders by role, and starts his study emails on schedule. Until then, the hub emails no participant.') + '</p>' + (!o && HUB.length ? '<p style="margin:0"><b>' + HUB.length + (HUB.length === 1 ? ' answer is' : ' answers are') + ' still needed first.</b></p>' : '') + '<div class="lwyn"><button type="button" class="btn ' + (o ? 'line' : 'gold') + '" id="coop" data-op="' + (o ? 'draft' : 'open') + '"' + (!o && HUB.length ? ' disabled' : '') + '>' + (o ? 'Back to Draft' : 'Open Cohort') + '</button><a class="btn line" style="display:inline-flex;align-items:center;text-decoration:none" href="review.html?tab=roster&sub=ready&co=' + R.id + '">Join Link</a></div></section>';
 }
+var NX = null;
+function nxRow(on, t, x, b) { return '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #e3ded5;padding:14px 0"><div style="flex:1 1 320px"><b>' + t + '</b><div style="margin-top:3px">' + x + '</div></div><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' + (b || '') + '<span class="lwpill' + (on ? ' ok' : '') + '">' + (on ? 'Ready' : 'To do') + '</span></div></div>'; }
+function nxLink(u, t) { return '<a class="btn line" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="' + ppEsc(u) + '">' + t + '</a>'; }
+function nxView() {
+  var h = '<section class="lwcard" style="margin-top:20px" id="nx"><h2>Reviews, credentials and alerts</h2>';
+  if (!NX) return h + '<p style="margin:0">Checking...</p></section>'; if (NX.err) return h + '<p style="margin:0">' + ppEsc(NX.err) + '</p></section>';
+  var e = NX.ev, days = 'One form covers every session day. Each day gets its own QR code in Insights.';
+  return h + nxRow(e.ready && !e.stale, 'User Reviews form', e.stale ? 'Your dates or rooms changed. Update the form so the men can pick the right day.' : days, (e.ready ? nxLink(e.url, 'See Form') : '') + (e.ready && !e.stale ? '' : '<button type="button" class="btn gold" id="nxev">' + (e.ready ? 'Update Form' : 'Make Form') + '</button>')) +
+    nxRow(NX.cf, 'Credentials in Certifier', NX.cf ? 'The BMAI credential and the Certificate of Completion are set up for this cohort.' : 'This cohort has no credential in Certifier yet.') +
+    nxRow(NX.signed === NX.signers, 'Certificate signatures', NX.signed + ' of ' + NX.signers + ' people have said yes to signing. Credentials stay locked until all have.', nxLink('review.html?co=' + R.id + '#sigcard', 'Signatures')) +
+    nxRow(true, 'Support alerts', 'New questions email ' + ppEsc(NX.support) + '. Change that under Who, Team roles.') +
+    nxRow(true, 'Google certificate', 'Due ' + ppEsc(NX.finish) + '. The study challenge closes ' + ppEsc(NX.closes) + '. Emails and the men\u2019s pages use these dates.') + '<span class="lwmsg" id="nxmsg" role="status"></span></section>';
+}
+function nxLoad(fn) {
+  var id = R.id; if (!id) return Promise.resolve();
+  return ppCall(fn || 'aNxReady', [K, id]).then(function (r) { if (R.id !== id) return; if (fn) { NX.ev = r; } else NX = r; nxDraw(); });
+}
+function nxDraw() {
+  var o = document.getElementById('nx'); if (o) o.outerHTML = nxView();
+  var b = document.getElementById('nxev'); if (b) b.onclick = function () { b.disabled = true; b.textContent = 'Working, about a minute...'; nxLoad('aEvMake').catch(function (e) { b.disabled = false; b.textContent = 'Try Again'; document.getElementById('nxmsg').textContent = e.message; }); };
+}
 function readyView() {
   function box(t, list, why) { return '<section class="lwcard"><div class="lwhead"><h2>' + t + '</h2><span class="lwpill' + (list.length ? '' : ' ok') + '">' + (list.length ? list.length + (list.length === 1 ? ' answer' : ' answers') + ' to go' : 'Ready') + '</span></div>' + why + (list.length ? '<div class="lwmiss">' + list.map(function (x) { return '<button type="button" data-go="' + NAMES.indexOf(x.step) + '" data-name="' + ppEsc(x.name) + '">' + ppEsc(x.step + ': ' + x.name) + '</button>'; }).join('') + '</div>' : '') + '</section>'; }
-  return '<div class="lwtwo">' + box('Cohort hub', HUB, 'The hub can\u2019t open until these are filled in.') + box('Print packet', PRINT, 'Anything missing prints as a blank you can write on.<div class="lwyn"><a class="btn line" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="teamsheet.html?c=' + R.id + '">Role Sheet</a></div>') + '</div>' + openCard();
+  return '<div class="lwtwo">' + box('Cohort hub', HUB, 'The hub can\u2019t open until these are filled in.') + box('Print packet', PRINT, 'Anything missing prints as a blank you can write on.<div class="lwyn"><a class="btn line" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="teamsheet.html?c=' + R.id + '">Role Sheet</a></div>') + '</div>' + (R.id ? nxView() : '') + openCard();
 }
 function draw(focus) {
   var ready = N === 6, s = STEPS[N];
@@ -110,6 +131,7 @@ function draw(focus) {
     NAMES.map(function (n, i) { var c = left(i); return '<button type="button" data-step="' + i + '"' + (i === N ? ' aria-current="step"' : '') + '>' + n + '<small>' + (c ? c + ' to fill in' : 'Done') + '</small></button>'; }).join('') + '<button type="button" data-step="6"' + (ready ? ' aria-current="step"' : '') + '>Ready?</button></nav>' +
     (ready ? readyView() : '<section class="lwcard">' + (N === 3 ? daysView() : '<div class="lwgrid">' + s[2].map(field).join('') + '</div>') + (N === 4 ? roomsView() : '') + '<p class="lwtip">' + s[1] + '</p></section>' + (N === 1 ? teamView() : '')) +
     '<div class="lwfoot"><span class="lwmsg" id="msg" role="status"></span>' + (ready ? '' : '<span style="display:flex;gap:10px"><button class="btn line" type="button" id="save">Save</button><button class="btn gold" type="button" id="next">Next</button></span>') + '</div>';
+  if (ready && R.id) { nxDraw(); nxLoad().catch(function (e) { NX = { err: e.message }; nxDraw(); }); }
   if (focus !== false) { document.getElementById('t').focus({ preventScroll: true }); window.scrollTo(0, 0); }
 }
 function say(t, bad) { var m = document.getElementById('msg'); if (m) { m.textContent = t; m.className = 'lwmsg' + (bad ? ' bad' : ''); } }

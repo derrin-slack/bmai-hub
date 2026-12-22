@@ -54,7 +54,7 @@ var PP_CO = (function () {
 })();
 function ppBody(fn, args) {
   var b = { fn: fn, args: args || [] }, learner = /packet\.html$/.test(location.pathname);
-  if (PP_CO && (learner || /^(a[A-Z]|hdA[A-Z])/.test(fn) || (fn === 'sendLink' && /review\.html$/.test(location.pathname)))) b.co = PP_CO;
+  if (PP_CO && (learner || (/^sig(Info|Save)$/.test(fn) && /[?&]co=c\d/.test(location.search)) || /^(a[A-Z]|hdA[A-Z])/.test(fn) || (fn === 'sendLink' && /review\.html$/.test(location.pathname)))) b.co = PP_CO;
   return JSON.stringify(b);
 }
 /* Dates and labels for the cohort on screen. c is one entry from aCoList; Cohort 1 keeps its own wording. */
@@ -63,9 +63,9 @@ function ppCoText(c) {
   if (!c || c.id === 'c1' || !c.days || !c.days.length) return t;
   var at = function (d, n) { var x = new Date(d + 'T14:30:00Z'); x.setUTCDate(x.getUTCDate() + (n || 0)); return x; };
   var f = function (x, o) { o.timeZone = 'UTC'; return x.toLocaleDateString('en-US', o); }, s = { weekday: 'short', month: 'short', day: 'numeric' }, m = { month: 'short', day: 'numeric' };
-  var D = c.days, last = D[D.length - 1], open = at(D[Math.min(2, D.length - 1)], -1);
+  var D = c.days, last = D[D.length - 1], open = at(last);
   return { cohort: c.name, full: c.name + ', ' + f(at(D[0]), { month: 'long', year: 'numeric' }), span: f(at(D[0]), m) + ' to ' + f(at(last), m) + ', ' + last.slice(0, 4), r1End: at(last).getTime(), r1: f(at(last), s),
-    closes: f(at(last, 27), s), selfOpen: Date.now() >= new Date(open.toISOString().slice(0, 10) + 'T05:00:00Z').getTime(), selfOpens: f(open, s) };
+    closes: f(at(last, 14), s), selfOpen: Date.now() >= new Date(open.toISOString().slice(0, 10) + 'T05:00:00Z').getTime(), selfOpens: f(open, s) };
 }
 function ppCoKey(k) { return PP_CO && PP_CO !== 'c1' ? k + ':' + PP_CO : k; }
 function ppCall(fn, args) {

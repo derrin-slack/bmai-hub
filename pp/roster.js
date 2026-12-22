@@ -163,7 +163,7 @@ function manyShow(msg) {
   if (!CM.to && others.length) CM.to = others[0].id;
   if (CM.act === 'keys' && !open) stop = c.name + ' isn\u2019t open yet, so no email can go to these men.';
   if (CM.act === 'move' && !others.length) stop = 'There is no other cohort to move them to yet.';
-  if (CM.act === 'cred' && PP_CO !== 'c1') stop = c.name + '\u2019s credential isn\u2019t set up in Certifier yet.'; else if (CM.act === 'cred' && !CM.cert) stop = 'Connect Certifier first.';
+  if (CM.act === 'cred' && PP_CO !== 'c1' && !c.cf) stop = c.name + '\u2019s credential isn\u2019t set up in Certifier yet.'; else if (CM.act === 'cred' && !CM.cert) stop = 'Connect Certifier first.';
   var note = { keys: 'Each man gets one email with his link and sign-in code.', move: 'His Proof Packet, labs and self-check go with him. If he attended a day here, he still counts here.', status: 'Did not finish: he stops getting emails and can\u2019t sign in, but he still counts as enrolled. Active brings him back.', cred: 'Only men who qualify get one: 3 of 4 days, all 8 pieces and a released scorecard. Certifier emails each man.' }[CM.act];
   var verb = { keys: 'Email ', move: 'Move ', status: 'Update ', cred: 'Issue to ' }[CM.act];
   app.innerHTML = rtabs() + roNav('many') + '<div class="row0"><h1 class="roh">Change many at once</h1><p class="rop">Check the men you want, then choose one action.</p>' + (msg || '') +

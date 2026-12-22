@@ -6,7 +6,8 @@ function supLoad() { return ppCall('hdAList', [K]).then(function (r) { SUP = r |
 function supAgo(t) { if (!t) return ''; var m = Math.round((Date.now() - t) / 60000); if (m < 60) return Math.max(1, m) + 'm ago'; var h = Math.round(m / 60); if (h < 24) return h + 'h ago'; return Math.round(h / 24) + 'd ago'; }
 function supChip(x) {
   var s = x.status === 'new' ? ['New', '#fff3cc', '#5c4300'] : x.status === 'replied' ? ['Replied', '#d8efe8', '#0b4f41'] : ['Closed', '#e8e4dc', '#14110f'];
-  return '<span class="chip" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span>';
+  var late = x.status === 'new' && Date.now() - x.at >= 864e5;
+  return (late ? '<span class="chip" style="background:#fbeceb;color:#9c2b2b;margin-left:auto">Past 24 hours</span>' : '') + '<span class="chip" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span>';
 }
 function suView() {
   app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading the support desk...</section></main>'; bindRtabs();
@@ -17,7 +18,7 @@ function suRender() {
   var rows = all.filter(function (x) { return f === 'all' || (f === 'open' ? x.status !== 'closed' : x.status === f); });
   var n = { open: all.filter(function (x) { return x.status !== 'closed'; }).length, 'new': supNew(), replied: all.filter(function (x) { return x.status === 'replied'; }).length, closed: all.filter(function (x) { return x.status === 'closed'; }).length, all: all.length };
   if (!SUPSEL || !all.some(function (x) { return x.id === SUPSEL; })) SUPSEL = rows[0] ? rows[0].id : null;
-  var list = '<div class="eyebrow">Support desk</div><h1>Questions and reopen requests</h1><p class="sub">Every Get Help question and Request reopen from the men lands here. Replies email him and show under Get Help in his hub.</p>' +
+  var list = '<div class="eyebrow">Support desk</div><h1>Questions and reopen requests</h1><p class="sub">Every Get Help question and Request reopen from the men lands here. Replies email him and show under Get Help in his hub. Try to answer within 24 hours.</p>' +
     '<div class="row" role="tablist" aria-label="Filter tickets" style="margin:12px 0">' + [['open', 'Open'], ['new', 'New'], ['replied', 'Replied'], ['closed', 'Closed'], ['all', 'All']].map(function (x) {
       return '<button type="button" role="tab" class="btn ' + (f === x[0] ? 'teal' : 'line') + '" data-sf="' + x[0] + '" aria-selected="' + (f === x[0]) + '" style="min-height:34px;padding:0 10px;font-size:14px">' + x[1] + ' (' + n[x[0]] + ')</button>';
     }).join('') + '</div>' +
