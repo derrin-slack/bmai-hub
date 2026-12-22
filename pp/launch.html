@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cohort Launch Wizard | Black Men in AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="pp.css?v=9">
+<script src="pp-common.js?v=7"></script>
+<style>
+.lw{max-width:1140px;margin:0 auto;padding:26px 24px 60px;font-size:16px;line-height:23px}
+.lw h1{margin:0;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:34px;line-height:40px}
+.lw h2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:24px;line-height:30px}
+.lwsteps{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.lwsteps button{flex:1 1 118px;font:inherit;font-weight:700;font-size:17px;min-height:60px;border-radius:8px;border:2px solid #d2cabd;background:#fff;color:#14110f;cursor:pointer;padding:8px 6px}
+.lwsteps button small{display:block;font-weight:500;font-size:14px;line-height:18px}
+.lwsteps button[aria-current]{background:#14110f;border-color:#14110f;color:#ffbb00}
+.lwcard{background:#fff;border:1px solid #d2cabd;border-radius:12px;padding:26px 28px}
+.lwgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 26px}
+.lwgrid .wide{grid-column:1/-1}
+.lwf{display:block;font-weight:700}
+.lwf>span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;margin-bottom:6px}
+.lwf em{font-style:normal;font-weight:600;font-size:13px;line-height:18px;border-radius:6px;padding:2px 8px;background:#efebe4;color:#4a443d}
+.lwf em.h{background:#d8efe8;color:#0b4f41}.lwf em.p{background:#ffefbf;color:#5c4300}
+.lw input,.lw select,.lw textarea{width:100%;box-sizing:border-box;font:inherit;font-weight:400;color:#14110f;background:#fff;border:1px solid #8a8177;border-radius:8px;padding:11px 12px;min-height:46px}
+.lw textarea{min-height:96px;resize:vertical}
+.lw :is(input,select,textarea,button,a):focus-visible{outline:3px solid #0f6b58;outline-offset:2px}
+.lwtip{margin:20px 0 0;background:#f4f1ec;border-radius:8px;padding:12px 14px}
+.lwfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.lwmsg{font-weight:700}.lwmsg.bad{color:#8a1f1f}
+.lwtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px;margin-bottom:12px}
+.lwt{width:100%;border-collapse:collapse}.lwt th{text-align:left;font-size:15px;letter-spacing:0;text-transform:none;color:#3a3530;padding:8px 6px;white-space:nowrap}.lwt td{padding:6px}
+.lwt th:first-child{padding-left:0}
+.lwyn{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.lwyn button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:8px;border:2px solid #0f6b58;background:#fff;color:#0f6b58;cursor:pointer}.lwyn button[aria-pressed=true]{background:#0f6b58;color:#fff}
+.lwtwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+.lwhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.lwpill{background:#ffefbf;color:#5c4300;border-radius:8px;padding:6px 12px;font-weight:700;white-space:nowrap}.lwpill.ok{background:#d8efe8;color:#0b4f41}
+.lwmiss{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.lwmiss button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid #8a8177;background:#fff;color:#14110f;cursor:pointer;text-align:left}
+@media (max-width:760px){.lwcard{padding:20px 16px}.lw{padding:20px 14px 50px}.lw h1{font-size:28px;line-height:34px}
+.lwt thead{display:none}.lwt tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:14px 0;border-top:1px solid #e3ddd3}.lwt tr:first-child{border-top:0}.lwt th[scope=row]{grid-column:1/-1;font-size:18px;padding:0}.lwt td{padding:0}.lwt td::before{content:attr(data-l);display:block;font-weight:700;font-size:14px;margin-bottom:4px}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="in">
+<div class="brand"><img src="bmai-logo-cream.png?v=tm1" alt="BMAI"><b>Facilitator Hub</b></div>
+<div class="meta"><a style="color:#ffbb00;font-weight:700" href="review.html">Back to Hub</a></div>
+</div></header>
+<div class="lw" id="lw" role="main"><p>Loading the cohort...</p></div>
+<script src="/km-footer.js?v=4"></script>
+<script>
+var K = ppStore('ppK'), R = null, HUB = [], PRINT = [], N = 0, DIRTY = false, SAVING = false;
+var root = document.getElementById('lw'), NAMES = ['Why', 'Who', 'What', 'When', 'Where', 'How'];
+var STEPS = [
+  ['Why this cohort?', 'Start here. These answers open Day One and close the funder report.', [['focus', 'Focus, in one sentence', 'p'], ['success', 'What success looks like', ''], ['message', 'Opening message from the program lead', 'p', 'area']]],
+  ['Who is in the room?', 'You don\u2019t need the full roster to start.', [['men', 'Men expected', 'h', 'number'], ['lead', 'Lead facilitator', 'h'], ['cofac', 'Co-facilitator', ''], ['leads', 'Program leads', ''], ['speaker', 'Graduation speaker', 'p'], ['sponsors', 'Sponsors to thank', 'p'], ['employers', 'Employer partners', '']]],
+  ['What are we running?', 'These start from Cohort 1, so you only change what is different.', [['name', 'Cohort name', 'h'], ['track', 'Track and sessions', 'h'], ['need', 'Days a man must attend', 'h', 'number'], ['pieces', 'Proof Packet pieces to earn the credential', 'h', 'number'], ['challenge', 'Study Challenge', ''], ['cert', 'Certificate path', '']]],
+  ['When does it happen?', 'Lunch, start and end times can be different every day. Check the midday prayer time for each date.', []],
+  ['Where are we meeting?', 'These print on the agendas and go into the welcome email.', [['venue', 'Venue', 'h'], ['address', 'Address', 'h'], ['quiet', 'Quiet room', 'p'], ['parking', 'Parking', 'p']]],
+  ['How do the men get ready?', 'Most Cohort 1 help requests were about Coursera and sign-ins. This step gets those done before Day One.', [['joinOpens', 'Join link opens', 'h', 'date'], ['remindOn', 'Reminder to men who aren\u2019t ready', 'h', 'date'], ['courseraDay', 'Coursera enrollment day', 'h', 'date'], ['laptops', 'Laptops to lend', 'p'], ['printBy', 'Send to the printer by', 'p', 'date'], ['approver', 'Who approves new names', '']]]
+];
+var DAYF = [['date', 'Date', 'date'], ['doors', 'Doors open', 'time'], ['start', 'Start', 'time'], ['lunch', 'Lunch', 'time'], ['prayer', 'Midday prayer, about', 'time'], ['end', 'End', 'time']];
+function to24(v) { var m = /^(\d+):(\d\d) ([AP])M$/.exec(v || ''); return m ? ('0' + ((+m[1] % 12) + (m[3] === 'P' ? 12 : 0))).slice(-2) + ':' + m[2] : ''; }
+function to12(v) { var m = /^(\d\d):(\d\d)/.exec(v || ''); return m ? ((+m[1] % 12) || 12) + ':' + m[2] + (+m[1] > 11 ? ' PM' : ' AM') : ''; }
+function left(i) { return HUB.concat(PRINT).filter(function (x) { return x.step === NAMES[i]; }).length; }
+function tag(t) { return t === 'h' ? '<em class="h">Needed for the hub</em>' : t === 'p' ? '<em class="p">Needed for print</em>' : '<em>Optional</em>'; }
+function field(f) {
+  var v = R[f[0]]; if (f[3] === 'number' && !v) v = '';
+  var a = ' id="f-' + f[0] + '" data-f="' + f[0] + '"';
+  return '<label class="lwf' + (f[3] === 'area' ? ' wide' : '') + '"><span>' + ppEsc(f[1]) + tag(f[2]) + '</span>' + (f[3] === 'area' ? '<textarea maxlength="600"' + a + '>' + ppEsc(v) + '</textarea>' : '<input type="' + (f[3] || 'text') + '"' + (f[3] === 'number' ? ' min="0" max="200" inputmode="numeric"' : f[3] ? '' : ' maxlength="160"') + a + ' value="' + ppEsc(v) + '">') + '</label>';
+}
+function daysView() {
+  return '<div class="lwtop"><div><h2>Set each day on its own</h2>Date, start and end are needed for the hub. Doors and lunch are needed for print.</div><button class="btn line" type="button" id="copy">Copy Day 1</button></div><table class="lwt"><thead><tr><th scope="col">Day</th>' + DAYF.map(function (c) { return '<th scope="col">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + R.days.map(function (d, i) {
+    return '<tr><th scope="row">Day ' + (i + 1) + '</th>' + DAYF.map(function (c) { return '<td data-l="' + c[1] + '"><input type="' + c[2] + '" data-d="' + i + '" data-k="' + c[0] + '" aria-label="Day ' + (i + 1) + ' ' + c[1] + '" value="' + (c[2] === 'time' ? to24(d[c[0]]) : ppEsc(d[c[0]])) + '"></td>'; }).join('') + '</tr>';
+  }).join('') + '</tbody></table>';
+}
+function roomsView() {
+  var many = R.rooms.length > 0, r = R.rooms;
+  return '<div style="margin-top:24px;border-top:1px solid #e3ddd3;padding-top:20px"><h2 style="font-size:19px;line-height:25px">Will this cohort meet in more than one room?</h2><div class="lwyn"><button type="button" data-many="0" aria-pressed="' + !many + '">One Room</button><button type="button" data-many="1" aria-pressed="' + many + '">Multiple Rooms</button></div>' +
+    (many ? '<div class="lwgrid">' + [0, 1].map(function (i) { var x = r[i] || {}; return '<label class="lwf"><span>Room ' + (i + 1) + ' name</span><input type="text" maxlength="40" data-r="' + i + '" data-k="name" value="' + ppEsc(x.name || '') + '"></label><label class="lwf"><span>Room ' + (i + 1) + ' facilitator</span><input type="text" maxlength="60" data-r="' + i + '" data-k="fac" value="' + ppEsc(x.fac || '') + '"></label>'; }).join('') + '</div>' : '<div>Room choices stay hidden across the hub.</div>') + '</div>';
+}
+function readyView() {
+  function box(t, list, why) { return '<section class="lwcard"><div class="lwhead"><h2>' + t + '</h2><span class="lwpill' + (list.length ? '' : ' ok') + '">' + (list.length ? list.length + (list.length === 1 ? ' answer' : ' answers') + ' to go' : 'Ready') + '</span></div>' + why + (list.length ? '<div class="lwmiss">' + list.map(function (x) { return '<button type="button" data-go="' + NAMES.indexOf(x.step) + '" data-name="' + ppEsc(x.name) + '">' + ppEsc(x.step + ': ' + x.name) + '</button>'; }).join('') + '</div>' : '') + '</section>'; }
+  return '<div class="lwtwo">' + box('Cohort hub', HUB, 'The hub can\u2019t open until these are filled in.') + box('Print packet', PRINT, 'Anything missing prints as a blank you can write on.') + '</div><p class="lwtip"><b>Nothing here reaches the men.</b> Opening the hub and building the print packet get added to this page next.</p>';
+}
+function draw(focus) {
+  var ready = N === 6, s = STEPS[N];
+  root.innerHTML = '<h1 id="t" tabindex="-1">' + (ready ? 'Are we ready to launch?' : s[0]) + '</h1><div><b>' + ppEsc(R.name) + '</b> | ' + ppEsc(R.status === 'draft' ? 'Draft' : R.status === 'open' ? 'Open' : 'Closed') + ' | ' + (ready ? 'Tap a missing answer to fill it in.' : 'Step ' + (N + 1) + ' of 6. Skip what you don\u2019t know yet.') + '</div><nav class="lwsteps" aria-label="Wizard steps">' +
+    NAMES.map(function (n, i) { var c = left(i); return '<button type="button" data-step="' + i + '"' + (i === N ? ' aria-current="step"' : '') + '>' + n + '<small>' + (c ? c + ' to fill in' : 'Done') + '</small></button>'; }).join('') + '<button type="button" data-step="6"' + (ready ? ' aria-current="step"' : '') + '>Ready?</button></nav>' +
+    (ready ? readyView() : '<section class="lwcard">' + (N === 3 ? daysView() : '<div class="lwgrid">' + s[2].map(field).join('') + '</div>') + (N === 4 ? roomsView() : '') + '<p class="lwtip">' + s[1] + '</p></section>') +
+    '<div class="lwfoot"><span class="lwmsg" id="msg" role="status"></span>' + (ready ? '' : '<span style="display:flex;gap:10px"><button class="btn line" type="button" id="save">Save</button><button class="btn gold" type="button" id="next">Next</button></span>') + '</div>';
+  if (focus !== false) { document.getElementById('t').focus({ preventScroll: true }); window.scrollTo(0, 0); }
+}
+function say(t, bad) { var m = document.getElementById('msg'); if (m) { m.textContent = t; m.className = 'lwmsg' + (bad ? ' bad' : ''); } }
+function put(r) { if (!DIRTY) { R = r.rec; R.rooms = R.rooms || []; } HUB = r.hub; PRINT = r.print; }
+function save() {
+  if (SAVING) return Promise.reject(new Error('Still saving. Try again in a moment.'));
+  if (!DIRTY) return Promise.resolve();
+  if (R.rooms.length && R.rooms.some(function (x) { return !x || !String(x.name).trim(); })) return Promise.reject(new Error('Name both rooms, or choose One Room.'));
+  SAVING = true; DIRTY = false; say('Saving...'); var o = {}; Object.keys(R).forEach(function (k) { if (['id', 'status', 'at', 'made'].indexOf(k) < 0) o[k] = R[k]; });
+  return ppCall('aCoSave', [K, R.id, o]).then(function (r) { SAVING = false; put(r); }, function (e) { SAVING = false; DIRTY = true; throw e; });
+}
+function go(n, after) { save().then(function () { N = n; draw(); if (after) after(); }).catch(function (e) { say(e.message, 1); }); }
+root.addEventListener('input', function (e) {
+  var t = e.target, d = t.dataset; DIRTY = true;
+  if (d.f) R[d.f] = t.value; else if (d.d) R.days[+d.d][d.k] = t.type === 'time' ? to12(t.value) : t.value; else if (d.r) { R.rooms[+d.r] = R.rooms[+d.r] || { name: '', fac: '' }; R.rooms[+d.r][d.k] = t.value; }
+  say('');
+});
+root.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+  if (d.step) go(+d.step);
+  else if (b.id === 'next') go(N + 1);
+  else if (b.id === 'save') { if (!DIRTY) return say('Saved.'); save().then(function () { draw(false); say('Saved.'); }).catch(function (x) { say(x.message, 1); }); }
+  else if (b.id === 'copy') { R.days.forEach(function (x, i) { if (i) ['doors', 'start', 'lunch', 'end'].forEach(function (k) { x[k] = R.days[0][k]; }); }); DIRTY = true; draw(false); say('Copied. Prayer times stay as they are, since they change by date.'); }
+  else if (d.many) { R.rooms = d.many === '1' ? [{ name: '', fac: '' }, { name: '', fac: '' }] : []; DIRTY = true; draw(false); }
+  else if (d.go) { var name = d.name; go(+d.go, function () { var el = null, m = /^Day (\d+) (\w+)$/.exec(name); if (m) el = root.querySelector('[data-d="' + (m[1] - 1) + '"][data-k="' + m[2] + '"]'); else STEPS[N][2].forEach(function (f) { if (document.getElementById('f-' + f[0]) && !el && f[2] && (f[1] === name || f[1].indexOf(name) === 0)) el = document.getElementById('f-' + f[0]); }); if (!el) el = [].filter.call(root.querySelectorAll('.lwf :is(input,textarea)'), function (x) { return !x.value; })[0]; if (el) el.focus(); }); }
+});
+window.addEventListener('beforeunload', function (e) { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
+function stop(h) { root.innerHTML = '<div class="lwcard"><h1 style="font-size:26px;line-height:32px">' + h + '</h1><p><a class="btn gold" style="display:inline-flex;align-items:center;text-decoration:none" href="review.html">Open Hub</a></p></div>'; }
+if (!K) stop('Sign in to the Facilitator Hub first.');
+else ppCall('aCoList', [K]).then(function (r) {
+  var want = new URLSearchParams(location.search).get('c'), l = r.list.filter(function (c) { return c.id !== 'c1'; }), c = l.filter(function (x) { return x.id === want; })[0] || l[l.length - 1];
+  if (!c) return stop('No cohort is being set up yet.');
+  return ppCall('aCoGet', [K, c.id]).then(function (x) { put(x); draw(false); });
+}).catch(function (e) { stop(ppEsc(e.message)); });
+</script>
+</body>
+</html>
