@@ -43,8 +43,23 @@ var PP_STATUS = {
   changes: ['Changes asked', '#f6dcdc', '#4a2023', '#4a2023', '#ffffff'],
   approved: ['Approved', '#d8efe8', '#0b4f41', '#0f6b58', '#ffffff']
 };
+/* Which cohort a facilitator is working in. A link with ?co= wins, then the last one picked on this device. Empty means the current cohort.
+   Learner pages only use it when the link itself carries ?co= (a facilitator's learner view). */
+var PP_CO = (function () {
+  var q = '', learner = /packet\.html$/.test(location.pathname);
+  try { var u = new URLSearchParams(location.search); q = u.get('co') || ''; if (!q && !learner && (u.get('m') || u.get('tab'))) q = 'c1'; } catch (e) {}
+  if (!/^c\d{1,3}$/.test(q)) q = '';
+  try { if (learner) { if (q) sessionStorage.setItem('ppCoL', q); else q = sessionStorage.getItem('ppCoL') || ''; } } catch (e) {}
+  return q || (learner ? '' : ppStore('ppCo') || '');
+})();
+function ppBody(fn, args) {
+  var b = { fn: fn, args: args || [] }, learner = /packet\.html$/.test(location.pathname);
+  if (PP_CO && (learner || /^(a[A-Z]|hdA[A-Z])/.test(fn))) b.co = PP_CO;
+  return JSON.stringify(b);
+}
+function ppCoKey(k) { return PP_CO && PP_CO !== 'c1' ? k + ':' + PP_CO : k; }
 function ppCall(fn, args) {
-  return fetch(PP_API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn: fn, args: args || [] }) })
+  return fetch(PP_API, { method: 'POST', credentials: 'omit', body: ppBody(fn, args) })
     .then(function (r) { return r.json(); })
     .then(function (j) { if (!j.ok) throw new Error(j.e || 'Something went wrong'); return j.r; });
 }

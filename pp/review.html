@@ -7,9 +7,9 @@
 <title>Facilitator Hub | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="pp.css?v=9">
-<script src="pp-common.js?v=7"></script>
+<script src="pp-common.js?v=8"></script>
 <script src="qrcode.js"></script>
-<script src="fac-eval.js?v=12"></script>
+<script src="fac-eval.js?v=13"></script>
 <script src="support.js?v=1"></script>
 <style>
 .chips .chip{border:0;cursor:default;background:none}
@@ -79,6 +79,10 @@
 @media (max-width:760px){.dbw a[href*="facilitator-toolkit"]{flex-wrap:wrap}.dbneeds{grid-template-columns:repeat(2,minmax(0,1fr))}.dbtwo{grid-template-columns:1fr}.dbbar{grid-template-columns:110px minmax(0,1fr) 60px}.dbhero h1{font-size:24px}}
 @media (max-width:640px){.hdr .brand b{display:none}.hdr .meta{font-size:12px;gap:8px}}
 @media (max-width:620px){#meta .mhide{display:none}}
+.cohsw select{font:inherit;font-weight:700;color:#14110f;background:#f5f3ef;border:0;border-radius:8px;padding:8px 10px;min-height:40px;max-width:190px;cursor:pointer}.cohsw select:focus-visible{outline:3px solid #ffbb00;outline-offset:2px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#cobar{background:#fff3cc;color:#14110f;border-bottom:1px solid #e6cf85;padding:12px 20px;font-size:15px;line-height:22px;text-align:center}#cobar a{color:#0b4f41;font-weight:700;margin-left:6px}
+#coslot{margin-right:auto}#coslot:empty{display:none}
+@media (max-width:620px){.hdr .in:has(#cosel){flex-wrap:wrap;row-gap:4px}#coslot{margin:0}#coslot:not(:empty)+.meta{width:100%;justify-content:space-between}#coslot:not(:empty)+.meta a{white-space:nowrap}}
 .mshow{display:none}@media (max-width:620px){.mshow{display:inline}}.lbrank{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#ece7df;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:13px}.lbrank.top{background:#ffbb00;color:#14110f}
 .ineq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.ineq>*{min-width:0}
 .ingh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;border-bottom:2px solid #14110f;padding-bottom:6px;margin-top:10px}.ingh h2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.ingh span{font-size:13px;color:#545455}
@@ -98,15 +102,17 @@
 <body>
 <header class="hdr"><div class="in">
 <div class="brand"><img src="bmai-logo-cream.png?v=tm1" alt="BMAI"><b>Facilitator Hub</b></div>
+<div id="coslot"></div>
 <div class="meta" id="meta">Facilitators only</div>
 </div></header>
+<div id="cobar" role="status" style="display:none"></div>
 <div id="app"><div class="center"><span class="spin"></span> Loading...</div></div>
 <footer id="tfoot" style="display:none;max-width:1140px;margin:28px auto 40px;padding:0 20px;font-size:14px;color:#545455"><a href="#" data-tour="1" style="font-weight:700;color:#0f6b58">Take the tour</a> | a one-minute look at the review page</footer>
 <script>
 var K = null, LIST = [], SEL = null, MAN = null, DIRTY = {}, TAB = 'db', ATD = null, ATR = null, QUEUE = [], WHO = null, SCL = [], SCS = null, SCM = null;
 function flush(id, beacon) {
   if (!id || !DIRTY[id]) return; delete DIRTY[id];
-  var body = JSON.stringify({ fn: 'aNotify', args: [K, id] });
+  var body = ppBody('aNotify', [K, id]);
   if (beacon) { try { fetch(PP_API, { method: 'POST', body: body, keepalive: true, credentials: 'omit' }); } catch (e) {} } else ppCall('aNotify', [K, id]);
 }
 window.addEventListener('pagehide', function () { Object.keys(DIRTY).forEach(function (id) { flush(id, true); }); });
@@ -132,16 +138,36 @@ function keyView(msg) {
   document.getElementById('kf').onsubmit = function (e) { e.preventDefault(); K = document.getElementById('k').value.trim(); ppStore('ppK', K); loadList(); };
 }
 function loadList() {
-  Promise.all([ppCall('aList', [K]), ppCall('aWho', [K]), supLoad()]).then(function (r) { LIST = r[0]; WHO = r[1]; render(); }).catch(function (e) { ppStore('ppK', null); keyView(e.message); });
+  Promise.all([ppCall('aList', [K]), ppCall('aWho', [K]), supLoad(), ppCall('aCoList', [K])]).then(function (r) {
+    var all = r[3].list, has = function (id) { return all.some(function (c) { return c.id === id; }); };
+    COS = all; PP_CO = has(PP_CO) ? PP_CO : r[3].current; LIST = r[0]; WHO = r[1]; render();
+  }).catch(function (e) { ppStore('ppK', null); keyView(e.message); });
 }
+/* ---------- cohort switcher ---------- */
+var COS = [];
+function coNow() { return COS.filter(function (c) { return c.id === PP_CO; })[0] || null; }
+function coPick() {
+  if (COS.length < 2) return '';
+  return '<label class="cohsw"><span class="vh">Cohort you are viewing</span><select id="cosel">' + COS.map(function (c) {
+    return '<option value="' + c.id + '"' + (c.id === PP_CO ? ' selected' : '') + '>' + ppEsc(c.name) + (c.status === 'open' ? '' : ' (' + c.statusName.toLowerCase() + ')') + '</option>'; }).join('') + '</select></label>';
+}
+function coBind() {
+  var s = document.getElementById('cosel'); if (s) s.onchange = function () { if (SEL) flush(SEL, true); s.disabled = true; ppStore('ppCo', s.value); location.href = 'review.html?co=' + s.value; };
+  var c = coNow(), b = document.getElementById('cobar');
+  b.style.display = c && c.status === 'draft' ? '' : 'none';
+  if (c) b.innerHTML = '<b>' + ppEsc(c.name) + ' is a draft.</b> Look around freely. The hub won\u2019t email any participant in this cohort until it opens.' + (WHO && WHO.role === 'lead' ? ' <a href="/pp/launch.html">Launch Wizard</a>' : '');
+}
+/* Pages opened from this tab (directory, funder report, room screen) follow the cohort shown here. */
+window.addEventListener('focus', function () { if (COS.length > 1 && PP_CO) ppStore('ppCo', PP_CO); });
 function chip(n, st) { var s = PP_STATUS[st]; return n ? '<span class="chip" style="background:' + s[1] + ';color:' + s[2] + '">' + n + ' ' + s[0].toLowerCase() + '</span>' : ''; }
 function render() {
   var waiting = LIST.reduce(function (a, m) { return a + m.counts.submitted; }, 0);
-  document.getElementById('meta').innerHTML = (WHO ? '<span class="mhide">Signed in as ' + ppEsc(WHO.first) + (WHO.role === 'lead' ? ' (lead facilitator)' : '') + (WHO.personal ? '' : ' (shared key)') + '</span>' : '') + '<span class="mhide">' + waiting + (waiting === 1 ? ' piece' : ' pieces') + ' waiting</span> ' + '<a href="#" id="lview" style="color:#ffbb00;font-size:13px;font-weight:700"><span class="mhide">Switch to learner view</span><span class="mshow">Learner view</span></a> ' + (WHO && WHO.personal ? '<a href="/pp/packet.html?v=directory&f=1" target="_blank" rel="noopener" style="color:#ffbb00;font-size:13px;font-weight:700">Cohort Directory</a> ' : '') + (WHO && WHO.role === 'lead' ? '<a href="/pp/launch.html" style="color:#ffbb00;font-size:13px;font-weight:700">Launch Wizard</a> ' : '') + '<a href="#" id="so" style="color:#c9c2b6;font-size:13px">Sign out</a>';
+  document.getElementById('meta').innerHTML = (WHO ? '<span class="mhide">Signed in as ' + ppEsc(WHO.first) + (WHO.role === 'lead' ? ' (lead facilitator)' : '') + (WHO.personal ? '' : ' (shared key)') + '</span>' : '') + '<span class="mhide">' + waiting + (waiting === 1 ? ' piece' : ' pieces') + ' waiting</span> ' + '<a href="#" id="lview" style="color:#ffbb00;font-size:13px;font-weight:700"><span class="mhide">Switch to learner view</span><span class="mshow">Learner view</span></a> ' + (WHO && WHO.personal ? '<a href="/pp/packet.html?v=directory&f=1' + (PP_CO ? '&co=' + PP_CO : '') + '" target="_blank" rel="noopener" style="color:#ffbb00;font-size:13px;font-weight:700">Cohort Directory</a> ' : '') + (WHO && WHO.role === 'lead' ? '<a href="/pp/launch.html" style="color:#ffbb00;font-size:13px;font-weight:700">Launch Wizard</a> ' : '') + '<a href="#" id="so" style="color:#c9c2b6;font-size:13px">Sign out</a>';
+  document.getElementById('coslot').innerHTML = coPick(); coBind(); if (COS.length > 1) ppStore('ppCo', PP_CO);
   document.getElementById('so').onclick = function (e) { e.preventDefault(); ppStore('ppK', null); location.reload(); };
   document.getElementById('lview').onclick = function (e) {
     e.preventDefault(); var w = window.open('', '_blank'), a = this; a.style.opacity = '.6';
-    ppCall('aLearner', [K]).then(function (r) { a.style.opacity = ''; if (w) w.location.href = r.url; else location.href = r.url; })
+    ppCall('aLearner', [K]).then(function (r) { a.style.opacity = ''; var u = r.url + (PP_CO && PP_CO !== 'c1' ? '&co=' + PP_CO : ''); if (w) w.location.href = u; else location.href = u; })
       .catch(function (er) { a.style.opacity = ''; if (w) w.close(); a.textContent = 'Learner view did not open. Try again'; });
   };
   document.getElementById('tfoot').style.display = ''; tourMaybe();

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Cohort impact report | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;600;700;800&display=swap">
-<script src="pp-common.js?v=7"></script>
+<script src="pp-common.js?v=8"></script>
 <style>
 @page{size:letter;margin:0}
 *{box-sizing:border-box}
@@ -102,12 +102,12 @@ footer .km{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:7
       '<div class="next"><b>Next cohort</b> ' + E('nextwhen', 'January 2027') + ' | ' + E('dates', '[DATES]') + ' | ' + E('seats', '[SEATS]') + ' seats<br>Questions about this report: ' + E('contact', (who.first + ' ' + (who.last || '')).trim()) + ', ' + E('email', '[EMAIL]') + '</div>' +
       '</main>' + foot(2) + '</section>';
     out.innerHTML = p1 + p2;
-    var saved = {}; try { saved = JSON.parse(ppStore('bmaiFunderEdits') || '{}'); } catch (e) {}
+    var saved = {}; try { saved = JSON.parse(ppStore(ppCoKey('bmaiFunderEdits')) || '{}'); } catch (e) {}
     [].forEach.call(document.querySelectorAll('[data-ed]'), function (el) {
       var k = el.getAttribute('data-ed'); if (saved[k]) el.textContent = saved[k];
       el.addEventListener('input', function () {
         saved[k] = el.textContent; if (k === 'funder' || k === 'funder2') { [].forEach.call(document.querySelectorAll('[data-ed="funder"],[data-ed="funder2"]'), function (o) { if (o !== el) o.textContent = el.textContent; }); saved.funder = saved.funder2 = el.textContent; }
-        try { ppStore('bmaiFunderEdits', JSON.stringify(saved)); } catch (e) {}
+        try { ppStore(ppCoKey('bmaiFunderEdits'), JSON.stringify(saved)); } catch (e) {}
       });
     });
   }).catch(function (e) { out.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });

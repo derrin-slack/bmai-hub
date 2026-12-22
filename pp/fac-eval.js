@@ -367,7 +367,7 @@ function evSigBind(r) {
 
 /* ---------- Funder report: fill in the details before opening it (Dec 20, 2026) ---------- */
 function fdKeep(t) { t = String(t || '').trim(); return t.length >= 12 && !/^(n\/?a|none|nothing|not sure|no|great|good|we.?re good|everything)\b/i.test(t) && !/^(nothing|not sure|n\/a)/i.test(t); }
-function fdSaved() { try { return JSON.parse(ppStore('bmaiFunderEdits') || '{}'); } catch (e) { return {}; } }
+function fdSaved() { try { return JSON.parse(ppStore(ppCoKey('bmaiFunderEdits')) || '{}'); } catch (e) { return {}; } }
 function fdStatus() {
   var el = document.getElementById('fdstat'); if (!el) return;
   var s = fdSaved(), need = ['funder', 'dates', 'seats', 'email'].filter(function (k) { return !s[k] || /^\[/.test(s[k]); });
@@ -407,7 +407,7 @@ function fdForm(r) {
     ['funder', 'by', 'nextwhen', 'seats', 'dates', 'contact', 'email'].forEach(function (k) { var el = document.getElementById('fd_' + k); if (el) { var t = el.value.trim(); if (t) o[k] = t; else delete o[k]; } });
     chg.forEach(function (x, i) { var t = document.getElementById('fd_chg' + i).value.trim(); if (t) o['chg' + i] = t; else delete o['chg' + i]; });
     if (o.funder) o.funder2 = o.funder; else delete o.funder2;
-    try { ppStore('bmaiFunderEdits', JSON.stringify(o)); } catch (e) {}
+    try { ppStore(ppCoKey('bmaiFunderEdits'), JSON.stringify(o)); } catch (e) {}
     return o;
   };
   document.getElementById('fdsave').onclick = function () { save(); document.getElementById('fdm').textContent = 'Saved.'; };
