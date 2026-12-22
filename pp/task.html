@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your task | Black Men in AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;700&display=swap">
+<script src="pp-common.js?v=10"></script>
+<style>
+body{margin:0;background:#ebe6dd;color:#14110f;font:17px/25px 'Public Sans',Arial,sans-serif}
+header{background:#14110f;border-bottom:5px solid #ffbb00;padding:18px 20px}header img{height:20px;display:block}
+main{max-width:520px;margin:0 auto;padding:26px 20px 50px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:30px;line-height:36px;outline:none}h2{margin:10px 0 0;font-size:18px;line-height:24px}p{margin:0}
+.c{background:#fff;border:1px solid #d2cabd;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}.k{font-size:15px;color:#45413c}
+.b{font:inherit;font-weight:700;min-height:54px;border-radius:8px;border:2px solid #0f6b58;background:#fff;color:#0f6b58;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;padding:6px 16px;box-sizing:border-box;flex:none}.r .b{flex:1 1 120px}.b.t{background:#0f6b58;color:#fff}.b.g{background:#ffbb00;border-color:#ffbb00;color:#14110f}.b[disabled]{opacity:.6}
+.b:focus-visible{outline:3px solid #14110f;outline-offset:2px}.r{display:flex;gap:10px;flex-wrap:wrap}.ok{background:#d8efe8;color:#0b4f41;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:8px}.w{background:#fff3cc;color:#5c4300;border-radius:10px;padding:12px 16px}.s{font-size:15px;line-height:22px;color:#45413c}
+</style>
+</head>
+<body>
+<header><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"></header>
+<main id="m"><p>Loading your task...</p></main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), k = q.get('k') || '', co = q.get('co') || '', m = document.getElementById('m'), T = null;
+  var call = function (fn, a) { return fetch(PP_API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn: fn, args: a, co: co }) }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.e || 'Something went wrong. Try again.'); return j.r; }); };
+  var tel = function (p) { var d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? '+1' + d : d.length > 10 ? '+' + d : ''; };
+  var end = { talked: ['Thank you.', 'This is closed. Nobody gets another reminder.'], help: ['Thank you for telling us.', 'The next person will hear shortly and reach out to him.'], done: ['Thank you.', 'This is closed. Nobody gets another reminder.'], auto: ['Already handled.', 'The hub saw this was done. You\u2019re all set.'] };
+  function draw(msg, bad, focus) {
+    var t = T, h = '', call_ = t.kind === 'call';
+    if (!t.open) { var x = end[t.how] || end.done; h = '<div class="ok" role="status"><h1 tabindex="-1">' + x[0] + '</h1><p>' + x[1] + '</p></div>' + (t.how === 'auto' ? '' : '<button class="b" type="button" data-a="undo">Undo</button>'); }
+    else {
+      h = '<div><div class="k">' + ppEsc(t.role) + ' | ' + ppEsc(t.cohort) + '</div><h1 tabindex="-1">' + ppEsc(t.title) + '</h1></div><p>' + ppEsc(t.note) + '</p>' + (msg ? '<p class="w" role="status">' + ppEsc(msg) + '</p>' : t.how === 'none' ? '<p class="w">Last time there was no answer. Try again when you can.</p>' : '');
+      var P = t.man ? [t.man] : t.men; P.forEach(function (p) { var n = tel(p.phone); h += '<div class="c">' + (t.man ? '' : '<b>' + ppEsc(p.name) + '</b>') + (n ? '<div class="r"><a class="b t" href="tel:' + n + '">Call ' + ppEsc(p.first) + '</a><a class="b" href="sms:' + n + '">Text</a></div><div class="s">' + ppEsc(p.phone) + '</div>' : '<div>No phone number is on file. Ask the lead facilitator.</div>') + '</div>'; });
+      h += '<h2>How did it go?</h2>' + (call_ ? '<button class="b g" type="button" data-a="talked">We talked</button><button class="b" type="button" data-a="none">No answer</button><button class="b" type="button" data-a="help">He needs help</button>' : '<button class="b g" type="button" data-a="done">It\u2019s done</button><button class="b" type="button" data-a="none">Not yet</button>') +
+        '<p class="s">This link shows this one task only. ' + (call_ ? 'Please don\u2019t write down private details. If he needs help, tap that button and the next person takes it from here.' : 'Please don\u2019t forward it.') + '</p>';
+    }
+    m.innerHTML = h; if (focus) { m.querySelector('h1').focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    [].forEach.call(m.querySelectorAll('[data-a]'), function (b) { b.onclick = function () { var a = b.getAttribute('data-a'); [].forEach.call(m.querySelectorAll('button'), function (y) { y.disabled = true; }); b.textContent = 'Saving...';
+      call('tmAct', [k, a]).then(function (r) { T = r; draw(a === 'none' ? (call_ ? 'Got it. We\u2019ll remind you tomorrow. Try again when you can.' : 'Got it. We\u2019ll remind you tomorrow.') : '', 0, 1); }).catch(function (e) { draw(e.message, 1); }); }; });
+  }
+  call('tmTask', [k]).then(function (r) { T = r; draw(); }).catch(function (e) { m.innerHTML = '<div class="c"><h1>We couldn\u2019t open this task</h1><p>' + ppEsc(e.message) + '</p></div>'; });
+})();
+</script>
+</body>
+</html>

@@ -3,11 +3,11 @@
 var RSUB = 'all', UP = null, CM = null;
 function roLead() { return WHO && WHO.role === 'lead' && WHO.personal; }
 function roNav(on) {
-  RSUB = on; if (!roLead()) return '';
-  return '<nav class="subnav" aria-label="More in Roster">' + [['all', 'All Men'], ['up', 'Upload Roster'], ['many', 'Change Many']].map(function (x) {
+  RSUB = on; if (!WHO) return '';
+  return '<nav class="subnav" aria-label="More in Roster">' + (roLead() ? [['all', 'All Men'], ['pods', 'Pods'], ['up', 'Upload Roster'], ['many', 'Change Many'], ['tasks', 'Team Tasks']] : [['all', 'All Men'], ['pods', 'Pods']]).map(function (x) {
     return '<button type="button" data-rsub="' + x[0] + '"' + (x[0] === on ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</button>'; }).join('') + '</nav>';
 }
-function roGo(v) { if (v === 'up') upView(); else if (v === 'many') manyView(); else rosterView(); }
+function roGo(v) { if (v === 'up') upView(); else if (v === 'many') manyView(); else if (v === 'pods') pdView(); else if (v === 'tasks') tkView(); else rosterView(); }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-rsub]'); if (b && !b.closest('.busy')) { UP = null; CM = null; roGo(b.getAttribute('data-rsub')); } });
 window.addEventListener('beforeunload', function (e) { if (document.querySelector('.robusy')) { e.preventDefault(); e.returnValue = ''; } });
 function roMen(n) { return n === 1 ? '1 man' : n + ' men'; }

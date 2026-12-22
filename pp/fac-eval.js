@@ -200,7 +200,8 @@ function rnRender(msg) {
 /* ---------- Insights ---------- */
 function inView() {
   app.innerHTML = rtabs() + '<div class="dbw"><div class="center"><span class="spin"></span> Loading insights...</div></div>'; bindRtabs();
-  ppCall('aInsights', [K, EVS.scope]).then(function (r) { EVS.ins = r; inRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = evErr(e); });
+  if (EVS.scope === 'all' || SCO === null) scoLoad();
+  ppCall('aInsights', [K, EVS.scope]).then(function (r) { EVS.ins = r; if (r.scope === 'all') EVS.whole = r; inRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = evErr(e); });
   ppCall('aDash', [K]).then(function (d) { DB = d; EVS.qr = d.ev || {}; if (EVS.ins && TAB === 'in') inRender(); }).catch(function () { EVS.qr = { setup: false, qr: [] }; if (EVS.ins && TAB === 'in') inRender(); });
 }
 function inSigned(v) { return v == null ? 'n/a' : (v > 0 ? '+' + v : String(v)); }
@@ -231,11 +232,12 @@ function inWatch(w) {
 }
 function inRender() {
   var r = EVS.ins, h = '', scopes = [['all', 'Whole program'], ['d1', 'Day 1'], ['d2', 'Day 2'], ['d3', 'Day 3'], ['d4', 'Day 4'], ['R1', 'Room 1'], ['R2', 'Room 2']];
+  h += scoCard();
   h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">Insights | User Reviews and Release Notes</div><h1>What the men are telling us</h1><div class="s">' + r.n + ' User Reviews' + (r.rate != null ? ' (' + r.rate + '% of attendance)' : '') + ' | ' + r.rn + ' Release Notes | ' + (r.setup ? 'Days 1 and 2 come from the Daily Evaluation' : 'User Reviews setup is not finished yet') + '</div></div></section>';
   /* For funders, first so program leads see the headline and the report link right away */
   h += inGroup('For funders', '');
   h += '<div class="ineq"><section class="dbcard" style="background:#14110f;color:#f7f5f1;border-color:#14110f"><h2 class="dbh2" style="color:#f7f5f1">Funder impact line</h2><p style="margin:0;font-size:17px;line-height:26px" id="inline">' + ppEsc(r.impact.line) + '</p>' + (r.impact.attendanceIn ? '' : '<p style="margin:0;font-size:13px;color:#d8d2c8">Enter attendance on the Attendance tab and the numbers fill in.</p>') + '<div><button class="dbgo" id="incopy">Copy line</button></div></section>' +
-    '<section class="dbcard"><h2 class="dbh2">Funder report</h2><p style="margin:0">Two pages: the impact line, attendance, the men\'s ratings, quotes and credential progress. Click Fill in details to add the funder\'s name and next-cohort details, then open the report and save it as a PDF.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="dbgo" id="fdfill" style="border-color:#14110f;background:#ffbb00">Fill in details</button><a class="dbgo" href="funder.html" target="_blank" rel="noopener" style="border-color:#14110f;background:#ffffff">Open the report</a></div><p class="muted" style="margin:0;font-size:13px" id="fdstat"></p></section></div>';
+    '<section class="dbcard"><h2 class="dbh2">Funder report</h2><p style="margin:0">Two pages: the impact line, the scorecard, attendance, the men\'s ratings, quotes and credential progress. Click Fill in details to add the funder\'s name and next-cohort details, then open the report and save it as a PDF.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="dbgo" id="fdfill" style="border-color:#14110f;background:#ffbb00">Fill in details</button><a class="dbgo" href="funder.html" target="_blank" rel="noopener" style="border-color:#14110f;background:#ffffff">Open the report</a></div><p class="muted" style="margin:0;font-size:13px" id="fdstat"></p></section></div>';
   h += EVS.qr ? evQrSection(EVS.qr) : '<section class="dbcard"><div class="center"><span class="spin"></span> Loading QR codes...</div></section>';
   h += '<div class="dbfrow">' + scopes.map(function (s) { return '<button class="dbf' + (r.scope === s[0] ? ' on' : '') + '" data-scope="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>';
   var tile = function (v, t, s) { return '<div class="dbneed" style="cursor:default;border-top:4px solid #ffbb00"><b class="n">' + v + '</b><span class="t">' + t + '</span><span class="m">' + s + '</span></div>'; };
@@ -271,7 +273,7 @@ function inRender() {
   if (EVS.qr) evQrBind(EVS.qr);
   [].forEach.call(app.querySelectorAll('[data-scope]'), function (b) { b.onclick = function () { EVS.scope = b.getAttribute('data-scope'); INSX = {}; inView(); }; });
   [].forEach.call(app.querySelectorAll('[data-insx]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-insx'), y = scrollY; INSX[k] = !INSX[k]; inRender(); scrollTo(0, y); }; });
-  fdBind();
+  fdBind(); scoBind();
   document.getElementById('incopy').onclick = function () { var b = this; try { navigator.clipboard.writeText(r.impact.line).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy line'; }, 1600); }); } catch (e) { prompt('Copy this line', r.impact.line); } };
 }
 

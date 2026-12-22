@@ -9,9 +9,10 @@
 <link rel="stylesheet" href="pp.css?v=9">
 <script src="pp-common.js?v=10"></script>
 <script src="qrcode.js"></script>
-<script src="fac-eval.js?v=13"></script>
+<script src="fac-eval.js?v=14"></script>
 <script src="support.js?v=1"></script>
-<script src="roster.js?v=1"></script>
+<script src="roster.js?v=2"></script>
+<script src="team.js?v=1"></script>
 <style>
 .chips .chip{border:0;cursor:default;background:none}
 .qrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
@@ -102,6 +103,12 @@
 @media (max-width:480px){.inposts{grid-template-columns:1fr}}
 .dbmore{align-self:flex-start;background:none;border:0;padding:4px 0;font:inherit;font-size:14px;font-weight:700;color:#0f6b58;text-decoration:underline;cursor:pointer}
 .rtabbar{padding-top:12px;padding-bottom:10px}.rtabbar .tabs{align-items:center;row-gap:8px}.tsep{width:1px;height:26px;background:#d9d3c7;margin:0 6px;flex:none}.tbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:2px;border-radius:999px;background:#ffbb00;color:#14110f;font-size:11px;font-weight:800}.tab.on .tbadge{background:#ffbb00;color:#14110f}
+/* scorecard, pods, team tasks */
+.sco{gap:14px}.scoh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}.scor{display:grid;grid-template-columns:minmax(0,1.5fr) 136px minmax(0,1.5fr) 80px 116px;gap:0 20px;align-items:center;border-top:1px solid #e3ddd3;padding:9px 0;font-size:16px;line-height:22px}.scor.scot{border-top:0;padding:0 0 6px;font-weight:700;font-size:14px;color:#45413c}.scor small{display:block;font-size:14px;line-height:19px;color:#545455}.scov{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:22px;color:#0f6b58}.scov.wait{font-size:16px;line-height:22px;font-weight:700;color:#45413c}.scob{position:relative;height:12px;background:#e3ddd3;border-radius:4px}.scob i{display:block;height:12px;background:#0f6b58;border-radius:4px}.scob em{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:#14110f}.scol{display:none}
+@media (max-width:760px){.scor{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:14px 0}.scor.scot{display:none}.scov{text-align:right}.scob{grid-column:1/-1}.scol{display:inline}.scor>:last-child{justify-self:end}}
+.pdtop,.pdbar,.pdmsg,.pdh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.pdbar .atdays{margin:0}.pdmode{display:flex;border:2px solid #14110f;border-radius:8px;overflow:hidden}.pdmode button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 18px;border:0;background:#fff;color:#14110f;cursor:pointer}.pdmode button[aria-pressed=true]{background:#14110f;color:#ffbb00}.pdmsg{background:#d8efe8;color:#0b4f41;border-radius:12px;padding:10px 18px;min-height:64px;box-sizing:border-box;font-size:16px}.pdmsg.y{background:#fff3cc;color:#5c4300}
+.pdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}.pdg.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.pdc{background:#fff;border:1px solid #d2cabd;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:9px}.pdh h2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:20px;line-height:26px}.pdh span{font-size:14px;color:#45413c}.pdm{font:inherit;font-size:16px;text-align:left;min-height:48px;border-radius:8px;border:2px solid #d2cabd;background:#fff;color:#14110f;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.pdm span{font-size:14px;color:#45413c;white-space:nowrap}.pdm[aria-pressed=true]{border-color:#14110f;background:#fff3cc}.pdm.out{background:#eeeae3}.pdm.out b{font-weight:400;text-decoration:line-through}.lwnote{margin:0;background:#f4f1ec;border-radius:8px;padding:12px 14px;font-size:15px;line-height:22px}
+.pdm:focus-visible,.pdmode button:focus-visible{outline:3px solid #0f6b58;outline-offset:2px}.tkl{list-style:none;margin:0;padding:0}.tkl li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0;border-top:1px solid #e3ddd3}.tkl li:first-child{border-top:0}.tkl li>div{flex:1 1 260px}.tkl li>div span{display:block;font-size:14px;line-height:20px;color:#545455}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
