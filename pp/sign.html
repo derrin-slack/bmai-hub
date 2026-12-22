@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign the BMAI certificate | Black Men in AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;600;700&display=swap">
+<script src="pp-common.js?v=7"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3ef;color:#14110f;font-family:'Public Sans',Arial,sans-serif;min-height:100vh}
+header{background:#14110f;border-bottom:5px solid #ffbb00;padding:16px 20px}
+header img{height:22px;display:block;margin:0 auto;max-width:960px}
+main{max-width:760px;margin:0 auto;padding:26px 18px 48px;display:flex;flex-direction:column;gap:18px}
+.k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0f6b58}
+h1{margin:4px 0 0;font-family:Archivo,Arial,sans-serif;font-size:clamp(26px,5vw,34px);line-height:1.1}
+p{margin:0;font-size:16px;line-height:24px}
+.card{background:#fff;border:1px solid #e3ded5;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.pad{position:relative;border:2px dashed #c3bcb1;border-radius:12px;background:#fff;touch-action:none;height:220px}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;border-radius:12px}
+.pad .line{position:absolute;left:8%;right:8%;bottom:56px;border-top:2px solid #14110f;pointer-events:none}
+.pad .x{position:absolute;left:8%;bottom:62px;font:800 22px Archivo,Arial;color:#c3bcb1;pointer-events:none}
+.pad .hint{position:absolute;left:0;right:0;top:46%;text-align:center;color:#a39b8f;font-size:15px;pointer-events:none}
+.under{text-align:center;font-size:14px;color:#545455;margin-top:-6px}
+.under b{display:block;color:#14110f;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-weight:800;font-size:15px;padding:13px 22px;border-radius:8px;border:2px solid #14110f;background:#ffbb00;color:#14110f;cursor:pointer}
+.btn.line{background:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #c3bcb1;border-radius:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.ok{background:#e0f4ef;border-left:5px solid #0f6b58;border-radius:8px;padding:14px 16px;font-weight:600}
+.err{background:#fbeceb;border-left:5px solid #9c2b2b;border-radius:8px;padding:14px 16px;font-weight:600;color:#9c2b2b}
+.cert{position:relative;container-type:inline-size;border-radius:8px;overflow:hidden;box-shadow:0 6px 20px -10px rgba(20,17,15,.45);border:1px solid #e3ded5}
+.cert img.bg{display:block;width:100%;height:auto}
+.cert .nm{position:absolute;left:36.55%;top:17.4%;font:800 4.1cqw Archivo,Arial,sans-serif;color:#14110f;opacity:.32;white-space:nowrap}
+.cert .slot{position:absolute;top:69.2%;height:7.2%;width:13.2%;display:flex;align-items:flex-end;justify-content:center}
+.cert .slot img{max-width:96%;max-height:94%;display:block}
+.cert .slot.me{outline:.35cqw dashed #ffbb00;outline-offset:.2cqw;background:rgba(255,187,0,.16);border-radius:.6cqw}
+.cert .tagme{position:absolute;bottom:calc(100% + 1.1cqw);left:50%;transform:translateX(-50%);background:#14110f;color:#ffbb00;font:700 1.55cqw 'Public Sans',Arial,sans-serif;padding:.5cqw 1.1cqw;border-radius:99px;white-space:nowrap}
+.cert .tagme:after{content:'';position:absolute;top:100%;left:50%;margin-left:-.7cqw;border:.7cqw solid transparent;border-top-color:#14110f}
+.legend{font-size:14px;line-height:21px;color:#545455}
+.prev{background:#f5f3ef;border-radius:10px;padding:16px;text-align:center}
+.prev img{max-height:90px;max-width:80%}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<header><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"></header>
+<main id="app"><div class="card">Loading...</div></main>
+<script>
+(function () {
+  var app = document.getElementById('app'), T = new URLSearchParams(location.search).get('s') || '';
+  if (!T) { app.innerHTML = '<div class="err">This page needs your private signing link.</div>'; return; }
+  ppCall('sigInfo', [T]).then(function (w) {
+    var SLOT = /Raymond/.test(w.name) ? 0 : /Mansa|Julius/.test(w.name) ? 1 : /Derrin/.test(w.name) ? 2 : /Shaneeka/.test(w.name) ? 3 : -1;
+    app.innerHTML = '<div><div class="k">BMAI AI-Ready Professional | certificate signature</div><h1>Sign the BMAI certificate, ' + ppEsc(w.name.replace(/^Dr\. /, '').split(' ')[0]) + '</h1></div>' +
+      '<p>Your signature goes on every BMAI AI-Ready Professional certificate, above your printed name and title. Sign once with your finger or mouse. You can redo it anytime with this same link.</p>' +
+      (w.signed ? '<div class="ok">You signed on ' + new Date(w.signed.at).toLocaleDateString([], { month: 'long', day: 'numeric' }) + '. Signing again replaces it.</div>' : '') +
+      '<section class="card"><div><h2 style="margin:0 0 4px;font-family:Archivo,Arial,sans-serif;font-size:20px">Where your signature goes</h2><p class="legend">Every BMAI AI-Ready Professional certificate carries four signatures. Yours goes in the highlighted spot, above your printed name. As you sign below, it appears here so you can see how it will look.</p></div>' +
+      '<div class="cert" aria-label="Certificate preview with your signature spot highlighted"><img class="bg" src="cert-preview.jpg" alt="BMAI AI-Ready Professional certificate template"><span class="nm">Participant Name</span>' +
+      [36.55, 51.52, 66.48, 81.44].map(function (x, i) { return '<div class="slot' + (i === SLOT ? ' me' : '') + '" style="left:' + x + '%">' + (i === SLOT ? '<span class="tagme">Your signature</span><img id="slotimg" alt="" hidden>' : '') + '</div>'; }).join('') + '</div></section>' +
+      '<section class="card"><div class="pad" id="pad"><canvas id="c" aria-label="Signature area. Draw your signature here."></canvas><span class="x">&times;</span><div class="line"></div><div class="hint" id="hint">Sign above the line</div></div>' +
+      '<div class="under"><b id="pn">' + ppEsc(w.signed ? w.signed.name : w.name) + '</b><span id="pt">' + ppEsc(w.signed ? w.signed.title : w.title) + '</span></div>' +
+      '<div class="two"><div><label for="nm">Name as it should print</label><input id="nm" value="' + ppEsc(w.signed ? w.signed.name : w.name) + '"></div><div><label for="tt">Title as it should print</label><input id="tt" value="' + ppEsc(w.signed ? w.signed.title : w.title) + '"></div></div>' +
+      '<div class="row"><button class="btn" id="sv" type="button" disabled>Save my signature</button><button class="btn line" id="cl" type="button">Clear</button><span id="msg" style="font-size:14px;color:#545455"></span></div></section>';
+    var c = document.getElementById('c'), ctx = c.getContext('2d'), drew = false, down = false, last = null, ratio = Math.max(2, window.devicePixelRatio || 1);
+    var size = function () { var r = c.getBoundingClientRect(); var img = drew ? c.toDataURL() : null; c.width = r.width * ratio; c.height = r.height * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#14110f'; if (img) { var i = new Image(); i.onload = function () { ctx.drawImage(i, 0, 0, r.width, r.height); }; i.src = img; } };
+    size(); window.addEventListener('resize', size);
+    var pt = function (e) { var r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || 0.5 }; };
+    c.addEventListener('pointerdown', function (e) { e.preventDefault(); c.setPointerCapture(e.pointerId); down = true; last = pt(e); ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, 7); ctx.fillStyle = '#14110f'; ctx.fill(); });
+    c.addEventListener('pointermove', function (e) { if (!down) return; var p = pt(e); ctx.lineWidth = 2.2 + p.p * 1.6; ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; if (!drew) { drew = true; document.getElementById('hint').style.display = 'none'; document.getElementById('sv').disabled = false; } });
+    var up = function () { if (down) { down = false; setTimeout(showSlot, 0); } }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    document.getElementById('cl').onclick = function () { ctx.clearRect(0, 0, c.width, c.height); drew = false; document.getElementById('hint').style.display = ''; document.getElementById('sv').disabled = true; showSlot(); };
+    document.getElementById('nm').oninput = function () { document.getElementById('pn').textContent = this.value; };
+    document.getElementById('tt').oninput = function () { document.getElementById('pt').textContent = this.value; };
+    var trim = function () { /* trim to the ink, with a little room, on a transparent background */
+      var d = ctx.getImageData(0, 0, c.width, c.height).data, x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+      for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 <= x0) return null;
+      var pad = 12 * ratio, o = document.createElement('canvas'); o.width = x1 - x0 + pad * 2; o.height = y1 - y0 + pad * 2;
+      o.getContext('2d').drawImage(c, x0 - pad, y0 - pad, o.width, o.height, 0, 0, o.width, o.height); return o;
+    };
+    var showSlot = function () { var si = document.getElementById('slotimg'); if (!si) return; var o = drew ? trim() : null; if (o) { si.src = o.toDataURL('image/png'); si.hidden = false; } else { si.hidden = true; si.removeAttribute('src'); } };
+    document.getElementById('sv').onclick = function () {
+      var b = this, msg = document.getElementById('msg');
+      var o = trim(); if (!o) return;
+      b.disabled = true; msg.textContent = 'Saving...';
+      ppCall('sigSave', [T, o.toDataURL('image/png'), document.getElementById('nm').value, document.getElementById('tt').value]).then(function () {
+        app.innerHTML = '<div><div class="k">Saved</div><h1>Thank you.</h1></div><div class="ok">Your signature is saved for the BMAI AI-Ready Professional certificate. Derrin gets a note that you signed.</div><div class="prev"><img alt="Your signature" src="' + o.toDataURL('image/png') + '"></div><p>Need to redo it? Open this same link again.</p>';
+      }).catch(function (e) { b.disabled = false; msg.innerHTML = '<span style="color:#9c2b2b;font-weight:600">' + ppEsc(e.message) + '</span>'; });
+    };
+  }).catch(function (e) { app.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+})();
+</script>
+<script src="/km-footer.js?v=4"></script>
+</body>
+</html>

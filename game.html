@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+(function(){var EXEC='https://script.google.com/macros/s/AKfycbypNKKLhLNwjv5fF8sZ4D9e-NoPmomUyB8iSzGD9M_da6acdEpgd1iU1zMM1VFKE4c5Cg/exec';
+function call(k,a,s,f,n){fetch(EXEC+'?api='+k+'&a='+encodeURIComponent(JSON.stringify(a))+'&t='+Date.now(),{credentials:'omit',cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(o.ok){if(s)s(o.r)}else if(f)f(new Error(o.e))}).catch(function(e){if((n||0)<2)setTimeout(function(){call(k,a,s,f,(n||0)+1)},800);else if(f)f(e)})}
+function mk(s,f){return new Proxy({},{get:function(_,k){if(k==='withSuccessHandler')return function(h){return mk(h,f)};if(k==='withFailureHandler')return function(h){return mk(s,h)};return function(){call(k,[].slice.call(arguments),s,f,0)}}})}
+window.google={script:{run:mk(null,null)}};})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;min-height:100vh;min-height:100dvh;height:100dvh;overflow:hidden;background:#0d0c0b;color:#fff;font-family:'Public Sans',sans-serif;display:flex;flex-direction:column}
+header{padding:10px 14px;flex:none;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ffbb00}
+.brand{font:800 18px Archivo,sans-serif;letter-spacing:.06em}.brand b{color:#ffbb00}.score{font:700 15px 'Public Sans';color:#45c4a8}
+main{flex:1;min-height:0;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+h1{font:800 clamp(18px,5.4vw,28px)/1.15 Archivo,sans-serif;margin:0}p{margin:0;font-size:17px;line-height:1.45;color:#ddd}
+input{width:100%;font:600 20px 'Public Sans';padding:14px;border-radius:12px;border:2px solid #45c4a8;background:#14110f;color:#fff}
+.btn{font:800 20px Archivo,sans-serif;padding:16px;border:0;border-radius:12px;background:#ffbb00;color:#14110f;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(64px,1fr);gap:10px;flex:1;min-height:0}
+.opt{border:0;border-radius:16px;color:#fff;font:700 17px/1.25 'Public Sans';padding:8px 10px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.opt .sh{font-size:clamp(20px,7vw,34px);line-height:1}
+.o0{background:#b8860b}.o1{background:#1f8f78}.o2{background:#0f6b58}.o3{background:#3a3530}
+.o0 .sh{color:#ffe08a}.o1 .sh{color:#d8fff5}.o2 .sh{color:#9ee6d4}.o3 .sh{color:#ffbb00}
+.big{font:800 40px Archivo,sans-serif;text-align:center}.ok{color:#45c4a8}.no{color:#ffbb00}
+.timer{height:8px;background:#2a2622;border-radius:4px;overflow:hidden}.timer i{display:block;height:100%;background:#ffbb00;transition:width .9s linear}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+small{color:#9a948c}
+.grid.one{grid-template-columns:1fr;grid-auto-rows:auto}.opt .bimg{max-height:17vh;max-width:100%;object-fit:contain;border-radius:8px}.grid.one .opt{min-height:0}
+@media (max-height:520px){.opt .sh{display:none}.opt{font-size:14px;padding:6px}h1{font-size:17px}main{gap:6px;padding:8px 10px}.grid{grid-auto-rows:minmax(48px,1fr);gap:6px}}
+</style><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header><div class="brand">BMAI <b>DAY 1 REVIEW</b></div><div class="score" id="sc"></div></header>
+<main id="m"></main>
+<script>
+var AU=null;function au(){if(!AU){try{AU=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AU&&AU.state==='suspended')AU.resume();return AU}
+document.addEventListener('pointerdown',au,true);
+function tone(f,d,type,vol,when){var a=AU;if(!a)return;var t=a.currentTime+(when||0);var o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.2,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+0.05)}
+function sfx(k){if(k==='tap'){tone(1100,.05,'square',.08);tone(1650,.06,'square',.05,.04)}else if(k==='ok'){[523,659,784,1047].forEach(function(f,i){tone(f,.25,'triangle',.2,i*.08)})}else if(k==='no'){tone(220,.3,'sawtooth',.1);tone(165,.4,'sawtooth',.1,.2)}else if(k==='join'){tone(660,.08,'triangle',.2);tone(990,.14,'triangle',.18,.08)}}
+var lastSnd='';
+var SH=['▲','◆','●','■'],team=null,lastKey='',busy=false;
+try{team=localStorage.getItem('bmaiTeam')}catch(e){}
+var m=document.getElementById('m');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function join(){var v=document.getElementById('tn').value;document.getElementById('jb').disabled=true;
+ google.script.run.withSuccessHandler(function(r){if(r.ok){sfx('join');team=r.team;try{localStorage.setItem('bmaiTeam',team)}catch(e){};lastKey='';poll()}else{alert(r.msg);document.getElementById('jb').disabled=false}}).qzJoinTeam(v)}
+function joinView(){m.innerHTML='<div class="center"><h1>Name your pod</h1><p>One phone per pod. Pick a name you will be proud to see on the big screen.</p><input id="tn" maxlength="24" placeholder="Pod name"><button class="btn" id="jb" onclick="au();join()">Join</button></div>'}
+function answer(i){if(busy)return;busy=true;sfx('tap');if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};document.querySelectorAll('.opt').forEach(function(b,j){b.style.opacity=j===i?1:.35});
+ google.script.run.withSuccessHandler(function(){busy=false;lastKey='';poll()}).withFailureHandler(function(){busy=false}).qzSubmit(team,i)}
+function render(s){
+ document.getElementById('sc').textContent=team?(esc(team)+': '+s.score+' pts'):'';
+ if(!team||!s.joined){if(lastKey!=='join'){lastKey='join';joinView()}return}
+ var key=s.phase+'|'+(s.q?s.q.n:0)+'|'+(s.mine?1:0);
+ if(s.phase==='question'&&!s.mine){var t=document.getElementById('tb');if(t)t.style.width=(100*s.left/s.q.limit)+'%'}
+ if(key===lastKey)return;lastKey=key;
+ if(s.phase==='lobby'){m.innerHTML='<div class="center"><div class="big">You\'re in.</div><p>Watch the big screen. The first question is coming.</p><small>'+esc(team)+'</small></div>';return}
+ if(s.phase==='question'&&!s.mine){var h='<p><small>Question '+s.q.n+' of '+s.q.total+'</small></p><h1>'+esc(s.q.text)+'</h1><div class="timer"><i id="tb" style="width:'+(100*s.left/s.q.limit)+'%"></i></div><div class="grid'+(s.q.imgs?' one':'')+'">';
+  s.q.opts.forEach(function(o,i){h+='<button class="opt o'+i+'" onclick="answer('+i+')">'+(s.q.imgs?'<img class="bimg" data-id="'+s.q.imgs[i]+'" alt="">':'<span class="sh">'+SH[i]+'</span>')+esc(o)+'</button>'});m.innerHTML=h+'</div>';loadImgs();return}
+ if(s.phase==='question'){m.innerHTML='<div class="center"><div class="big">Locked in.</div><p>Your pod picked '+SH[s.mine.c]+' '+esc(s.q.opts[s.mine.c])+'.</p><small>Eyes up. The answer is coming.</small></div>';return}
+ if(s.phase==='reveal'&&s.q.vote){m.innerHTML='<div class="center"><div class="big ok">'+(s.mine?'Vote counted':'Voting closed')+'</div><p>The room chose:</p><p style="font-size:22px;font-weight:700;color:#ffbb00">'+esc(s.q.opts[s.correct])+'</p><img class="bimg" data-id="'+s.q.imgs[s.correct]+'" alt="" style="max-width:100%;max-height:40vh;border-radius:10px"><small>You just chose the credential every man after you will earn.</small></div>';loadImgs();return}
+ if(s.phase==='reveal'){var right=s.mine&&s.mine.c===s.correct;var sk='r'+s.q.n;if(lastSnd!==sk){lastSnd=sk;sfx(right?'ok':'no')}
+  m.innerHTML='<div class="center"><div class="big '+(right?'ok':'no')+'">'+(s.mine?(right?'Correct':'Not this time'):'Time ran out')+'</div>'+(right?'<p>+'+s.mine.pts+' points</p>':'')+'<p>The answer: '+SH[s.correct]+' '+esc(s.q.opts[s.correct])+'</p><small>Listen in. There is more to this one.</small></div>';return}
+ if(s.phase==='board'||s.phase==='final'){m.innerHTML='<div class="center"><div class="big">'+(s.phase==='final'?'Final: ':'')+'#'+s.rank+' of '+s.of+'</div><p>'+s.score+' points</p><small>'+(s.phase==='final'?'CRAFT before you type. VERIFY before you use it.':'Next question coming up.')+'</small></div>'}
+}
+var IMG={};function loadImgs(){document.querySelectorAll('img.bimg').forEach(function(im){var id=im.getAttribute('data-id');if(IMG[id]){im.src=IMG[id];return}google.script.run.withSuccessHandler(function(u){IMG[id]=u;document.querySelectorAll('img.bimg[data-id="'+id+'"]').forEach(function(x){x.src=u})}).qzImg(id)})}
+function poll(){google.script.run.withSuccessHandler(render).qzPlayer(team||'')}
+poll();setInterval(poll,2000);
+</script></body></html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMAI Lunch Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2B1606;--brown:#412402;--soft:#6B4A2E;--tag:#854F0B;--orange:#D85A30;--gold:#EF9F27;--cream:#FAEEDA;--line:#E7DED2;--track:#ECE5DB}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#F7F4EF;color:var(--ink);font:17px/1.45 Outfit,system-ui,sans-serif}
+h1,p{margin:0}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{min-height:52px;padding:0 24px;border-radius:999px;font-weight:600;font-size:18px;background:var(--gold);color:var(--brown);width:100%}
+.btn.alt{background:transparent;color:var(--brown);border:2px solid var(--line)}
+.btn.hot{background:var(--orange);color:#fff}
+.btn[disabled]{background:var(--track);color:#9C8B78}
+.kick{color:var(--tag);font-weight:600;font-size:14px}
+.err{color:#A3261B;font-size:15px;min-height:20px}
+.ph{max-width:520px;margin:0 auto;padding:22px 18px 40px;display:flex;flex-direction:column;gap:16px}
+.ph h1{font-size:32px;font-weight:800;line-height:1.05;color:var(--brown)}
+.lede{color:var(--soft)}
+input{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:18px;padding:0 16px}
+input::placeholder{color:#9C8B78}
+.how{display:grid;gap:8px}
+.how div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:15px;color:var(--soft)}
+.how b{color:var(--ink)}
+.how i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border-radius:18px;overflow:hidden;border:3px solid var(--line);padding:0}
+.opt.on,.item.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.band{padding:12px 16px;color:#fff;font-weight:800;font-size:22px;display:flex;justify-content:space-between}
+.in{padding:10px 16px 14px;font-size:15px;color:var(--soft)}
+.in b{color:var(--ink);font-size:17px;display:block}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;border:3px solid var(--line)}
+.item small{display:block;color:var(--soft);font-size:14px}
+.pr{font-weight:800;white-space:nowrap;color:var(--brown)}
+.done{background:var(--cream);border:2px solid var(--gold);border-radius:20px;padding:22px;text-align:center;display:grid;gap:10px;color:var(--brown)}
+.big{font-size:28px;font-weight:800;color:var(--orange);line-height:1.1}
+.meter{height:10px;background:var(--track);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.sticky{position:sticky;bottom:12px}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<div id="app"><div class="ph"><p class="kick">Black Men in AI · Lunch game</p><h1>Loading…</h1></div></div>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbxx8iZgydBOUzqGQWefKLrZBQYocLwWAiwsGFt6awh5evbH3V5Z_rh4vztZHg66tE33/exec';
+const app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
+const run = (fn, ...a) => fetch(API + '?api=1&fn=' + fn + '&args=' + encodeURIComponent(JSON.stringify(a)) + '&t=' + Date.now(), { credentials: 'omit' })
+  .then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
+let C = null, id = null, S = null, sig = '', pick = '', item = '', editing = false, busy = false;
+try { id = localStorage.getItem('bmaiLunchId'); } catch (e) {}
+if (!id) { id = 'p' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('bmaiLunchId', id); } catch (e) {} }
+const place = k => C.places.find(p => p.id === k);
+const head = t => `<p class="kick">Black Men in AI · Lunch game</p><h1>${t}</h1>`;
+const fail = (e, el) => { busy = false; const b = document.getElementById(el); if (b) b.disabled = false; document.getElementById('er').textContent = (e && e.message) || 'Something went wrong. Tap again.'; };
+
+function draw() {
+  const me = S.me, ph = S.phase;
+  if (!me) {
+    app.innerHTML = `<div class="ph">${head('Lunch is on the line')}
+      <div class="how"><div><i>1</i><span><b>Lock in</b> with your name</span></div><div><i>2</i><span><b>Vote in secret</b> for a spot</span></div><div><i>3</i><span><b>Big reveal</b>, then pick your plate</span></div></div>
+      <input id="nm" maxlength="24" placeholder="First name and last initial">
+      <button class="btn" id="go">Lock in</button><p class="err" id="er"></p></div>`;
+    const go = () => {
+      const v = document.getElementById('nm').value.trim();
+      if (!v) { document.getElementById('er').textContent = 'Type your name first.'; return; }
+      busy = true; document.getElementById('go').disabled = true;
+      run('join', id, v).then(p => { id = p.id; try { localStorage.setItem('bmaiLunchId', id); } catch (e) {} busy = false; poll(); }).catch(e => fail(e, 'go'));
+    };
+    document.getElementById('go').onclick = go;
+    document.getElementById('nm').onkeydown = e => { if (e.key === 'Enter') go(); };
+    return;
+  }
+  if (ph === 'vote' && !me.vote) {
+    app.innerHTML = `<div class="ph">${head('Cast your vote, ' + esc(me.name))}
+      <p class="lede">Pick one. The results stay secret until the big reveal.</p>
+      ${C.places.map(p => `<button class="opt${pick === p.id ? ' on' : ''}" data-p="${p.id}"><div class="band" style="background:${p.color}">${esc(p.food)}<span>${pick === p.id ? '✓' : ''}</span></div>
+      <div class="in"><b>${esc(p.name)}</b>${esc(p.teaser.join(' · '))}</div></button>`).join('')}
+      <div class="sticky"><button class="btn" id="vt" ${pick ? '' : 'disabled'}>${pick ? 'Lock my vote: ' + esc(place(pick).food) : 'Tap a spot to vote'}</button></div>
+      <p class="err" id="er"></p></div>`;
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => { pick = b.dataset.p; draw(); });
+    document.getElementById('vt').onclick = () => { busy = true; document.getElementById('vt').disabled = true; run('castVote', id, pick).then(() => { busy = false; poll(); }).catch(e => fail(e, 'vt')); };
+    return;
+  }
+  if (ph === 'vote' || (ph === 'reveal' && !S.winner && !S.tie.length)) {
+    app.innerHTML = `<div class="ph">${head('Vote locked')}<div class="done"><p class="big">Eyes on the big screen</p>
+      <p>Votes in: <b id="vc">${S.stats.voted}</b> of ${S.expected}</p><div class="meter"><i id="vm" style="width:${Math.min(100, S.stats.voted / S.expected * 100)}%"></i></div>
+      <p class="lede">${ph === 'reveal' ? 'The reveal is happening now. Look up!' : 'The winner is revealed when everyone is in.'}</p></div></div>`;
+    return;
+  }
+  if (ph === 'reveal') {
+    const w = place(S.winner);
+    app.innerHTML = `<div class="ph">${head(w ? 'We have a winner' : 'It\'s a tie')}<div class="done"><p class="big">${w ? esc(w.food) + ': ' + esc(w.name) : 'Tie-breaker coming up'}</p>
+      <p class="lede">Your menu opens in a moment. Stay on this page.</p></div></div>`;
+    return;
+  }
+  const w = place(S.winner);
+  if (ph === 'menu' && (!me.item || editing)) {
+    if (!item) item = me.item || '';
+    app.innerHTML = `<div class="ph">${head(esc(w.food) + ' wins!')}
+      <p class="lede">Pick your plate from <b>${esc(w.name)}</b>. Every plate is ${money(C.budget)} or less before tax.</p>
+      ${w.menu.map(m => `<button class="item${item === m.id ? ' on' : ''}" data-i="${m.id}"><span><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></span><span class="pr">${money(m.price)}</span></button>`).join('')}
+      <input id="nt" maxlength="80" placeholder="Notes, like no onions (optional)" value="${esc(me.note || '')}">
+      <div class="sticky"><button class="btn hot" id="od" ${item ? '' : 'disabled'}>${item ? 'Send my order' : 'Tap a plate'}</button></div>
+      <p class="err" id="er"></p></div>`;
+    app.querySelectorAll('.item').forEach(b => b.onclick = () => { const n = document.getElementById('nt').value; item = b.dataset.i; draw(); document.getElementById('nt').value = n; });
+    document.getElementById('od').onclick = () => { busy = true; document.getElementById('od').disabled = true; run('placeOrder', id, item, document.getElementById('nt').value).then(() => { editing = false; busy = false; poll(); }).catch(e => fail(e, 'od')); };
+    return;
+  }
+  const it = me.item && w.menu.find(m => m.id === me.item);
+  app.innerHTML = `<div class="ph">${head(ph === 'done' ? 'Orders are in' : 'Order sent')}<div class="done">
+    ${it ? `<p>Your plate</p><p class="big">${esc(it.name)}</p><p>${money(it.price)} from ${esc(w.name)}${me.note ? '<br>Note: ' + esc(me.note) : ''}</p>` : `<p class="big">Orders are closed</p><p>Check with the facilitator about your plate.</p>`}
+    ${ph === 'menu' ? `<p>Plates in: <b id="oc">${S.stats.ordered}</b> of ${S.stats.joined}</p><button class="btn alt" id="ch">Change my plate</button>` : '<p class="lede">Enjoy your lunch!</p>'}</div></div>`;
+  const ch = document.getElementById('ch');
+  if (ch) ch.onclick = () => { editing = true; item = me.item; draw(); };
+}
+function poll() {
+  if (busy) return;
+  run('getPlayerView', id).then(s => {
+    S = s; const m = s.me || {};
+    const k = [s.phase, s.winner, s.tie.join(), m.id, m.vote, m.item, m.note, editing].join('|');
+    if (k !== sig && !busy) { sig = k; draw(); }
+    const vc = document.getElementById('vc'), vm = document.getElementById('vm'), oc = document.getElementById('oc');
+    if (vc) vc.textContent = s.stats.voted;
+    if (vm) vm.style.width = Math.min(100, s.stats.voted / s.expected * 100) + '%';
+    if (oc) oc.textContent = s.stats.ordered;
+  }).catch(() => {});
+}
+run('getConfig').then(c => { C = c; poll(); setInterval(poll, 3000); })
+  .catch(() => { app.innerHTML = '<div class="ph">' + head('Almost there') + '<p class="lede">The game did not load. Check your signal and refresh this page.</p></div>'; });
+}
+</script>
+</body>
+</html>

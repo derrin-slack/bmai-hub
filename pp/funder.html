@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cohort impact report | Black Men in AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;600;700;800&display=swap">
+<script src="pp-common.js?v=7"></script>
+<style>
+@page{size:letter;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e4da;font-family:'Public Sans',Arial,sans-serif;color:#14110f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{position:sticky;top:0;z-index:5;background:#14110f;color:#f7f5f1;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.bar b{font-family:Archivo,Arial,sans-serif}
+.bar button{font:inherit;font-weight:800;font-size:14px;padding:11px 18px;border-radius:8px;border:2px solid #ffbb00;background:#ffbb00;color:#14110f;cursor:pointer}
+.bar span{font-size:13px;color:#d8d2c8}
+.page{width:816px;height:1056px;margin:20px auto;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12);break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+header{background:#14110f;border-bottom:5px solid #ffbb00;padding:18px 48px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header img{height:22px}
+header span{font-size:13px;font-weight:700;color:#ffbb00}
+main{padding:28px 48px 0;display:flex;flex-direction:column;gap:20px}
+.p2 main{gap:16px}
+h1{margin:0;font-family:Archivo,Arial,sans-serif;font-size:36px;line-height:1.1}
+h2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:20px}
+.k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0f6b58}
+.sub{font-size:14px;line-height:21px;color:#545455}
+.line{background:#fff4d6;border-radius:12px;padding:18px 22px;font-size:17px;line-height:26px;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{background:#f5f3ef;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-family:Archivo,Arial,sans-serif;font-size:28px}.tile .t{font-weight:700;font-size:13px}.tile .m{font-size:12px;color:#545455}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:14px}
+.tr{height:12px;background:#ece7df;border-radius:6px}.tr i{display:block;height:12px;background:#0f6b58;border-radius:6px}
+.note{margin:0;font-size:13px;color:#545455}
+p.body{margin:0;font-size:14px;line-height:22px}
+.dim{display:grid;grid-template-columns:minmax(0,1fr) 200px 40px;gap:12px;align-items:center;font-size:14px}
+.dim .tr i{background:#45c4a8}
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quote{margin:0;background:#f5f3ef;border-left:5px solid #ffbb00;border-radius:8px;padding:12px 14px;font-family:Archivo,Arial,sans-serif;font-size:14px;line-height:20px}
+.quote small{display:block;font-family:'Public Sans',Arial,sans-serif;font-size:12px;color:#545455;margin-top:6px}
+.cred{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.chg{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;font-size:14px;line-height:20px}
+.chg div{padding:6px 0;border-bottom:1px solid #e3ded5}
+.next{background:#0f6b58;color:#fff;border-radius:12px;padding:16px 22px;font-size:15px;line-height:22px}
+footer{margin-top:auto;margin-bottom:24px;padding:14px 48px 0;border-top:1px solid #e3ded5;display:flex;justify-content:space-between;gap:16px;align-items:center;font-size:12px;color:#545455}
+footer .km{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7a746b;white-space:nowrap}footer .km img{height:15px;width:auto;display:block}
+[contenteditable]{outline:none;border-bottom:2px dashed #ffbb00;background:#fffbea;padding:0 2px}
+[contenteditable]:focus{background:#fff4d6}
+.err{max-width:816px;margin:40px auto;background:#fbeceb;color:#9c2b2b;padding:16px 20px;border-radius:10px;font-weight:600}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}[contenteditable]{border:0;background:none;padding:0}}
+@media (max-width:840px){.page{transform-origin:top left}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<div class="bar"><div><b>Funder report</b> <span>Type over the highlighted words, then save it as a PDF.</span></div><button id="pdf" type="button">Save as PDF</button></div>
+<div id="out"><div class="err" style="background:#fff;color:#14110f">Loading the report...</div></div>
+<script>
+(function () {
+  var K = ppStore('ppK'), out = document.getElementById('out');
+  if (!K) { out.innerHTML = '<div class="err">Sign in to the Facilitator Hub first, then open the report from the Insights tab.</div>'; return; }
+  var E = function (k, t) { return '<span contenteditable="true" spellcheck="true" data-ed="' + k + '">' + ppEsc(t) + '</span>'; };
+  var sg = function (v) { return v == null ? 'n/a' : (v > 0 ? '+' + v : String(v)); };
+  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aWho', [K])]).then(function (res) {
+    var r = res[0], who = res[1], c = r.cred || { men: 0, earned: 0, cert: 0, proof: 0, proofTotal: 0, labs: 0, labsTotal: 0, attendance: { rate: null, perDay: [] } }, im = r.impact;
+    var foot = function (n) { return '<footer><span>A program of Mumineen Community Development Corporation</span><span class="km">Powered by <img src="../knowmark-lockup.png?v=2" alt="knowmark by Know More"></span><span>Page ' + n + ' of 2</span></footer>'; };
+    var head = '<header><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"><span>Impact report | ' + E('funder', '[FUNDER NAME]') + '</span></header>';
+    var tile = function (v, t, m, col) { return '<div class="tile" style="border-top:4px solid ' + col + '"><b>' + v + '</b><span class="t">' + t + '</span><span class="m">' + m + '</span></div>'; };
+    var held = c.attendance.perDay.filter(function (d) { return d.marked; }).length;
+    var p1 = '<section class="page">' + head + '<main>' +
+      '<div style="display:flex;flex-direction:column;gap:8px"><span class="k">Track B, Career Advance | December 2026 cohort</span><h1>Cohort impact report</h1><span class="sub">Dec 12 to Dec 20, 2026 | English Foundation Building (CICF) | Prepared for ' + E('funder2', '[FUNDER NAME]') + ' by ' + E('by', (who.first + ' ' + (who.last || '')).trim() + (who.role === 'lead' ? ', lead facilitator' : ', facilitator')) + '</span></div>' +
+      '<p class="line">' + ppEsc(im.line) + '</p>' +
+      '<section style="display:flex;flex-direction:column;gap:12px"><h2>At a glance</h2><div class="tiles">' +
+        tile(im.trained, 'Men trained', im.cohorts + (im.cohorts === 1 ? ' cohort' : ' cohorts') + ', Track B', '#ffbb00') +
+        tile(im.contactHours, 'Contact hours', held + (held === 1 ? ' session day' : ' session days') + ' so far', '#ffbb00') +
+        tile(c.attendance.rate == null ? 'n/a' : c.attendance.rate + '%', 'Attendance', 'Across all sessions', '#0f6b58') +
+        tile(c.earned, 'Earned the credential', 'Of ' + c.men + ' men', '#0f6b58') +
+        tile(sg(r.np.nps), 'Program NPS', 'Would recommend BMAI', '#45c4a8') +
+        tile(sg(r.nf.nps), 'Facilitator NPS', 'Would recommend the facilitator', '#45c4a8') +
+        tile(r.conf.now == null ? 'n/a' : r.conf.now, 'AI confidence', r.conf.before == null ? 'Out of 5' : 'Up from ' + r.conf.before + ', out of 5', '#c3bcb1') +
+        tile(r.rate == null ? 'n/a' : r.rate + '%', 'Responded', r.n + ' User Reviews', '#c3bcb1') + '</div></section>' +
+      '<section style="display:flex;flex-direction:column;gap:10px"><h2>Attendance by day</h2>' + c.attendance.perDay.map(function (d) { return '<div class="row"><span>' + ppEsc(d.label) + '</span><div class="tr">' + (d.marked ? '<i style="width:' + d.pct + '%"></i>' : '') + '</div><b>' + (d.marked ? d.pct + '%' : (d.upcoming ? 'Upcoming' : 'n/a')) + '</b></div>'; }).join('') +
+      '<p class="note">Late and Left early count as attended. The BMAI credential requires 3 of 4 days.</p></section>' +
+      '<section style="display:flex;flex-direction:column;gap:8px"><h2>About the program</h2><p class="body">Black Men in AI Track B is a four-day, employer-sponsored intensive. In-person sessions pair with the BMAI Hub, where the men check in daily, complete labs and build a Proof Packet that facilitators review. Graduates earn the BMAI credential and work toward the Google AI Professional Certificate.</p></section>' +
+      '</main>' + foot(1) + '</section>';
+    var dims = r.gap.filter(function (g) { return g.m != null; });
+    var q = r.quotes.filter(function (x) { return x.q.length < 170; }).slice(0, 4);
+    var ch = r.changes.filter(function (x) { x = String(x.t || '').trim(); return x.length >= 12 && !/^(n\/?a|none|nothing|not sure|no|great|good|we.?re good|everything)\b/i.test(x); }).slice(0, 2);
+    var p2 = '<section class="page p2">' + head + '<main>' +
+      '<section style="display:flex;flex-direction:column;gap:10px"><h2>What the men said</h2><p class="note">Average out of 5, from ' + r.n + ' User Reviews</p>' +
+        dims.map(function (g) { return '<div class="dim"><span>' + ppEsc(g.men) + '</span><div class="tr"><i style="width:' + (g.m / 5 * 100) + '%"></i></div><b>' + g.m.toFixed(1) + '</b></div>'; }).join('') + '</section>' +
+      '<section style="display:flex;flex-direction:column;gap:10px"><h2>In their words</h2><p class="note">Shared with permission.</p><div class="quotes">' +
+        (q.length ? q.map(function (x) { return '<blockquote class="quote">&ldquo;' + ppEsc(x.q) + '&rdquo;<small>' + (x.who ? ppEsc(x.who) + ', ' : '') + 'Track B</small></blockquote>'; }).join('') : '<p class="note">No shareable quotes yet.</p>') + '</div></section>' +
+      '<section style="display:flex;flex-direction:column;gap:10px"><h2>Credential progress</h2><p class="note">BMAI credential: 3 of 4 days, all 8 Proof Packet pieces approved and a released scorecard.</p><div class="cred">' +
+        tile(c.earned + ' of ' + c.men, 'BMAI credential earned', 'At the time of this report', '#ffbb00') + tile(c.cert + ' of ' + c.men, 'Google AI Professional Certificate', 'Earned so far', '#0f6b58') +
+        tile(c.proof + ' of ' + c.proofTotal, 'Proof Packet pieces approved', 'Reviewed by facilitators', '#45c4a8') + tile(c.labs, 'Lab builds completed', 'Across the hub labs', '#c3bcb1') + '</div></section>' +
+      '<section style="display:flex;flex-direction:column;gap:10px"><h2>What we heard, and what we\'re changing</h2><div class="chg">' +
+        (ch.length ? ch.map(function (x, i) { return '<div>' + ppEsc(x.t.slice(0, 140)) + '</div><div>' + E('chg' + i, '[What we are changing for the next cohort]') + '</div>'; }).join('') : '<div>' + E('heard0', '[What the men asked for]') + '</div><div>' + E('chg0', '[What we are changing for the next cohort]') + '</div>') + '</div></section>' +
+      '<div class="next"><b>Next cohort</b> ' + E('nextwhen', 'January 2027') + ' | ' + E('dates', '[DATES]') + ' | ' + E('seats', '[SEATS]') + ' seats<br>Questions about this report: ' + E('contact', (who.first + ' ' + (who.last || '')).trim()) + ', ' + E('email', '[EMAIL]') + '</div>' +
+      '</main>' + foot(2) + '</section>';
+    out.innerHTML = p1 + p2;
+    var saved = {}; try { saved = JSON.parse(ppStore('bmaiFunderEdits') || '{}'); } catch (e) {}
+    [].forEach.call(document.querySelectorAll('[data-ed]'), function (el) {
+      var k = el.getAttribute('data-ed'); if (saved[k]) el.textContent = saved[k];
+      el.addEventListener('input', function () {
+        saved[k] = el.textContent; if (k === 'funder' || k === 'funder2') { [].forEach.call(document.querySelectorAll('[data-ed="funder"],[data-ed="funder2"]'), function (o) { if (o !== el) o.textContent = el.textContent; }); saved.funder = saved.funder2 = el.textContent; }
+        try { ppStore('bmaiFunderEdits', JSON.stringify(saved)); } catch (e) {}
+      });
+    });
+  }).catch(function (e) { out.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+  document.getElementById('pdf').onclick = function () {
+    var left = [].filter.call(document.querySelectorAll('[data-ed]'), function (el) { return /\[[A-Z ]+\]|\[What/.test(el.textContent); });
+    if (left.length && !confirm(left.length + ' highlighted placeholders are still in brackets. Save the PDF anyway?')) { left[0].focus(); return; }
+    window.print();
+  };
+})();
+</script>
+</body>
+</html>

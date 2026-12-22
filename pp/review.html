@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Facilitator Hub | Black Men in AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="pp.css?v=9">
+<script src="pp-common.js?v=7"></script>
+<script src="qrcode.js"></script>
+<script src="fac-eval.js?v=12"></script>
+<script src="support.js?v=1"></script>
+<style>
+.chips .chip{border:0;cursor:default;background:none}
+.qrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.chips{display:flex;gap:4px;flex-wrap:wrap}.chip{font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px}
+.ans{background:#f5f3ef;border-radius:8px;padding:8px 12px;margin-top:4px;white-space:pre-wrap;min-height:20px}
+.pc{border:1px solid #e3ded5;border-radius:10px;padding:14px 16px;margin-top:14px}
+.std{font-size:13px;color:#3a3530;margin:6px 0 0;padding-left:18px}
+.dbgo.ghost{background:transparent;color:#ffbb00}
+.evqrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.dbcard.evqr{flex-direction:row;align-items:center;gap:16px}
+.evb{font:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:8px;border:1px solid #c3bcb1;background:#fff;color:#14110f;cursor:pointer;white-space:nowrap}
+.evb.dark{background:#14110f;color:#ffbb00;border-color:#14110f}.evb.gold{background:#ffbb00;border-color:#14110f}
+.evb:disabled{opacity:.45;cursor:not-allowed}
+.evbg{position:fixed;inset:0;background:rgba(20,17,15,.7);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;z-index:80;overflow:auto}
+.evdlg{background:#fff;border-radius:14px;max-width:560px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}.evdlg.wide{max-width:640px}
+.evhead{position:relative;padding:22px 24px 20px;color:#fff;background:#0f6b58;border-bottom:6px solid #ffbb00}.evhead .k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffbb00}.evhead h2{margin:6px 0 0;font-family:Archivo,Arial,sans-serif;font-size:24px;line-height:1.15;padding-right:40px}
+.evhead .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}
+.rngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.rnl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.rni{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #c3bcb1;border-radius:8px;background:#fff;color:#14110f;box-sizing:border-box}textarea.rni{min-height:80px;resize:vertical}
+.rnrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 0;border-bottom:1px solid #ece7df}
+.rnscale{display:flex;flex-wrap:wrap;gap:6px}
+.rnd{min-width:40px;height:40px;border-radius:8px;border:1px solid #c3bcb1;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#14110f}.rnd.on{background:#14110f;color:#ffbb00;border-color:#14110f}
+.rnchips{display:flex;flex-wrap:wrap;gap:8px}
+.rnc{font:inherit;font-size:14px;font-weight:600;padding:9px 13px;border-radius:999px;border:1px solid #c3bcb1;background:#fff;color:#14110f;cursor:pointer}.rnc.on{background:#0f6b58;border-color:#0f6b58;color:#fff}
+.dbfrow{display:flex;flex-wrap:wrap;gap:6px}
+.inl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.inl li{display:flex;justify-content:space-between;gap:12px;font-size:14px;border-bottom:1px dashed #e3ded5;padding-bottom:5px}
+.inq{background:#f5f3ef;border-radius:8px;padding:10px 12px;font-size:14px;line-height:21px}.inq small{display:block;color:#7a746b;font-size:12px;margin-top:2px}
+.inqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.inquote{margin:0;background:#fff4d6;border-left:5px solid #ffbb00;border-radius:8px;padding:14px 16px;font-size:16px;line-height:24px;font-family:Archivo,Arial,sans-serif}.inquote small{display:block;font-family:'Public Sans',Arial,sans-serif;font-size:12px;color:#545455;margin-top:6px}
+@media (max-width:760px){.dbcard.evqr{flex-wrap:wrap}.evqrs{grid-template-columns:1fr}}
+.dbw{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:20px}
+.dbhero{background:#14110f;color:#f7f5f1;border-radius:12px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.dbhero .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#ffbb00}
+.dbhero h1{margin:4px 0;font-family:Archivo,Arial,sans-serif;font-size:30px;line-height:1.12;color:#f7f5f1}
+.dbhero .s{font-size:14px;color:#d8d2c8}
+.dbgo{display:inline-block;text-decoration:none;font-weight:800;font-size:15px;padding:14px 22px;border-radius:8px;background:#ffbb00;color:#14110f;border:2px solid #ffbb00;cursor:pointer;font-family:inherit}
+.dbh2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:22px}
+.dbneeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dbneed{text-align:left;font-family:inherit;color:#14110f;background:#fff;border:1px solid #e3ded5;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.dbneed b.n{font-family:Archivo,Arial,sans-serif;font-size:34px;line-height:1}
+.dbneed .t{font-weight:700}.dbneed .m{font-size:13px;color:#545455}
+.dbtwo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+.dbcard{background:#fff;border:1px solid #e3ded5;border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.dbbar{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:12px;align-items:center;font-size:14px}
+.dbbar .tr{height:12px;background:#ece7df;border-radius:6px}.dbbar .tr span{display:block;height:12px;background:#0f6b58;border-radius:6px}
+.dbwatch{background:#fff4d6;border:1px solid #ecd9a0}
+.dbw1{background:#fff;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.dbw1{flex-wrap:wrap}.dbw1 .wtop{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%}
+.wact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding-top:8px;margin-top:2px;border-top:1px dashed #eadfbd}
+.wbtn{display:inline-flex;align-items:center;gap:5px;font:700 12.5px 'Public Sans',Arial,sans-serif;text-decoration:none;color:#14110f;background:#f5f3ef;border:1px solid #d9d2c4;border-radius:99px;padding:5px 11px;cursor:pointer}
+.wbtn:hover{background:#ffbb00;border-color:#ffbb00}.wbtn.first{background:#0f6b58;border-color:#0f6b58;color:#fff}.wbtn.first:hover{background:#0b5546}
+.wbtn svg{width:14px;height:14px;flex:none}.wnote{font-size:12px;color:#6b6459}.wdone{font-size:12px;font-weight:700;color:#0f6b58}
+.dbtbl{width:100%;border-collapse:collapse;min-width:820px}
+.dbtbl th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#545455;text-align:left;font-weight:700;padding:10px 12px;border-bottom:2px solid #14110f;white-space:nowrap}
+.dbtbl td{padding:10px 12px;border-bottom:1px solid #e3ded5;font-size:14px;white-space:nowrap}
+.dbpill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.dbcred{width:100%;min-width:640px}.lbv{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13px;background:none;border:0;padding:4px 0;cursor:pointer;color:#14110f;white-space:nowrap}.lbv u{color:#0f6b58;font-weight:700;margin-left:3px}.lbv:hover u{color:#0b4f41}.dbcred th,.dbcred td{padding:10px 8px;vertical-align:middle}.dbcred th{white-space:normal}.dbcred td{white-space:nowrap}.dbcred .dbpill,.dbcred .evb{white-space:normal}@media(max-width:1000px){.dbcred th,.dbcred td{padding:9px 5px;font-size:13px}.dbcred th{font-size:10.5px}.dbcred .dbpill{font-size:11px;padding:3px 7px}.dbcred .evb{font-size:12px;padding:6px 8px}}.dbcred th{font-size:11px;letter-spacing:.04em;line-height:1.3}.dbcred .dbpill{display:inline-block;line-height:1.25;text-align:center;padding:4px 9px;max-width:110px}.dbcred .evb{white-space:normal;line-height:1.25;padding:7px 10px}
+.dbf{font:700 13px 'Public Sans',Arial,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid #c3bcb1;background:#fff;color:#14110f;cursor:pointer;min-height:36px}
+.dbf.on{background:#14110f;color:#fff;border-color:#14110f}
+.atdays{display:flex;flex-wrap:wrap;gap:8px}
+.atday{font:700 14px 'Public Sans',Arial,sans-serif;padding:10px 14px;border-radius:8px;cursor:pointer;border:1px solid #e3ded5;background:#fff;color:#14110f;text-align:left;min-height:44px}
+.atday.on{background:#14110f;color:#ffbb00;border:2px solid #14110f}.atday small{display:block;font-size:12px;font-weight:600;opacity:.8}
+.atrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #ece7df}
+.atm{font:700 13px 'Public Sans',Arial,sans-serif;padding:10px 12px;min-height:44px;border-radius:8px;cursor:pointer;border:2px solid #e3ded5;background:#fff;color:#14110f}
+@media (max-width:760px){.dbw a[href*="facilitator-toolkit"]{flex-wrap:wrap}.dbneeds{grid-template-columns:repeat(2,minmax(0,1fr))}.dbtwo{grid-template-columns:1fr}.dbbar{grid-template-columns:110px minmax(0,1fr) 60px}.dbhero h1{font-size:24px}}
+@media (max-width:640px){.hdr .brand b{display:none}.hdr .meta{font-size:12px;gap:8px}}
+@media (max-width:620px){#meta .mhide{display:none}}
+.mshow{display:none}@media (max-width:620px){.mshow{display:inline}}.lbrank{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#ece7df;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:13px}.lbrank.top{background:#ffbb00;color:#14110f}
+.ineq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.ineq>*{min-width:0}
+.ingh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;border-bottom:2px solid #14110f;padding-bottom:6px;margin-top:10px}.ingh h2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.ingh span{font-size:13px;color:#545455}
+.inposts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.inpost{margin:0;background:#fff4d6;border-radius:4px;box-shadow:0 2px 6px rgba(20,17,15,.12);padding:16px 16px 14px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;font-family:Archivo,Arial,sans-serif;font-size:15.5px;line-height:23px;position:relative}.inpost:before{content:"";position:absolute;top:-6px;left:50%;width:54px;height:14px;margin-left:-27px;background:rgba(255,187,0,.45)}.inpost small{display:block;font-family:'Public Sans',Arial,sans-serif;font-size:12px;color:#545455;margin-top:10px}
+.insts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.inst{background:#f5f3ef;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.inst b{font-family:Archivo,Arial,sans-serif;font-size:26px;line-height:1.1}.inst .t{font-weight:700;font-size:14px}.inst .m{font-size:12.5px;color:#545455}
+@media (max-width:900px){.inposts{grid-template-columns:repeat(2,minmax(0,1fr))}.insts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.ineq{grid-template-columns:1fr}}
+@media (max-width:480px){.inposts{grid-template-columns:1fr}}
+.dbmore{align-self:flex-start;background:none;border:0;padding:4px 0;font:inherit;font-size:14px;font-weight:700;color:#0f6b58;text-decoration:underline;cursor:pointer}
+.rtabbar{padding-top:12px;padding-bottom:10px}.rtabbar .tabs{align-items:center;row-gap:8px}.tsep{width:1px;height:26px;background:#d9d3c7;margin:0 6px;flex:none}.tbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:2px;border-radius:999px;background:#ffbb00;color:#14110f;font-size:11px;font-weight:800}.tab.on .tbadge{background:#ffbb00;color:#14110f}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<header class="hdr"><div class="in">
+<div class="brand"><img src="bmai-logo-cream.png?v=tm1" alt="BMAI"><b>Facilitator Hub</b></div>
+<div class="meta" id="meta">Facilitators only</div>
+</div></header>
+<div id="app"><div class="center"><span class="spin"></span> Loading...</div></div>
+<footer id="tfoot" style="display:none;max-width:1140px;margin:28px auto 40px;padding:0 20px;font-size:14px;color:#545455"><a href="#" data-tour="1" style="font-weight:700;color:#0f6b58">Take the tour</a> | a one-minute look at the review page</footer>
+<script>
+var K = null, LIST = [], SEL = null, MAN = null, DIRTY = {}, TAB = 'db', ATD = null, ATR = null, QUEUE = [], WHO = null, SCL = [], SCS = null, SCM = null;
+function flush(id, beacon) {
+  if (!id || !DIRTY[id]) return; delete DIRTY[id];
+  var body = JSON.stringify({ fn: 'aNotify', args: [K, id] });
+  if (beacon) { try { fetch(PP_API, { method: 'POST', body: body, keepalive: true, credentials: 'omit' }); } catch (e) {} } else ppCall('aNotify', [K, id]);
+}
+window.addEventListener('pagehide', function () { Object.keys(DIRTY).forEach(function (id) { flush(id, true); }); });
+var app = document.getElementById('app');
+var STD = {
+  build: ['Names a real problem and who it helps', 'Link opens for facilitators (shared with anyone who has the link)', 'No personal, private or client data in links, screenshots or files'],
+  workflow: ['Before and after are both concrete', 'Time or steps saved is believable', 'Any link opens for facilitators; no personal data shown'],
+  judgment: ['Names the error plainly', 'Names the VERIFY step that caught it', 'Evidence attached if possible', 'Screenshot or chat link shows no personal data'],
+  rules: ['All five rules filled in', 'Rules are specific, not generic', 'Consistent with the BMAI safety standard'],
+  builds: ['At least one build with a link or file', 'Reflection says what he would do differently', 'Each link opens for facilitators; no personal data shown'],
+  pitch: ['About 60 seconds (about 150 words) when read aloud', 'Says who he is and how he uses AI', 'No job or income promises'],
+  counts: ['Google progress is current', 'Certificate link added if earned'],
+  cast: ['All four roles have a tool', 'Each "why" is his own reason']
+};
+function start() {
+  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') TAB = 'tl'; if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in';
+  K = ppStore('ppK');
+  if (!K) return keyView();
+  loadList();
+}
+function keyView(msg) {
+  app.innerHTML = '<div class="center"><h1 style="font-size:24px">Facilitator sign in</h1><p class="muted">Enter your personal facilitator key.</p><form id="kf"><label for="k">Facilitator key</label><input id="k" type="password" autocomplete="off" required><button class="btn gold" style="margin-top:12px" type="submit">Open the hub</button></form>' + (msg ? '<div class="err">' + ppEsc(msg) + '</div>' : '') + '</div>';
+  document.getElementById('kf').onsubmit = function (e) { e.preventDefault(); K = document.getElementById('k').value.trim(); ppStore('ppK', K); loadList(); };
+}
+function loadList() {
+  Promise.all([ppCall('aList', [K]), ppCall('aWho', [K]), supLoad()]).then(function (r) { LIST = r[0]; WHO = r[1]; render(); }).catch(function (e) { ppStore('ppK', null); keyView(e.message); });
+}
+function chip(n, st) { var s = PP_STATUS[st]; return n ? '<span class="chip" style="background:' + s[1] + ';color:' + s[2] + '">' + n + ' ' + s[0].toLowerCase() + '</span>' : ''; }
+function render() {
+  var waiting = LIST.reduce(function (a, m) { return a + m.counts.submitted; }, 0);
+  document.getElementById('meta').innerHTML = (WHO ? '<span class="mhide">Signed in as ' + ppEsc(WHO.first) + (WHO.role === 'lead' ? ' (lead facilitator)' : '') + (WHO.personal ? '' : ' (shared key)') + '</span>' : '') + '<span class="mhide">' + waiting + (waiting === 1 ? ' piece' : ' pieces') + ' waiting</span> ' + '<a href="#" id="lview" style="color:#ffbb00;font-size:13px;font-weight:700"><span class="mhide">Switch to learner view</span><span class="mshow">Learner view</span></a> ' + (WHO && WHO.personal ? '<a href="/pp/packet.html?v=directory&f=1" target="_blank" rel="noopener" style="color:#ffbb00;font-size:13px;font-weight:700">Cohort Directory</a> ' : '') + '<a href="#" id="so" style="color:#c9c2b6;font-size:13px">Sign out</a>';
+  document.getElementById('so').onclick = function (e) { e.preventDefault(); ppStore('ppK', null); location.reload(); };
+  document.getElementById('lview').onclick = function (e) {
+    e.preventDefault(); var w = window.open('', '_blank'), a = this; a.style.opacity = '.6';
+    ppCall('aLearner', [K]).then(function (r) { a.style.opacity = ''; if (w) w.location.href = r.url; else location.href = r.url; })
+      .catch(function (er) { a.style.opacity = ''; if (w) w.close(); a.textContent = 'Learner view did not open. Try again'; });
+  };
+  document.getElementById('tfoot').style.display = ''; tourMaybe();
+  if (TAB === 'su') { suView(); return; }
+  if (TAB === 'db') { dbView(); return; }
+  if (TAB === 'at') { atView(); return; }
+  if (TAB === 'rn') { rnView(); return; }
+  if (TAB === 'in') { inView(); return; }
+  if (TAB === 'ch') { qView(); return; }
+  if (TAB === 'sc') { scList(); return; }
+  if (TAB === 'tl') { toolsView(); return; }
+  if (TAB === 'rs') { rosterView(); return; }
+  var sorted = LIST.slice().sort(function (a, b) { return b.counts.submitted - a.counts.submitted || a.name.localeCompare(b.name); });
+  var nav = '<nav class="list"><div class="row" style="justify-content:space-between"><h2 style="font-size:18px">Participants</h2><button class="btn line" style="height:36px;padding:0 12px" id="rf">Refresh</button></div>' +
+    sorted.map(function (m) {
+      return '<button class="card' + (SEL === m.id ? ' on' : '') + '" data-id="' + m.id + '"><div style="flex:1;min-width:0"><div class="nm">' + ppEsc(m.name) + (m.built ? ' ★' : '') + '</div><div class="chips" style="margin-top:4px">' +
+        chip(m.counts.submitted, 'submitted') + chip(m.counts.changes, 'changes') + chip(m.counts.approved, 'approved') + chip(m.counts.draft, 'draft') + '</div></div></button>';
+    }).join('') + '</nav>';
+  app.innerHTML = rtabs() + '<main>' + nav + '<section class="panel" id="panel"><p class="muted">Pick a participant. Men with pieces in review are listed first.</p></section></main>'; bindRtabs();
+  document.getElementById('rf').onclick = loadList;
+  [].forEach.call(app.querySelectorAll('[data-id]'), function (b) { b.onclick = function () { var nx = b.getAttribute('data-id'); if (nx !== SEL) flush(SEL); SEL = nx; openMan(); }; });
+  if (SEL) openMan();
+}
+function openMan() {
+  [].forEach.call(app.querySelectorAll('[data-id]'), function (b) { b.classList.toggle('on', b.getAttribute('data-id') === SEL); });
+  var P = document.getElementById('panel'); P.innerHTML = '<span class="spin"></span> Loading...';
+  ppCall('aGet', [K, SEL]).then(function (m) { MAN = m; manView(); }).catch(function (e) { P.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+}
+function manView() {
+  var P = document.getElementById('panel'), m = MAN, all = PP_PIECES.every(function (p) { return m.pieces[p.k] && m.pieces[p.k].status === 'approved'; });
+  var h = '<div class="eyebrow">Proof Packet</div><h1>' + ppEsc(m.first + ' ' + m.last) + '</h1>';
+  h += '<div class="row" style="margin-top:12px">' + (m.built ? '<span class="ok" style="margin:0">Packet built ' + new Date(m.built.at).toLocaleString() + '</span>' : '') +
+    '<button class="btn ' + (all ? 'gold' : 'line') + '" id="bd"' + (all ? '' : ' disabled title="Approve all 8 pieces first"') + '>' + (m.built ? 'Rebuild packet' : 'Build packet') + '</button>' + (DIRTY[SEL] ? '<button class="btn teal" id="nt">Email him the update</button>' : '') + '<button class="btn ox" id="rs">Reset packet</button><span id="bmsg" class="muted"></span></div>';
+  PP_PIECES.forEach(function (p, i) {
+    var d = m.pieces[p.k] || { f: {}, files: [], status: 'todo', note: '' }, s = PP_STATUS[d.status];
+    h += '<div class="pc"><div class="row" style="justify-content:space-between"><h3 style="font-size:17px">' + (i + 1) + '. ' + p.name + '</h3><span class="tag" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span></div>';
+    if (d.status === 'todo') { h += '<p class="muted" style="margin:6px 0 0">Not started.</p></div>'; return; }
+    h += p.fields.map(function (f) { var v = (d.f || {})[f[0]]; if (!v) return ''; return '<div style="margin-top:8px"><div class="muted" style="font-weight:700">' + ppEsc(f[1]) + '</div><div class="ans">' + (f[2] === 'url' ? '<a href="' + ppEsc(v) + '" target="_blank" rel="noopener">' + ppEsc(v) + '</a>' : ppEsc(v)) + '</div></div>'; }).join('');
+    if (d.files.length) h += '<div class="files">' + d.files.map(function (f) { return '<div class="file"><span>' + ppEsc(f.name) + '</span><button data-open="' + f.id + '">Open</button></div>'; }).join('') + '</div>';
+    h += '<ul class="std">' + STD[p.k].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    h += '<label for="n_' + p.k + '" style="margin-top:10px">Note to him (required when asking for changes)</label><textarea id="n_' + p.k + '" style="min-height:60px">' + ppEsc(d.note || '') + '</textarea>';
+    h += '<div class="row" style="margin-top:10px">' + (d.status === 'approved' ? '<button class="btn line" data-rv="reopen" data-k="' + p.k + '">Reopen</button>' :
+      '<button class="btn teal" data-rv="approve" data-k="' + p.k + '">Approve</button><button class="btn ox" data-rv="changes" data-k="' + p.k + '">Ask for changes</button>') + '</div></div>';
+  });
+  P.innerHTML = h;
+  [].forEach.call(P.querySelectorAll('[data-open]'), function (b) { b.onclick = function () { b.textContent = 'Opening...'; ppCall('aFile', [K, SEL, b.getAttribute('data-open')]).then(function (f) { ppDownload(f); b.textContent = 'Open'; }); }; });
+  [].forEach.call(P.querySelectorAll('[data-rv]'), function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute('data-k'), dec = b.getAttribute('data-rv'), note = document.getElementById('n_' + k).value.trim();
+      if (dec === 'changes' && !note) { document.getElementById('n_' + k).focus(); document.getElementById('n_' + k).style.borderColor = '#4a2023'; return; }
+      b.disabled = true;
+      var left = PP_PIECES.filter(function (x) { return !MAN.pieces[x.k] || MAN.pieces[x.k].status !== 'approved'; }).length;
+      if (dec === 'approve' && left === 1) b.textContent = 'Approving and building his packet...';
+      ppCall('aReview', [K, SEL, k, dec, note]).then(function (p) { MAN.pieces[k] = p; if (dec === 'approve') DIRTY[SEL] = true; if (left === 1 && dec === 'approve') { delete DIRTY[SEL]; openMan(); } else manView(); refreshCounts(); });
+    };
+  });
+  var nt = document.getElementById('nt'); if (nt) nt.onclick = function () { flush(SEL); nt.textContent = 'Sent'; nt.disabled = true; };
+  var rs = document.getElementById('rs'), armed = false;
+  rs.onclick = function () {
+    if (!armed) { armed = true; rs.textContent = 'Click again to erase'; setTimeout(function () { armed = false; rs.textContent = 'Reset packet'; }, 4000); return; }
+    rs.disabled = true; ppCall('aReset', [K, SEL]).then(function () { refreshCounts(); openMan(); });
+  };
+  var bd = document.getElementById('bd');
+  bd.onclick = function () {
+    bd.disabled = true; document.getElementById('bmsg').innerHTML = '<span class="spin"></span> Building PDFs and posts, about 20 seconds...';
+    ppCall('aBuild', [K, SEL]).then(function (b) { MAN.built = b; refreshCounts(); manView(); }).catch(function (e) { document.getElementById('bmsg').innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; bd.disabled = false; });
+  };
+}
+function refreshCounts() { ppCall('aList', [K]).then(function (l) { LIST = l; var keep = SEL; var p = document.getElementById('panel').innerHTML; render(); SEL = keep; }); }
+
+function rtabs() {
+  var waiting = (LIST || []).reduce(function (a, m) { return a + ((m.counts && m.counts.submitted) || 0); }, 0);
+  var groups = [
+    [['db', 'Dashboard'], ['at', 'Attendance'], ['ch', 'Check-Ins'], ['pp', 'Proof Packets', waiting], ['su', 'Support', supNew()]],
+    [['sc', 'Scorecards'], ['rn', 'Release Notes'], ['in', 'Insights']],
+    [['tl', 'AI Tools'], ['rs', 'Roster']]
+  ];
+  return '<div class="tabwrap" id="tabwrap"><div class="tabbar rtabbar"><nav class="tabs" aria-label="Facilitator Hub sections">' + groups.map(function (g) {
+    return g.map(function (x) {
+      var cur = TAB === x[0];
+      return '<button class="tab' + (cur ? ' on' : '') + '" data-rt="' + x[0] + '"' + (cur ? ' aria-current="page"' : '') + '>' + x[1] + (x[2] ? '<span class="tbadge">' + x[2] + '</span>' : '') + '</button>';
+    }).join('');
+  }).join('<span class="tsep" aria-hidden="true"></span>') + '</nav></div></div>';
+}
+function bindRtabs() { setHH(); [].forEach.call(document.querySelectorAll('[data-rt]'), function (b) { b.onclick = function () { TAB = b.getAttribute('data-rt'); render(); }; }); }
+function qView() {
+  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading check-ins...</section></main>'; bindRtabs();
+  ppCall('aQueue', [K]).then(function (q) { QUEUE = q; qRender(); }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+}
+function qRender() {
+  var clean = QUEUE.filter(function (x) { return !x.flags.length; });
+  var h = '<div class="eyebrow">Study Challenge</div><h1>Check-ins to verify</h1><p class="sub">' + QUEUE.length + ' waiting, ' + clean.length + ' with no flags. Points count on the leaderboard once you verify.</p>';
+  if (clean.length) h += '<div class="row" style="margin-top:12px"><button class="btn teal" id="vall">Verify all ' + clean.length + ' clean check-ins</button><span id="vmsg" class="muted"></span></div>';
+  if (!QUEUE.length) h += '<div class="ok">All caught up. Nothing to verify.</div>';
+  h += QUEUE.map(function (x, i) {
+    var c = x.c, items = [];
+    if (c.rest) items.push('Rest day');
+    else {
+      items.push((c.modules || 0) + ' module' + (c.modules == 1 ? '' : 's'));
+      (c.courses || []).forEach(function (k) { items.push('Finished course: ' + ppEsc(k)); });
+      if (c.lab23) items.push('Lab 2.3'); if (c.lab24) items.push('Lab 2.4'); if (c.gemini) items.push('Gemini lab'); if (c.asst) items.push('Own assistant (optional lab)');
+      if (c.helped) items.push('Helped ' + ppEsc(c.helped)); if (c.cert) items.push('Google certificate' + (c.certLink ? ': <a href="' + ppEsc(c.certLink) + '" target="_blank" rel="noopener">link</a>' : ''));
+    }
+    return '<div class="pc"><div class="row" style="justify-content:space-between"><h3 style="font-size:17px">' + ppEsc(x.name) + ' | ' + x.day.slice(5).replace('-', '/') + '</h3><span class="tag" style="background:#fff3cc;color:#5c4300">+' + (c.points || 0) + ' points</span></div>' +
+      '<div class="ans">' + items.join(' | ') + '</div>' +
+      (c.link ? '<div style="margin-top:6px">Proof link: <a href="' + ppEsc(c.link) + '" target="_blank" rel="noopener">' + ppEsc(c.link) + '</a></div>' : '') +
+      ((c.files || []).length ? '<div class="files">' + c.files.map(function (f) { return '<div class="file"><span>' + ppEsc(f.name) + '</span><button data-qf="' + i + '|' + f.id + '">Open</button></div>'; }).join('') + '</div>' : '') +
+      (c.takeaway ? '<div style="margin-top:8px"><div class="muted" style="font-weight:700">Takeaway</div><div class="ans">' + ppEsc(c.takeaway) + '</div></div>' : '') +
+      (c.stuck ? '<div style="margin-top:8px"><div class="muted" style="font-weight:700;color:#4a2023">Stuck</div><div class="ans">' + ppEsc(c.stuck) + '</div></div>' : '') +
+      (x.flags.length ? '<div class="err" style="margin-top:10px"><b>Check:</b> ' + x.flags.map(ppEsc).join('; ') + '</div>' : '') +
+      '<label for="qn' + i + '" style="margin-top:10px">Note to him (needed for "Needs a fix")</label><textarea id="qn' + i + '" style="min-height:50px"></textarea>' +
+      '<div class="row" style="margin-top:8px"><button class="btn teal" data-qv="' + i + '|verify">Verify</button><button class="btn ox" data-qv="' + i + '|fix">Needs a fix</button></div></div>';
+  }).join('');
+  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%">' + h + '</section></main>'; bindRtabs();
+  [].forEach.call(document.querySelectorAll('[data-qf]'), function (b) { b.onclick = function () { var a = b.getAttribute('data-qf').split('|'), x = QUEUE[+a[0]]; b.textContent = 'Opening...'; ppCall('aChFile', [K, x.id, a[1]]).then(function (f) { ppDownload(f); b.textContent = 'Open'; }); }; });
+  [].forEach.call(document.querySelectorAll('[data-qv]'), function (b) {
+    b.onclick = function () {
+      var a = b.getAttribute('data-qv').split('|'), x = QUEUE[+a[0]], note = document.getElementById('qn' + a[0]).value.trim();
+      if (a[1] === 'fix' && !note) { document.getElementById('qn' + a[0]).focus(); document.getElementById('qn' + a[0]).style.borderColor = '#4a2023'; return; }
+      b.disabled = true; ppCall('aVerify', [K, x.id, x.day, a[1], note]).then(qView);
+    };
+  });
+  var va = document.getElementById('vall');
+  if (va) va.onclick = function () {
+    va.disabled = true; var list = clean.slice(), n = 0;
+    var next = function () { if (!list.length) { qView(); return; } var x = list.shift(); document.getElementById('vmsg').textContent = 'Verified ' + (++n) + ' of ' + clean.length + '...'; ppCall('aVerify', [K, x.id, x.day, 'verify', '']).then(next); };
+    next();
+  };
+}
+/* ================= Scorecards ================= */
+var COMPS = [[1, 'Picks the right AI tool for a work task and explains why'], [2, 'Writes a structured prompt that works in two tries or fewer'], [3, 'Verifies AI output for accuracy, bias and fit before use'],
+  [4, 'Builds and documents one repeatable AI workflow'], [5, 'Applies responsible-use rules (ETHICS gate)'], [6, 'Explains his AI skills to a non-technical manager in 90 seconds']];
+var PNAME = {}; PP_PIECES.forEach(function (p) { PNAME[p.k] = p.name; });
+function scList() {
+  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading scorecards...</section></main>'; bindRtabs();
+  ppCall('aScList', [K]).then(function (l) { SCL = l; scNav(); }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+}
+function scNav() {
+  var clr = SCL.filter(function (m) { return m.cleared; });
+  var card = function (m) {
+    var t = m.cleared ? ['Cleared', '#f6dcdc', '#4a2023'] : m.released ? ['Released', '#d8efe8', '#0b4f41'] : m.mine ? ['You scored', '#e7f4f0', '#0f6b58'] : m.self ? ['Ready to score', '#fff3cc', '#5c4300'] : ['No self-check yet', '#eeeae3', '#545455'];
+    return '<button class="card' + (SCS === m.id ? ' on' : '') + '" data-sc="' + m.id + '"><span class="nm">' + ppEsc(m.name) + '<span class="muted" style="display:block;font-weight:400">' + m.scorers + ' scorer' + (m.scorers === 1 ? '' : 's') + '</span></span><span class="tag" style="background:' + t[1] + ';color:' + t[2] + '">' + t[0] + '</span></button>';
+  };
+  var nav = '<nav class="list"><h2 style="font-size:18px">Scorecards</h2><div class="muted">Self-checks are open. Score each man against the proof he named. If a man will not do his self-check, open him and clear his scorecard.</div>' +
+    SCL.filter(function (m) { return !m.cleared; }).map(card).join('') +
+    (clr.length ? '<div class="eyebrow" style="color:#545455;margin:16px 0 4px">Cleared, no self-check (' + clr.length + ')</div>' + clr.map(card).join('') : '') + '</nav>';
+  app.innerHTML = rtabs() + '<main>' + nav + '<section class="panel" id="panel"><p class="muted">Pick a participant.</p></section></main>'; bindRtabs();
+  [].forEach.call(app.querySelectorAll('[data-sc]'), function (b) { b.onclick = function () { SCS = b.getAttribute('data-sc'); [].forEach.call(app.querySelectorAll('[data-sc]'), function (x) { x.classList.toggle('on', x === b); }); scOpen(); }; });
+  if (SCS) scOpen();
+}
+function scOpen() {
+  var P = document.getElementById('panel'); P.innerHTML = '<span class="spin"></span> Loading...';
+  ppCall('aScGet', [K, SCS]).then(function (m) { SCM = m; scCard(); }).catch(function (e) { P.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+}
+function scCard() {
+  var m = SCM, me = m.me, self = m.self || { r: {}, proof: {}, why: {} }, R = m.results, mine = (me.email && m.scores[me.email] && m.scores[me.email].s) || {};
+  var others = Object.keys(m.scores).filter(function (e) { return e !== me.email; }).map(function (e) { return m.scores[e]; });
+  var canPitch = me.role === 'pitch';
+  var btns = function (c, cur, dis) { return '<div class="rate">' + [1, 2, 3, 4].map(function (x) { return '<button type="button" data-s="' + c + ':' + x + '" class="' + (+cur === x ? 'on' : '') + '"' + (dis ? ' disabled' : '') + '>' + x + '</button>'; }).join('') + '</div>'; };
+  var sq = function (v, bg) { return v ? '<span style="display:inline-flex;width:34px;height:34px;border-radius:8px;align-items:center;justify-content:center;font-weight:700;background:' + (bg || '#545455') + ';color:#fff">' + v + '</span>' : '<span class="muted">-</span>'; };
+  var h = '<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="eyebrow">Scorecard | ' + ppEsc(m.first + ' ' + m.last) + '</div><h1>Competency scorecard</h1><p class="sub">Score against the proof he named. Each facilitator scores on his or her own; the averages update as scores come in.</p></div>' +
+    '<div class="row"><div class="card" style="cursor:default;flex-direction:column;width:auto;gap:2px;padding:12px 18px"><span class="eyebrow" style="color:#545455">Overall average</span><span style="font-family:Archivo,Arial,sans-serif;font-size:30px;font-weight:800;color:#0f6b58">' + (R.overall != null ? R.overall.toFixed(1) : '-') + '</span><span class="muted">competencies 1 to 4 and 6</span></div>' +
+    '<div class="card" style="cursor:default;flex-direction:column;width:auto;gap:2px;padding:12px 18px"><span class="eyebrow" style="color:#545455">ETHICS gate</span><span style="font-family:Archivo,Arial,sans-serif;font-size:22px;font-weight:800;color:' + (R.ethics === 'notyet' ? '#4a2023' : '#0f6b58') + '">' + (R.ethics === 'passed' ? 'Passed' : R.ethics === 'notyet' ? 'Not yet' : 'Pending') + '</span></div></div></div>';
+  if (!me.personal) h += '<div class="err">You are signed in with the shared key. Sign out and use your personal key to score.</div>';
+  if (m.cleared) {
+    h += '<div class="notice" style="margin-top:12px"><b>Scorecard cleared</b> on ' + new Date(m.cleared.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + (m.cleared.by ? ' by ' + ppEsc(m.cleared.by) : '') + '. He did not do his self-check, so he is off the scoring list and out of the scores-to-do count. If he submits his self-check later, he comes back on his own.</div>' +
+      '<div class="row" style="margin-top:12px;gap:10px"><button type="button" class="btn line" id="scrst"' + (me.personal ? '' : ' disabled') + '>Restore Scorecard</button><span id="scmsg" class="muted"></span></div>';
+    document.getElementById('panel').innerHTML = h;
+    document.getElementById('scrst').onclick = function () { var g = document.getElementById('scmsg'); g.innerHTML = '<span class="spin"></span> Restoring...'; ppCall('aScClear', [K, SCS, false]).then(function () { scList(); }).catch(function (e) { g.innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; }); };
+    return;
+  }
+  if (!m.self || !m.self.submitted) h += '<div class="notice" style="margin-top:12px">He has not submitted his self-check yet' + (m.self ? ' (a draft is saved)' : '') + '. You can still score against his Proof Packet.' +
+    (me.personal && !m.released ? '<div class="row" id="sccw" style="margin-top:10px;gap:10px;align-items:center"><button type="button" class="btn line" id="scclr" style="height:36px;padding:0 14px">Clear Scorecard</button><span class="muted">For a man who will not do his self-check (attendance, commitment).</span></div>' : '') + '</div>';
+  h += '<div style="overflow-x:auto;margin-top:14px"><table class="sct" style="width:100%;border-collapse:collapse"><thead><tr><th>Competency and proof</th><th>His self-rating</th><th>' + ppEsc(me.first) + ' (you)</th><th>Others</th><th>Average</th><th>Team vs. self</th></tr></thead><tbody>' +
+    COMPS.map(function (c) {
+      var n = c[0], pk = n === 5 ? 'rules' : self.proof[n], proof = pk ? PNAME[pk] + (m.status[pk] === 'approved' ? ' (approved)' : ' (' + (m.status[pk] || 'todo') + ')') : 'Not picked yet';
+      var why = self.why && self.why[n] ? '<div class="muted" style="margin-top:2px">"' + ppEsc(self.why[n]) + '"</div>' : '';
+      var a = R.avg[n], gap = a != null && self.r[n] ? Math.round((a - self.r[n]) * 10) / 10 : null;
+      var mineCell, othersCell;
+      if (n === 5) {
+        mineCell = '<div class="row" style="gap:6px"><button type="button" class="btn ' + (mine.c5 === 'pass' ? 'teal' : 'line') + '" style="height:36px;padding:0 12px" data-e="pass">Pass</button><button type="button" class="btn ' + (mine.c5 === 'notyet' ? 'ox' : 'line') + '" style="height:36px;padding:0 12px" data-e="notyet">Not yet</button></div>';
+        othersCell = others.map(function (o) { return o.s.c5 ? '<span class="tag" style="background:' + (o.s.c5 === 'pass' ? '#d8efe8;color:#0b4f41' : '#f6dcdc;color:#4a2023') + '">' + ppEsc(o.name) + ': ' + (o.s.c5 === 'pass' ? 'Pass' : 'Not yet') + '</span>' : ''; }).join(' ');
+        return '<tr><td><b style="color:#0f6b58">5.</b> ' + c[1] + '<div class="muted">Proof: My five rules for AI</div></td><td class="muted">Not self-rated</td><td>' + mineCell + '</td><td>' + othersCell + '</td><td><b style="color:#0f6b58">' + (R.ethics === 'passed' ? 'Passed' : R.ethics === 'notyet' ? 'Not yet' : '-') + '</b></td><td></td></tr>';
+      }
+      if (n === 6) {
+        if (canPitch) mineCell = btns(6, mine.c6);
+        else if (me.role === 'lead' && me.personal) mineCell = '<div class="muted" style="margin-bottom:2px">Enter from the paper sheet</div>' + m.facs.filter(function (x) { return x.role === 'pitch'; }).map(function (x) { var cur = (m.scores[x.email] && m.scores[x.email].s.c6) || ''; return '<div class="row" style="gap:8px;align-items:center;margin-top:4px;flex-wrap:nowrap"><span style="min-width:64px;font-weight:700">' + ppEsc(x.name) + '</span><div class="rate">' + [1, 2, 3, 4].map(function (v) { return '<button type="button" data-pj="' + ppEsc(x.email) + '" data-pv="' + v + '" class="' + (+cur === v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div></div>'; }).join('') + '<div class="muted" id="pjmsg" style="margin-top:4px"></div>';
+        else mineCell = '<span class="muted">Scored by Julius and Raymond</span>';
+        othersCell = others.filter(function (o) { return o.role === 'pitch' && o.s.c6; }).map(function (o) { return '<span class="tag" style="background:#fff3cc;color:#5c4300">' + ppEsc(o.name) + ': ' + o.s.c6 + '</span>'; }).join(' ');
+      } else {
+        mineCell = btns(n, mine['c' + n], !me.personal);
+        othersCell = others.filter(function (o) { return o.s['c' + n]; }).map(function (o) { return '<span title="' + ppEsc(o.name) + '">' + sq(o.s['c' + n]) + '</span>'; }).join(' ');
+      }
+      return '<tr><td><b style="color:#0f6b58">' + n + '.</b> ' + c[1] + '<div class="muted">Proof: ' + ppEsc(proof) + '</div>' + why + '</td><td>' + sq(self.r[n], '#45c4a8') + '</td><td>' + mineCell + '</td><td>' + (othersCell || '<span class="muted">-</span>') + '</td><td><b' + (n === 6 ? ' id="pjavg"' : '') + '>' + (a != null ? a.toFixed(1) : '-') + '</b></td><td>' + (gap != null && Math.abs(gap) >= 1 ? '<span class="tag" style="background:#f6dcdc;color:#4a2023">' + (gap > 0 ? '+' : '') + gap + '</span>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' +
+    '<div class="rowx" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:18px"><div style="flex:999 1 380px"><label for="scn">Note to him (shown with his results)</label><textarea id="scn" style="min-height:90px">' + ppEsc(m.note) + '</textarea></div>' +
+    '<div style="flex:1 1 240px;display:flex;flex-direction:column;gap:10px"><button class="btn line" id="scsv"' + (me.personal ? '' : ' disabled') + '>Save My Scores</button>' +
+    (m.released ? '<button class="btn ox" id="screl" data-on="0">Hide Results</button><div class="ok" style="margin:0">Released. He can see his results now.</div>' : '<button class="btn teal" id="screl" data-on="1"' + (me.personal ? '' : ' disabled') + '>Release Results to Him</button>') +
+    '<p class="muted" style="margin:0">A gap of 1 or more is flagged so the note can explain it. Releasing emails him that his results are ready.</p><span id="scmsg" class="muted"></span></div></div>';
+  document.getElementById('panel').innerHTML = h;
+  [].forEach.call(document.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-s').split(':')[0]; [].forEach.call(document.querySelectorAll('[data-s^="' + c + ':"]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+  [].forEach.call(document.querySelectorAll('[data-e]'), function (b) { b.onclick = function () { [].forEach.call(document.querySelectorAll('[data-e]'), function (x) { x.className = 'btn ' + (x === b ? (x.getAttribute('data-e') === 'pass' ? 'teal' : 'ox') : 'line'); x.dataset.on = x === b ? '1' : ''; }); }; });
+  [].forEach.call(document.querySelectorAll('[data-pj]'), function (b) { b.onclick = function () {
+    var e = b.getAttribute('data-pj'), on = b.classList.contains('on'), v = on ? 0 : +b.getAttribute('data-pv'), pm = document.getElementById('pjmsg');
+    pm.innerHTML = '<span class="spin"></span> Saving...';
+    ppCall('aScPitch', [K, SCS, e, v]).then(function (R2) {
+      [].forEach.call(document.querySelectorAll('[data-pj="' + e + '"]'), function (x) { x.classList.toggle('on', !on && x === b); });
+      var av = document.getElementById('pjavg'); if (av) av.textContent = R2.avg[6] != null ? R2.avg[6].toFixed(1) : '-';
+      if (m.scores[e]) m.scores[e].s.c6 = v || ''; pm.innerHTML = '<span style="color:#0f6b58">Saved.</span>';
+    }).catch(function (er) { pm.innerHTML = '<span style="color:#4a2023">' + ppEsc(er.message) + '</span>'; });
+  }; });
+  var collect = function () {
+    var o = {}; [1, 2, 3, 4, 6].forEach(function (c) { var b = document.querySelector('[data-s^="' + c + ':"].on'); if (b) o['c' + c] = +b.getAttribute('data-s').split(':')[1]; });
+    var e = document.querySelector('[data-e][data-on="1"]') || document.querySelector('[data-e].teal,[data-e].ox'); if (e) o.c5 = e.getAttribute('data-e');
+    return o;
+  };
+  var msg = document.getElementById('scmsg');
+  var cb = document.getElementById('scclr');
+  if (cb) cb.onclick = function () {
+    var w = document.getElementById('sccw');
+    w.innerHTML = '<span><b>Clear ' + ppEsc(m.first) + '\'s scorecard?</b> He comes off the scoring list. Nothing is deleted, and you can restore him anytime.</span><button type="button" class="btn ox" id="scyes" style="height:36px;padding:0 14px">Yes, Clear</button><button type="button" class="btn line" id="scno" style="height:36px;padding:0 14px">Cancel</button>';
+    document.getElementById('scno').onclick = function () { scCard(); };
+    document.getElementById('scyes').onclick = function () { w.innerHTML = '<span class="spin"></span> Clearing...'; ppCall('aScClear', [K, SCS, true]).then(function () { scList(); }).catch(function (e) { w.innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; }); };
+  };
+  document.getElementById('scsv').onclick = function () { msg.innerHTML = '<span class="spin"></span> Saving...'; ppCall('aScSave', [K, SCS, collect(), document.getElementById('scn').value]).then(function () { scOpen(); ppCall('aScList', [K]).then(function (l) { SCL = l; }); }).catch(function (e) { msg.innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; }); };
+  document.getElementById('screl').onclick = function () {
+    var on = this.getAttribute('data-on') === '1'; msg.innerHTML = '<span class="spin"></span> ' + (on ? 'Releasing...' : 'Hiding...');
+    ppCall('aScSave', [K, SCS, collect(), document.getElementById('scn').value]).then(function () { return ppCall('aRelease', [K, SCS, on]); }).then(function () { scList(); }).catch(function (e) { msg.innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; });
+  };
+}
+
+/* ================= AI tools report ================= */
+function toolsView() {
+  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading...</section></main>'; bindRtabs();
+  ppCall('aTools', [K]).then(function (r) {
+    var max = r.tools.length ? r.tools[0].n : 1;
+    var h = '<div class="eyebrow">Proof Packet piece 5</div><h1>Which AI tools the men build with</h1><p class="sub">' + r.builds + ' build' + (r.builds === 1 ? '' : 's') + ' from ' + r.men + ' m' + (r.men === 1 ? 'an' : 'en') + ', counted from what each man picked for "Which AI tool did you use?" One build can use several tools. Test and demo accounts are left out.</p>' +
+      (r.tools.length ? '<div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">' + r.tools.map(function (t) { return '<div style="display:grid;grid-template-columns:160px 1fr 40px;gap:12px;align-items:center"><b>' + ppEsc(t.tool) + '</b><div class="bar2" style="margin:0;height:14px"><span style="height:14px;width:' + (t.n / max * 100) + '%"></span></div><b style="text-align:right">' + t.n + '</b></div>'; }).join('') + '</div>' : '<div class="notice" style="margin-top:14px">No builds saved yet. The report fills in as men save piece 5.</div>');
+    app.querySelector('.panel').innerHTML = h;
+  }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+}
+/* ================= Roster ================= */
+var FMSG = '', FJUMP = false;
+function rosterView(msg) {
+  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading the roster...</section></main>'; bindRtabs();
+  ppCall('aRoster', [K]).then(function (r) {
+    var men = r.rows.filter(function (x) { return x.active && !x.test; }), live = men.length, ed = r.canEdit, now = Date.now(), DAY = 864e5;
+    var ago = function (t) { if (!t) return 'never'; var m = Math.round((now - t) / 6e4); if (m < 60) return Math.max(1, m) + ' min ago'; var h = Math.round(m / 60); if (h < 24) return h + ' hr ago'; var d = Math.round(h / 24); return d + (d === 1 ? ' day ago' : ' days ago'); };
+    var state = function (x) { return !x.active ? 3 : x.test ? 4 : !x.started ? 0 : now - x.lastSeen > 2 * DAY ? 1 : 2; };
+    var never = men.filter(function (x) { return !x.started; }), quiet = men.filter(function (x) { return x.started && now - x.lastSeen > 2 * DAY; });
+    r.rows.sort(function (a, b) { return state(a) - state(b) || (a.first + a.last).localeCompare(b.first + b.last); });
+    var sum = '<div class="row" style="margin-top:14px;gap:10px">' + [[live - never.length + ' of ' + live, 'signed in', '#d8efe8', '#0b4f41'], [never.length, 'never signed in', never.length ? '#f6dcdc' : '#eeeae3', never.length ? '#4a2023' : '#545455'], [quiet.length, 'quiet 2+ days', quiet.length ? '#fff3cc' : '#eeeae3', quiet.length ? '#5c4300' : '#545455']].map(function (x) { return '<div class="card" style="cursor:default;width:auto;flex-direction:column;align-items:flex-start;gap:0;background:' + x[2] + ';border:0;color:' + x[3] + '"><b style="font-family:Archivo,Arial,sans-serif;font-size:24px">' + x[0] + '</b><span style="font-size:13px">' + x[1] + '</span></div>'; }).join('') +
+      (ed && never.length ? '<button class="btn gold" id="poke">Email Link to the ' + never.length + ' Not Signed In</button>' : '') + '</div>' +
+      '<p class="muted" style="margin:10px 0 0">Facilitators: ' + r.facs.map(function (f) { return '<b>' + ppEsc(f.name) + '</b> ' + (f.lastSeen ? 'signed in ' + ago(f.lastSeen) : 'not signed in yet'); }).join(' | ') + '</p>';
+    var h = '<div class="eyebrow">BMAI hub</div><h1>Roster</h1><p class="sub">' + live + ' men can sign in to the hub. ' + (ed ? 'Add a man and he gets his personal link by email right away. If a man leaves, tap Left Program: he stops getting emails and can no longer sign in, but he still counts as enrolled in every report. Restore brings him back.' : 'Only the lead facilitator can add or remove men.') + (r.canMan ? ' Any facilitator can fix a name, email or phone with Edit.' : '') + ' Men who have not signed in and men who have gone quiet are listed first, and they are in your 8 PM digest.</p>' + (msg || '') + sum;
+    if (ed) h += '<form id="raf" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end"><div><label for="rf">First name</label><input id="rf" type="text" required></div><div><label for="rl">Last name</label><input id="rl" type="text"></div><div><label for="re">Email</label><input id="re" type="email" required></div><div><button class="btn gold" type="submit" style="width:100%">Add and Email Link</button></div></form>';
+    h += '<div style="overflow-x:auto;margin-top:18px"><table class="sct" style="width:100%;border-collapse:collapse"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Last active</th><th>Progress</th>' + (ed || r.canMan ? '<th></th>' : '') + '</tr></thead><tbody>' +
+      r.rows.map(function (x, i) {
+        var k = state(x), st = ['<span class="tag" style="background:#f6dcdc;color:#4a2023">Never signed in</span>', '<span class="tag" style="background:#fff3cc;color:#5c4300">Quiet 2+ days</span>', '<span class="tag" style="background:#d8efe8;color:#0b4f41">Active</span>', '<span class="tag" style="background:#eeeae3;color:#545455">' + (x.mistake ? 'Added by mistake' : x.days ? 'Did not finish' : 'Never started') + '</span>' + (x.mistake ? '' : '<div class="muted" style="font-size:12px;margin-top:3px">Still counted' + (x.days ? ' | attended ' + x.days + (x.days === 1 ? ' day' : ' days') : '') + '</div>'), '<span class="tag" style="background:#eeeae3;color:#545455">Test account</span>'][k];
+        return '<tr' + (x.active ? '' : ' style="opacity:.6"') + '><td><b>' + ppEsc((x.first + ' ' + x.last).trim()) + '</b></td><td>' + ppEsc(x.email) + '</td><td class="muted" style="white-space:nowrap">' + (x.phone ? ppEsc(x.phone) : 'None') + '</td><td>' + st + '</td><td class="muted">' + (x.started ? ago(x.lastSeen) : (x.poked ? 'link sent ' + ago(x.poked) : 'never')) + '</td><td class="muted">' + (x.started ? x.approved + ' of 8 approved | ' + x.checkins + ' check-in' + (x.checkins === 1 ? '' : 's') : 'Not started') + '</td>' +
+          (ed || r.canMan ? '<td style="white-space:nowrap">' + (r.canMan && x.active ? '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-re="' + i + '">Edit</button> ' : '') + (!ed ? '' : x.active ? '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-rl="' + i + '">Email Link</button> <button class="btn ox" style="height:34px;padding:0 10px;font-size:13px" data-rm="' + i + '">Left Program</button>' + (x.days || x.started ? '' : ' <button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-rx="' + i + '">Mistake</button>') : '<button class="btn teal" style="height:34px;padding:0 10px;font-size:13px" data-rr="' + i + '">Restore</button>') + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table></div>' + (r.rlog && r.rlog.length ? '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Recent roster changes</summary><ul style="margin:8px 0 0;padding-left:18px;font-size:14px;line-height:22px">' + r.rlog.map(function (c) { return '<li><b>' + ppEsc(c.by) + '</b>, ' + ppEsc(new Date(c.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ': ' + ppEsc(c.what) + '</li>'; }).join('') + '</ul></details>' : '');
+    var FROLE = { lead: 'Lead facilitator', pitch: 'Program lead', '': 'Facilitator' };
+    h += '<h2 id="facs" style="font-family:Archivo,Arial,sans-serif;font-size:22px;margin:34px 0 4px">Facilitators</h2><p class="sub" style="margin:0">' + (ed ? 'Add a facilitator and their personal facilitator key goes to them by email right away. Facilitators can take attendance, verify check-ins, review Proof Packets and score. Program leads also score the AI Elevator Pitch. Know More Academy access is set up separately.' : 'Only the lead facilitator can add or remove facilitators.') + '</p>' + (FMSG || '');
+    FMSG = '';
+    if (ed) h += '<form id="faf" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end;margin-top:14px"><div><label for="ff">First name</label><input id="ff" type="text" required></div><div><label for="fl">Last name</label><input id="fl" type="text"></div><div><label for="fe">Email</label><input id="fe" type="email" required></div><div><label for="fr">Role</label><select id="fr"><option value="">Facilitator</option><option value="pitch">Program lead</option></select></div><div><button class="btn gold" type="submit" style="width:100%">Add and Email Key</button></div></form>';
+    h += '<div style="overflow-x:auto;margin-top:18px"><table class="sct" style="width:100%;border-collapse:collapse"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last signed in</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>' +
+      r.facs.map(function (x, i) {
+        var lock = x.role === 'lead' || x.me;
+        return '<tr><td><b>' + ppEsc(x.name) + '</b></td><td>' + ppEsc(x.email || '') + '</td><td><span class="tag" style="background:' + (x.role === 'lead' ? '#14110f;color:#ffbb00' : x.role === 'pitch' ? '#e0f4ef;color:#0b4f41' : '#eeeae3;color:#14110f') + '">' + FROLE[x.role || ''] + '</span></td><td class="muted">' + (x.lastSeen ? ago(x.lastSeen) : 'not yet') + '</td>' +
+          (ed ? '<td style="white-space:nowrap">' + (lock ? '' : '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-fk="' + i + '">Email Key</button> <button class="btn ox" style="height:34px;padding:0 10px;font-size:13px" data-fm="' + i + '">Remove</button>') + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+    app.querySelector('.panel').innerHTML = h;
+    var frun = function (op, x, done) { FJUMP = true; ppCall('aFacSave', [K, op, x.first || '', x.last || '', x.email, x.role || '']).then(function () { FMSG = '<div class="ok">' + done + '</div>'; rosterView(); }).catch(function (e) { FMSG = '<div class="err">' + ppEsc(e.message) + '</div>'; rosterView(); }); };
+    var ff = document.getElementById('faf');
+    if (ff) ff.onsubmit = function (e) { e.preventDefault(); var bt = ff.querySelector('button'); bt.disabled = true; bt.textContent = 'Adding...'; var x = { first: document.getElementById('ff').value.trim(), last: document.getElementById('fl').value.trim(), email: document.getElementById('fe').value.trim(), role: document.getElementById('fr').value }; frun('add', x, ppEsc(x.first) + ' is now a facilitator. Their personal key is on its way to ' + ppEsc(x.email) + '.'); };
+    [].forEach.call(document.querySelectorAll('[data-fk]'), function (b) { b.onclick = function () { var x = r.facs[+b.getAttribute('data-fk')]; b.disabled = true; ppCall('aFacSave', [K, 'key', x.first, x.last, x.email, x.role]).then(function () { b.textContent = 'Sent'; }).catch(function (e) { b.textContent = 'Try again'; b.disabled = false; }); }; });
+    var farm = {};
+    [].forEach.call(document.querySelectorAll('[data-fm]'), function (b) { b.onclick = function () { var i = b.getAttribute('data-fm'), x = r.facs[+i]; if (!farm[i]) { farm[i] = 1; b.textContent = 'Click again to remove'; setTimeout(function () { farm[i] = 0; b.textContent = 'Remove'; }, 4000); return; } frun('remove', x, ppEsc(x.first) + ' is no longer a facilitator and their key stops working. Add them again anytime.'); }; });
+    if (location.hash === '#facs' || FJUMP) { FJUMP = false; var fe = document.getElementById('facs'); if (fe) fe.scrollIntoView(); }
+    var run = function (op, x, first, last, done) { ppCall('aRosterSave', [K, op, first, last, x.email]).then(function () { rosterView('<div class="ok">' + done + '</div>'); }).catch(function (e) { rosterView('<div class="err">' + ppEsc(e.message) + '</div>'); }); };
+    var pk = document.getElementById('poke');
+    if (pk) pk.onclick = function () { pk.disabled = true; pk.textContent = 'Sending...'; ppCall('aPokeUnseen', [K]).then(function (l) { rosterView('<div class="ok">' + (l.length ? 'Sent a sign-in reminder to ' + l.map(ppEsc).join(', ') + '.' : 'Nobody to send to right now. Each man gets at most one reminder every 12 hours.') + '</div>'); }).catch(function (e) { rosterView('<div class="err">' + ppEsc(e.message) + '</div>'); }); };
+    var f = document.getElementById('raf');
+    if (f) f.onsubmit = function (e) { e.preventDefault(); var em = document.getElementById('re').value.trim(); run('add', { email: em }, document.getElementById('rf').value, document.getElementById('rl').value, 'Added. His personal link is on its way to ' + ppEsc(em) + '.'); };
+    var arm = {};
+    [].forEach.call(document.querySelectorAll('[data-re]'), function (b) { b.onclick = function () { rmEdit(r.rows[+b.getAttribute('data-re')]); }; });
+    [].forEach.call(document.querySelectorAll('[data-rl]'), function (b) { b.onclick = function () { var x = r.rows[+b.getAttribute('data-rl')]; b.disabled = true; ppCall('sendLink', [x.email]).then(function () { b.textContent = 'Sent'; }); }; });
+    var armed = function (attr, label, go) { [].forEach.call(document.querySelectorAll('[' + attr + ']'), function (b) { var on = false; b.onclick = function () { var x = r.rows[+b.getAttribute(attr)]; if (!on) { on = true; b.textContent = 'Tap to confirm'; setTimeout(function () { on = false; b.textContent = label; }, 4000); return; } go(x); }; }); };
+    armed('data-rm', 'Left Program', function (x) { run('remove', x, x.first, x.last, ppEsc(x.first) + ' is marked as left. He still counts as enrolled. Restore brings him back.'); });
+    armed('data-rx', 'Mistake', function (x) { run('mistake', x, x.first, x.last, ppEsc(x.first) + ' was added by mistake and is out of the count.'); });
+    [].forEach.call(document.querySelectorAll('[data-rr]'), function (b) { b.onclick = function () { var x = r.rows[+b.getAttribute('data-rr')]; run('restore', x, x.first, x.last, ppEsc(x.first) + ' is back on the roster.'); }; });
+  }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+}
+/* Roster: edit a man's name, email or phone (any facilitator with a personal key). */
+function rmEdit(x) {
+  var old = document.getElementById('medit'); if (old) old.remove();
+  var box = document.createElement('section'); box.id = 'medit'; box.className = 'panel'; box.style.cssText = 'margin:16px 0 0;border:2px solid #ffbb00;background:#fffaf0';
+  box.innerHTML = '<div class="eyebrow">Edit</div><h2 style="font-family:Archivo,Arial,sans-serif;font-size:22px;margin:0 0 4px">' + ppEsc((x.first + ' ' + x.last).trim()) + '</h2>' +
+    '<form id="mef" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;margin-top:10px">' +
+    '<div><label for="mf">First name</label><input id="mf" type="text" required value="' + ppEsc(x.first) + '"></div>' +
+    '<div><label for="ml">Last name</label><input id="ml" type="text" value="' + ppEsc(x.last) + '"></div>' +
+    '<div><label for="me">Email</label><input id="me" type="email" required value="' + ppEsc(x.email) + '"></div>' +
+    '<div><label for="mp">Phone</label><input id="mp" type="text" inputmode="tel" autocomplete="off" placeholder="317.555.0123" value="' + ppEsc(x.fphone || x.phone || '') + '"></div></form>' +
+    '<p class="muted" style="margin:10px 0 0;font-size:13px">Phone is for facilitators only (Watch List and roster). It does not change his Cohort Directory listing.</p>' +
+    '<div id="mwarn" class="err" style="display:none;margin-top:10px">Changing his email moves all of his work, points and attendance to the new address and emails him a new personal link. His old link stops working.</div>' +
+    '<div id="mmsg"></div><div class="row" style="gap:10px;margin-top:12px"><button class="btn gold" id="msave" type="button">Save</button><button class="btn line" id="mcan" type="button">Cancel</button></div>';
+  var host = app.querySelector('.panel'), tbl = host.querySelector('div[style*="overflow-x"]'); host.insertBefore(box, tbl);
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('mf').focus();
+  var em = document.getElementById('me'), sv = document.getElementById('msave');
+  var chk = function () { var mv = em.value.trim().toLowerCase() !== x.email; document.getElementById('mwarn').style.display = mv ? 'block' : 'none'; sv.textContent = mv ? 'Save and Send Link' : 'Save'; };
+  em.oninput = chk;
+  document.getElementById('mcan').onclick = function () { box.remove(); };
+  sv.onclick = function () {
+    var f = document.getElementById('mf').value.trim(); if (!f) { document.getElementById('mmsg').innerHTML = '<div class="err" style="margin-top:10px">Add his first name.</div>'; return; }
+    sv.disabled = true; sv.textContent = 'Saving...';
+    ppCall('aManSave', [K, x.email, f, document.getElementById('ml').value.trim(), document.getElementById('mp').value.trim(), em.value.trim()]).then(function (res) {
+      rosterView('<div class="ok">' + (res.changed.length ? 'Saved: ' + ppEsc(res.changed.join('; ')) + '.' + (res.moved ? ' His new personal link is on its way.' : '') : 'No changes to save.') + '</div>');
+    }).catch(function (e) { sv.disabled = false; chk(); document.getElementById('mmsg').innerHTML = '<div class="err" style="margin-top:10px">' + ppEsc(e.message) + '</div>'; });
+  };
+}
+/* ================= dashboard ================= */
+var DB = null, DBF = 'all';
+var ST = { ready: ['Credential ready', '#e0f4ef', '#0f6b58'], track: ['On track', '#e9e5de', '#14110f'], risk: ['At risk', '#fbeceb', '#9c2b2b'], missed: ['Missed too many days', '#9c2b2b', '#ffffff'] };
+var DB_TAIL = "<section style=\"display: flex; flex-direction: column; gap: 18px\"><a href=\"https://www.knowmoretraining.com/path-player?courseid=bmai-facilitator-toolkit-track-b&amp;unit=6b1c92a3e6682e8722093ce9Unit\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration: none; color: #f7f5f1; background: #0f6b58; border-radius: 12px; padding: 22px 24px; display: flex; gap: 18px; align-items: center\"><svg width=\"44\" height=\"44\" viewBox=\"0 0 36 36\" aria-hidden=\"true\" fill=\"none\" stroke=\"#ffbb00\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"flex: none\"><rect x=\"5\" y=\"9\" width=\"26\" height=\"20\" rx=\"3\"/><path d=\"M13 9V6h10v3\"/><path d=\"M5 17h26\"/><path d=\"M16 17v3h4v-3\"/></svg><span style=\"display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 22px\">Facilitator Toolkit</b><span style=\"font-size: 14px; color: #d9efe9\">Run of show, facilitator guide, slides and session materials for Track B, in Know More Academy.</span></span><span style=\"font-weight: 800; font-size: 14px; background: #ffbb00; color: #14110f; padding: 12px 16px; border-radius: 8px; white-space: nowrap\">Open Toolkit</span></a><div style=\"display: flex; flex-direction: column; gap: 12px\"><h2 style=\"margin: 0; font-family: Archivo, Arial, sans-serif; font-size: 22px\">Quick links</h2><div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px\"><a href=\"BMAI-Credential-Road-Map.pdf\" target=\"_blank\" rel=\"noopener\" download style=\"text-decoration: none; color: #14110f; background: #ffffff; border: 1px solid #e3ded5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column\"><span style=\"background: #fff4d6; height: 120px; display: flex; align-items: center; justify-content: center\"><svg width=\"220\" height=\"120\" viewBox=\"0 0 220 120\" aria-hidden=\"true\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 96 C 64 96, 54 58, 100 58 S 146 30, 182 32\" stroke=\"#14110f\" stroke-width=\"3\" stroke-dasharray=\"2 9\"/><circle cx=\"24\" cy=\"96\" r=\"8\" fill=\"#0f6b58\"/><circle cx=\"100\" cy=\"58\" r=\"8\" fill=\"#0f6b58\"/><circle cx=\"184\" cy=\"32\" r=\"15\" fill=\"#ffbb00\" stroke=\"#14110f\" stroke-width=\"2.5\"/><path d=\"M177 32 l5 5 9-10\" stroke=\"#14110f\" stroke-width=\"3\"/></svg></span><span style=\"padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 17px\">Credential Road Map</b><span style=\"font-size: 13px; color: #545455\">Every step from Day 1 to the BMAI credential.</span><span style=\"margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: #0f6b58\">Download PDF</span></span></a><a href=\"BMAI-Credential-Checklist.pdf\" target=\"_blank\" rel=\"noopener\" download style=\"text-decoration: none; color: #14110f; background: #ffffff; border: 1px solid #e3ded5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column\"><span style=\"background: #e0f4ef; height: 120px; display: flex; align-items: center; justify-content: center\"><svg width=\"220\" height=\"120\" viewBox=\"0 0 220 120\" aria-hidden=\"true\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"70\" y=\"14\" width=\"80\" height=\"96\" rx=\"6\" fill=\"#ffffff\" stroke=\"#14110f\" stroke-width=\"2.5\"/><rect x=\"92\" y=\"8\" width=\"36\" height=\"14\" rx=\"4\" fill=\"#0f6b58\"/><rect x=\"82\" y=\"33\" width=\"14\" height=\"14\" rx=\"3\" stroke=\"#14110f\" stroke-width=\"2\"/><path d=\"M85 40 l3.5 3.5 6-7\" stroke=\"#0f6b58\" stroke-width=\"2.5\"/><path d=\"M104 40 h34\" stroke=\"#c3bcb1\" stroke-width=\"4\"/><rect x=\"82\" y=\"57\" width=\"14\" height=\"14\" rx=\"3\" stroke=\"#14110f\" stroke-width=\"2\"/><path d=\"M85 64 l3.5 3.5 6-7\" stroke=\"#0f6b58\" stroke-width=\"2.5\"/><path d=\"M104 64 h28\" stroke=\"#c3bcb1\" stroke-width=\"4\"/><rect x=\"82\" y=\"81\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#ffbb00\" stroke=\"#14110f\" stroke-width=\"2\"/><path d=\"M104 88 h34\" stroke=\"#c3bcb1\" stroke-width=\"4\"/></svg></span><span style=\"padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 17px\">Credential Checklist</b><span style=\"font-size: 13px; color: #545455\">Each credential requirement, ready to tick off.</span><span style=\"margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: #0f6b58\">Download PDF</span></span></a><a href=\"BMAI-Where-Do-I-Go-Learner-Guide.pdf\" target=\"_blank\" rel=\"noopener\" download style=\"text-decoration: none; color: #14110f; background: #ffffff; border: 1px solid #e3ded5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column\"><span style=\"background: #e9e5de; height: 120px; display: flex; align-items: center; justify-content: center\"><svg width=\"220\" height=\"120\" viewBox=\"0 0 220 120\" aria-hidden=\"true\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M62 110 h96\" stroke=\"#c3bcb1\" stroke-width=\"4\"/><rect x=\"106\" y=\"18\" width=\"8\" height=\"92\" rx=\"2\" fill=\"#14110f\"/><path d=\"M114 26 h60 l12 11 -12 11 h-60 z\" fill=\"#ffbb00\" stroke=\"#14110f\" stroke-width=\"2.5\"/><path d=\"M126 37 h34\" stroke=\"#14110f\" stroke-width=\"3\"/><path d=\"M106 58 h-60 l-12 11 12 11 h60 z\" fill=\"#0f6b58\" stroke=\"#14110f\" stroke-width=\"2.5\"/><path d=\"M60 69 h34\" stroke=\"#ffffff\" stroke-width=\"3\"/></svg></span><span style=\"padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 17px\">Learner Quick Guide</b><span style=\"font-size: 13px; color: #545455\">Where do I go? The hub and Know More Academy, for the men.</span><span style=\"margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: #0f6b58\">Download PDF</span></span></a><a href=\"#\" data-tour=\"1\" style=\"text-decoration: none; color: #14110f; background: #ffffff; border: 1px solid #e3ded5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column\"><span style=\"background: #14110f; height: 120px; display: flex; align-items: center; justify-content: center\"><svg width=\"220\" height=\"120\" viewBox=\"0 0 220 120\" aria-hidden=\"true\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"40\" y=\"16\" width=\"140\" height=\"88\" rx=\"6\" fill=\"#221f1b\" stroke=\"#423d36\" stroke-width=\"2\"/><rect x=\"52\" y=\"28\" width=\"60\" height=\"8\" rx=\"2\" fill=\"#423d36\"/><rect x=\"52\" y=\"44\" width=\"96\" height=\"6\" rx=\"2\" fill=\"#2d2924\"/><rect x=\"52\" y=\"56\" width=\"70\" height=\"6\" rx=\"2\" fill=\"#2d2924\"/><circle cx=\"132\" cy=\"74\" r=\"22\" stroke=\"#ffbb00\" stroke-width=\"2\" opacity=\".35\"/><circle cx=\"132\" cy=\"74\" r=\"13\" stroke=\"#ffbb00\" stroke-width=\"2\" opacity=\".7\"/><circle cx=\"132\" cy=\"74\" r=\"6\" fill=\"#ffbb00\"/><path d=\"M138 80 v22 l6 -6 5 10 4 -2 -5 -10 h8 z\" fill=\"#f7f5f1\" stroke=\"#14110f\" stroke-width=\"1.5\"/></svg></span><span style=\"padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 17px\">Take the tour</b><span style=\"font-size: 13px; color: #545455\">A click-through of the hub for first-time facilitators.</span><span style=\"margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: #0f6b58\">Start the tour</span></span></a></div></div></section>";
+function dbView() {
+  app.innerHTML = rtabs() + '<div class="dbw"><div class="center"><span class="spin"></span> Loading your dashboard...</div></div>'; bindRtabs();
+  ppCall('aDash', [K]).then(function (r) { DB = r; dbRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+}
+function dbRender() {
+  var r = DB, h = '';
+  if (r.next) h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">Track B | December cohort | ' + (r.next.today ? 'Today' : 'Next session') + '</div><h1>' + ppEsc(r.next.label.replace(' | ', ': ')) + ', ' + ppEsc(r.next.time) + '</h1><div class="s">' + ppEsc(r.next.place) + (r.next.note ? ' | ' + ppEsc(r.next.note) : '') + '</div></div><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="dbgo" data-rt="at">Take attendance</button><button class="dbgo ghost" data-rt="rn">Release Notes</button></div></section>';
+  else h += '<section class="dbhero"><div><div class="k">Track B | December cohort</div><h1>All four days are complete</h1><div class="s">Finish attendance and scorecards so every man\'s credential status is final.</div></div><button class="dbgo" data-rt="at">Attendance</button></section>';
+  h += evDbTop(r);
+  var n = r.needs;
+  h += '<section style="display:flex;flex-direction:column;gap:10px"><h2 class="dbh2">Needs you now</h2><div class="dbneeds">' +
+    dbNeed(n.waiting, 'Pieces to review', 'Proof Packets tab', 'pp', '#ffbb00') +
+    dbNeed(n.checks, 'Check-ins to verify', 'Before the 8 PM board update', 'ch', '#45c4a8') +
+    dbNeed(n.scoreOpen ? n.toScore : 0, 'Scorecards to finish', n.scoreOpen ? 'Scorecards tab' : 'Opening soon', 'sc', '#c3bcb1') +
+    dbNeed(n.never, 'Not signed in yet', 'Roster tab', 'rs', '#9c2b2b') + '</div></section>';
+  var a = r.attendance;
+  h += '<div class="dbtwo"><section class="dbcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="dbh2">Attendance</h2><a href="#" data-rt="at" style="font-size:14px;font-weight:700">Open Attendance</a></div>' +
+    '<div style="display:flex;gap:28px;flex-wrap:wrap"><div><b style="font-family:Archivo,Arial,sans-serif;font-size:40px">' + (a.rate == null ? 'Not yet' : a.rate + '%') + '</b><div class="muted" style="font-size:13px">Cohort attendance so far</div></div><div><b style="font-family:Archivo,Arial,sans-serif;font-size:40px">' + a.onPace + ' of ' + a.total + '</b><div class="muted" style="font-size:13px">Can still reach ' + r.need + ' of 4 days</div></div></div><div style="display:flex;flex-direction:column;gap:10px">' +
+    a.perDay.map(function (d) { return '<div class="dbbar"' + (d.marked ? '' : ' style="color:#7a746b"') + '><span>' + ppEsc(d.label) + '</span><div class="tr">' + (d.marked ? '<span style="width:' + d.pct + '%"></span>' : '') + '</div>' + (d.marked ? '<b>' + d.pct + '%</b>' : '<span>' + (d.upcoming ? 'Upcoming' : 'Not entered') + '</span>') + '</div>'; }).join('') +
+    '</div><p class="muted" style="margin:0;font-size:13px">Late and Left early count as attended. Absent does not. The BMAI credential needs ' + r.need + ' of 4 days.</p></section>' +
+    '<section class="dbcard dbwatch"><h2 class="dbh2">Watch list</h2>' + (r.watch.length ? '<p style="margin:0;font-size:13px;color:#3a3530">Men to nudge or support.</p><div style="display:flex;flex-direction:column;gap:8px">' + (DBW ? r.watch : r.watch.slice(0, 3)).map(dbWatchRow).join('') + '</div>' + (r.watch.length > 3 ? '<button class="dbmore" id="dbwm">' + (DBW ? 'Show less' : 'See ' + (r.watch.length - 3) + ' more') + '</button>' : '') : '<p style="margin:0">No one needs a nudge right now.</p>') + '</section></div>';
+  var cnt = { all: r.rows.length, risk: r.rows.filter(function (x) { return x.status === 'risk' || x.status === 'missed'; }).length, ready: r.rows.filter(function (x) { return x.status === 'ready'; }).length };
+  var rows = r.rows.filter(function (x) { return DBF === 'all' || (DBF === 'risk' ? (x.status === 'risk' || x.status === 'missed') : x.status === 'ready'); });
+  var B = r.board || [];
+  h += '<section class="dbcard"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="dbh2">Leaderboard</h2><span class="muted" style="font-size:13px">Live | ' + (Date.now() >= Date.UTC(2026, 11, 20, 14, 30) ? 'Round 2 runs to Sat, Jan 16, 9:30 AM' : 'Round 1 Top 3 named Sun, Dec 20, 9:30 AM') + '</span></div>' +
+    '<p class="muted" style="margin:0;font-size:13px">Verified points, plus 5 for every check-in. Pending points count once you verify the proof. The men see first name and last initial only.</p>' +
+    (B.length ? '<div style="overflow-x:auto"><table class="dbtbl" style="min-width:620px"><thead><tr><th style="width:70px">Rank</th><th>Participant</th><th>Points</th><th>Pending</th><th>Streak</th><th>Google courses</th></tr></thead><tbody>' +
+    (DBL ? B : B.slice(0, 5)).map(function (x) {
+      var medal = x.rank <= 3 && x.points > 0;
+      return '<tr><td><span class="lbrank' + (medal ? ' top' : '') + '">' + x.rank + '</span></td><td style="font-weight:700">' + ppEsc(x.name) + '</td><td style="font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:17px">' + x.points + '</td><td class="muted">' + (x.pending ? '+' + x.pending : '0') + '</td><td>' + (x.streak ? x.streak + (x.streak === 1 ? ' day' : ' days') : '<span class="muted">0</span>') + '</td><td>' + x.courses + ' of ' + r.courseTotal + '</td></tr>';
+    }).join('') + '</tbody></table></div>' + (B.length > 5 ? '<button class="dbmore" id="dblm">' + (DBL ? 'Show less' : 'See all ' + B.length) + '</button>' : '') : '<p style="margin:0">No points yet.</p>') + '</section>';
+  h += evSigCard(r);
+  h += '<section class="dbcard"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="dbh2">Credential tracker</h2><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+    [['all', 'All ' + cnt.all], ['risk', 'At risk ' + cnt.risk], ['ready', 'Credential ready ' + cnt.ready]].map(function (f) { return '<button class="dbf' + (DBF === f[0] ? ' on' : '') + '" data-dbf="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>' +
+    '<p class="muted" style="margin:0;font-size:13px">BMAI credential: ' + r.need + ' of 4 days, all ' + r.proofTotal + ' Proof Packet pieces approved and a released scorecard. The Google AI Professional Certificate is tracked alongside it: courses from verified check-ins, then his certificate link from Proof Packet piece 7.</p>' +
+    (r.me && r.me.canIssue && !r.me.certifier ? '<p style="margin:0;font-size:13px;color:#8a6100;font-weight:600">Certifier is not connected yet, so the Issue credential buttons stay off. Steps are on your task list.</p>' : '') +
+    (r.me && r.me.canIssue ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f4f1ec;border-radius:4px;padding:10px 14px"><span style="flex:1 1 300px;font-size:13px;line-height:19px"><b>Certificate of Completion:</b> for every man with at least ' + r.need + ' of 4 days, credential or not. ' + r.rows.filter(function (x) { return x.comp && x.comp.ok; }).length + ' qualify right now.</span><a class="evb" style="text-decoration:none" href="certprint.html" target="_blank" rel="noopener">Print All</a></div>' : '') +
+    '<div style="overflow-x:auto"><table class="dbtbl dbcred"><thead><tr><th>Participant</th><th>Days</th><th>Google certificate</th><th>Labs</th><th>Proof Packet</th><th>Self-check</th><th>Scorecard</th><th>Pitch</th><th>Status</th><th>Certificates</th></tr></thead><tbody>' +
+    (rows.length ? (DBX ? rows : rows.slice(0, 5)).map(function (x) { var s = ST[x.status], pct = Math.round(x.courses / r.courseTotal * 100); return '<tr><td style="font-weight:700">' + ppEsc(x.name) + '</td><td>' + x.days + ' of ' + x.held + '</td><td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px"><div style="width:52px;height:8px;background:#ece7df;border-radius:4px"><div style="width:' + pct + '%;height:8px;background:#45c4a8;border-radius:4px"></div></div><span>' + (x.gLink ? '<a href="' + ppEsc(x.gLink) + '" target="_blank" rel="noopener">Earned</a>' : x.gDone ? 'Earned' : x.courses + ' of ' + r.courseTotal) + '</span></div></td><td>' + evLabCell(x) + '</td><td>' + x.proof + ' of ' + r.proofTotal + '</td><td' + (x.self ? '>Submitted' : ' class="muted">Not yet') + '</td><td class="muted">' + ppEsc(x.score) + '</td><td class="muted">' + ppEsc(x.pitch) + '</td><td><span class="dbpill" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span></td><td>' + evIssueCell(r, x) + '</td></tr>'; }).join('') : '<tr><td colspan="10" class="muted">No one here yet.</td></tr>') +
+    '</tbody></table></div>' + (rows.length > 5 ? '<button class="dbmore" id="dbxm">' + (DBX ? 'Show less' : 'See all ' + rows.length) + '</button>' : '') + '</section>';
+  h += DB_TAIL;
+  app.querySelector('.dbw').innerHTML = h; bindRtabs(); evDbBind(r);
+  [].forEach.call(app.querySelectorAll('[data-dbf]'), function (b) { b.onclick = function () { DBF = b.getAttribute('data-dbf'); DBX = false; dbRender(); }; });
+  var lm = document.getElementById('dblm'); if (lm) lm.onclick = function () { var y = scrollY; DBL = !DBL; dbRender(); scrollTo(0, y); };
+  var wm = document.getElementById('dbwm'); if (wm) wm.onclick = function () { DBW = !DBW; dbRender(); };
+  dbReachBind();
+  var xm = document.getElementById('dbxm'); if (xm) xm.onclick = function () { var y = scrollY; DBX = !DBX; dbRender(); scrollTo(0, y); };
+  [].forEach.call(app.querySelectorAll('a[data-rt]'), function (b) { b.addEventListener('click', function (e) { e.preventDefault(); }); });
+}
+/* Watch list outreach: Text, Call and Email with a starter message, plus a shared "reached out" note. */
+var WICO = { text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' };
+function wKind(w) { var y = String(w.why || ''); if (/Never signed in/i.test(y)) return 'never'; if (/Quiet/i.test(y)) return 'quiet'; if (w.tag === 'Talk to him' || w.tag === 'At risk') return 'att'; if (/Asked for help/i.test(y)) return 'help'; return 'check'; }
+function wMsg(w) {
+  var me = (DB && DB.me && DB.me.first) || 'your facilitator', hi = 'Hey ' + (w.first || 'there') + ", it's " + me + ' from BMAI. ', k = wKind(w);
+  var m = {
+    never: { s: 'Your BMAI Hub is ready for you', b: hi + 'Your BMAI Hub is ready: your points, study plan and Proof Packet are all in one place. Go to bmai.knowmark.io, tap Proof Packet, then tap Email me my link. Your personal link lands in your inbox in about a minute. Reply here if anything gets in the way.' },
+    quiet: { s: 'Checking in from BMAI', b: hi + "Just checking in. I haven't seen you in the hub for a couple of days. How's it going? One small step today counts: a daily check-in earns 5 points. Anything I can help with?" },
+    att: { s: 'We want you to finish strong', b: hi + 'We missed you in the room and want to make sure you finish strong. Do you have a few minutes to talk today? Call or text me back when you can.' },
+    help: { s: 'Following up on your request for help', b: hi + "I saw you asked for help in your session review, and I've got you. When is a good time to connect today?" },
+    check: { s: 'Checking in from BMAI', b: hi + 'Checking in on you. How are things going? Anything I can help with?' }
+  }[k];
+  return m;
+}
+function wDigits(p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 10) d = '1' + d; return d.length >= 11 ? '+' + d : ''; }
+function wWhen(t) { var d = new Date(t), now = new Date(), tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + tm; }
+function wReached(r) { return r ? '<span class="wdone">' + ppEsc(r.by) + ' ' + ({ text: 'texted', call: 'called', email: 'emailed' }[r.how] || 'reached out') + ', ' + ppEsc(wWhen(r.at)) + '</span>' : ''; }
+function dbWatchRow(w) {
+  var i = DB.watch.indexOf(w), top = '<div class="wtop"><span><b>' + ppEsc(w.name) + '</b><br><span class="muted" style="font-size:13px">' + ppEsc(w.why) + '</span></span><span style="font-size:12px;font-weight:700;color:' + (w.level === 'risk' ? '#9c2b2b' : '#8a6100') + ';white-space:nowrap">' + ppEsc(w.tag) + '</span></div>';
+  var hb = w.hk ? '<button class="wbtn" type="button" data-hk="' + i + '" style="margin-left:auto">' + WICO.done + 'Mark Handled</button>' : '';
+  if (!w.email) return '<div class="dbw1">' + top + '<div class="wact"><span class="wnote">Not matched to the roster. Use the Cohort Directory to reach him.</span>' + hb + '</div></div>';
+  var m = wMsg(w), ph = wDigits(w.phone), callFirst = wKind(w) === 'att', b = [];
+  var btn = function (how, href, label) { return '<a class="wbtn' + (b.length ? '' : ' first') + '" href="' + ppEsc(href) + '" data-rch="' + i + '" data-how="' + how + '">' + WICO[how] + label + '</a>'; };
+  var order = ph ? (callFirst ? ['call', 'text', 'email'] : ['text', 'call', 'email']) : ['email'];
+  order.forEach(function (how) {
+    if (how === 'text') b.push(btn('text', 'sms:' + ph + '?&body=' + encodeURIComponent(m.b), 'Text'));
+    if (how === 'call') b.push(btn('call', 'tel:' + ph, 'Call'));
+    if (how === 'email') b.push(btn('email', 'mailto:' + w.email + '?subject=' + encodeURIComponent(m.s) + '&body=' + encodeURIComponent(m.b), 'Email'));
+  });
+  return '<div class="dbw1">' + top + '<div class="wact">' + b.join('') + (ph ? '' : '<span class="wnote">No phone on file</span>') + '<span data-rnote="' + i + '" style="margin-left:auto">' + wReached(w.reached) + '</span>' + (hb ? hb.replace('margin-left:auto', 'margin-left:0') : '') + '</div></div>';
+}
+function dbReachBind() {
+  [].forEach.call(document.querySelectorAll('[data-hk]'), function (b) {
+    b.onclick = function () {
+      var w = DB.watch[+b.getAttribute('data-hk')]; if (!w || !w.hk) return; b.disabled = true; b.lastChild.textContent = 'Saving...';
+      ppCall('aHandle', [K, w.hk, w.name, wKind(w)]).then(function () { DB.watch = DB.watch.filter(function (x) { return x !== w; }); dbRender(); }).catch(function (e) { b.disabled = false; b.lastChild.textContent = 'Try again'; });
+    };
+  });
+  [].forEach.call(document.querySelectorAll('[data-rch]'), function (a) {
+    a.addEventListener('click', function () {
+      var w = DB.watch[+a.getAttribute('data-rch')], how = a.getAttribute('data-how'); if (!w || !w.email) return;
+      w.reached = { by: (DB.me && DB.me.first) || 'You', how: how, at: Date.now() };
+      var n = document.querySelector('[data-rnote="' + a.getAttribute('data-rch') + '"]'); if (n) n.innerHTML = wReached(w.reached);
+      ppCall('aReach', [K, w.email, how]).catch(function () {});
+    });
+  });
+}
+var DBW = false, DBX = false, DBL = false;
+function dbNeed(n, t, m, tab, c) { return '<button class="dbneed" data-rt="' + tab + '" style="border-top:4px solid ' + c + '"><b class="n"' + (n ? '' : ' style="color:#7a746b"') + '>' + n + '</b><span class="t">' + t + '</span><span class="m">' + m + '</span></button>'; }
+
+/* ================= attendance ================= */
+var AT_LBL = { P: ['Present', '#0f6b58'], L: ['Late', '#8a6100'], E: ['Left early', '#545455'], A: ['Absent', '#9c2b2b'] };
+function atView() {
+  app.innerHTML = rtabs() + '<div class="dbw"><div class="center"><span class="spin"></span> Loading attendance...</div></div>'; bindRtabs();
+  var go = function (n) { ppCall('aAttGet', [K, n]).then(function (r) { ATR = r; ATD = r.n; atRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; }); };
+  if (ATD) go(ATD); else ppCall('aDash', [K]).then(function (d) { DB = d; var lbl = d.next ? d.next.label : 'Day 4'; go(+lbl.replace(/^Day (\d).*/, '$1')); }).catch(function () { go(1); });
+}
+function atRender(msg) {
+  var r = ATR, c = r.counts, left = r.total - c.P - c.L - c.E - c.A, h = '';
+  h += '<div class="atdays" role="tablist" aria-label="Sessions">' + r.days.map(function (d) { return '<button class="atday' + (d.n === r.n ? ' on' : '') + '" data-atd="' + d.n + '" role="tab" aria-selected="' + (d.n === r.n) + '">' + ppEsc(d.label) + '<small>' + ppEsc(d.sub) + '</small></button>'; }).join('') + '</div>';
+  h += '<section class="dbcard" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between"><div style="flex:1 1 260px"><h1 style="margin:0;font-family:Archivo,Arial,sans-serif;font-size:26px">' + ppEsc(r.label) + '</h1><div class="muted" style="font-size:14px;margin-top:4px">' + c.P + ' present | ' + c.L + ' late | ' + c.E + ' left early | ' + c.A + ' absent | ' + left + ' not marked</div></div>' +
+    (left ? '<button class="dbgo" id="atall" style="border-color:#14110f">Mark all present</button>' : '') + '</section>';
+  if (msg) h += msg;
+  if (WHO && !WHO.personal) h += '<div class="err">Taking attendance needs your personal facilitator key.</div>';
+  h += '<section class="dbcard" style="padding:0;gap:0;overflow:hidden">' + r.men.map(function (m, i) {
+    var tally = r.n >= 3 ? 'Attended ' + m.att + ' so far' + (m.canMake ? '' : ' | can no longer reach 3 of 4') : '';
+    return '<div class="atrow"><div style="flex:1 1 160px"><b style="font-size:15px">' + ppEsc(m.name) + '</b>' + (tally ? '<div class="muted" style="font-size:12px">' + tally + '</div>' : '') + (m.mark ? '<div class="muted" style="font-size:12px">Marked by ' + ppEsc(m.by) + '</div>' : '') + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' +
+      ['P', 'L', 'E', 'A'].map(function (k) { var on = m.mark === k, L = AT_LBL[k]; return '<button class="atm" data-atm="' + i + '|' + k + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + L[1] + ';border-color:' + L[1] + ';color:#fff' : '') + '">' + L[0] + '</button>'; }).join('') + '</div></div>';
+  }).join('') + '</section>';
+  h += '<p class="muted" style="font-size:13px;margin:0">Saves as you tap. Each mark is recorded under your name and the time. Tap a selected mark again to clear it. Late and Left early count as attended.' + (r.enrolled > r.total ? ' This list shows the ' + r.total + ' men still active. Reports divide by all ' + r.enrolled + ' enrolled.' : '') + (r.last ? ' Last saved by ' + ppEsc(r.last.by) + ' at ' + new Date(r.last.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : '') + '</p>';
+  app.querySelector('.dbw').innerHTML = h;
+  [].forEach.call(app.querySelectorAll('[data-atd]'), function (b) { b.onclick = function () { ATD = +b.getAttribute('data-atd'); atView(); }; });
+  var all = document.getElementById('atall');
+  if (all) all.onclick = function () { all.disabled = true; all.textContent = 'Marking...'; ppCall('aAttAll', [K, r.n]).then(function () { atView(); }).catch(function (e) { atRender('<div class="err">' + ppEsc(e.message) + '</div>'); }); };
+  [].forEach.call(app.querySelectorAll('[data-atm]'), function (b) {
+    b.onclick = function () {
+      var a = b.getAttribute('data-atm').split('|'), m = r.men[+a[0]], k = m.mark === a[1] ? '' : a[1], prev = m.mark;
+      if (prev) r.counts[prev]--; if (k) r.counts[k]++; m.mark = k; m.by = WHO ? WHO.first : ''; atRender();
+      ppCall('aAttSet', [K, r.n, m.email, k]).then(function () { r.last = { by: WHO ? WHO.first : '', at: Date.now() }; }).catch(function (e) { if (k) r.counts[k]--; if (prev) r.counts[prev]++; m.mark = prev; atRender('<div class="err">' + ppEsc(e.message) + '</div>'); });
+    };
+  });
+}
+
+/* ================= facilitator tour ================= */
+var TOUR = [
+  { t: '#meta span', r: 1, h: 'Welcome, facilitator', p: 'You are signed in with your personal key. Every approval, verification and score is saved under your name, so always use your own link.' },
+  { t: '[data-rt="db"]', h: 'Start on your dashboard', p: 'Everything that needs you is here: the next session, what is waiting for review, attendance, the watch list and each man\'s credential progress. It opens first every time you sign in.' },
+  { t: '[data-rt="pp"]', h: 'Review Proof Packets', p: 'Men with pieces waiting are listed first. Open a piece, check it against the standards, then Approve or Request Changes with a short note. He gets an email either way.' },
+  { t: '[data-rt="ch"]', h: 'Verify daily check-ins', p: 'Check each man\'s proof, then verify it or send it back with a note. Only verified points count on the leaderboard, which updates nightly at 8 PM.' },
+  { t: '[data-rt="at"]', h: 'Take attendance', p: 'Pick the day, tap Mark all present, then change anyone who was late, left early or absent. It saves as you tap, under your name. The BMAI credential needs 3 of 4 days.' },
+  { t: '[data-rt="rn"]', h: 'File your Release Notes', p: 'Within two days of each session, file about 4 minutes of notes on how your room went. Your read sits next to the men\'s User Reviews, statement by statement. Drafts save as you go.' },
+  { t: '[data-rt="in"]', h: 'See what the men are telling us', p: 'User Reviews and Release Notes side by side: NPS, the room vs. self gap, what helped, what got in the way, a quotes wall and the funder impact line.' },
+  { t: '[data-rt="sc"]', h: 'Score the six competencies', p: 'Score each man against the proof he named. Your scores average with the other facilitators\', and the pitch judges score the elevator pitch.', x: 'When the scores are in, Release sends him his results by email.' },
+  { t: '[data-rt="tl"]', h: 'See which AI tools they use', p: 'A running tally of the tools the men name in their builds. Handy for team updates and funder reports. Test accounts are left out.' },
+  { t: '[data-rt="rs"]', h: 'Know who needs a nudge', p: 'See who has signed in, who has never signed in and who has gone quiet. The lead facilitator can add or remove men and email sign-in links.', x: 'You also get a "Who may need a nudge" list in the 8 PM digest. Replay this tour anytime from <b>Take the tour</b> at the bottom of the page.' }
+];
+var TI = -1;
+function tourKey() { return 'bmaiFacTour3:' + (WHO ? (WHO.first + WHO.last) : ''); }
+function tourMaybe() { if (TI < 0 && WHO && !ppStore(tourKey())) setTimeout(function () { if (TI < 0 && !ppStore(tourKey())) tourStart(); }, 600); }
+function tourStart() { if (TI >= 0) return; window.scrollTo({ top: 0 }); TI = 0; tourShow(); window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace); document.addEventListener('keydown', tourKeys); }
+function tourEnd() { ppStore(tourKey(), String(Date.now())); TI = -1; var o = document.getElementById('tour'); if (o) o.remove(); window.removeEventListener('resize', tourPlace); window.removeEventListener('scroll', tourPlace); document.removeEventListener('keydown', tourKeys); }
+function tourKeys(e) { if (e.key === 'Escape') tourEnd(); }
+function tourShow() {
+  var s = TOUR[TI], n = TI + 1, last = n === TOUR.length;
+  var o = document.getElementById('tour'); if (!o) { o = document.createElement('div'); o.id = 'tour'; document.body.appendChild(o); }
+  var dots = TOUR.map(function (_, i) { return '<span class="' + (i === TI ? 'on' : '') + '"></span>'; }).join('');
+  o.innerHTML = '<div class="tspot" id="tspot"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true" aria-labelledby="tth" aria-describedby="ttp"><div class="tcaret" id="tcaret"></div>' +
+    '<div class="thead"><span class="tk" style="color:#0f6b58">Facilitator tour | ' + n + ' of ' + TOUR.length + '</span><span class="tdots">' + dots + '</span></div>' +
+    '<h2 id="tth">' + s.h + '</h2><p id="ttp">' + s.p + '</p>' + (s.x ? '<p class="tx">' + s.x + '</p>' : '') +
+    '<div class="tbtns">' + (last ? '<span></span>' : '<button type="button" class="tskip" id="tskip">Skip tour</button>') + '<div class="tr">' + (TI > 0 ? '<button type="button" class="tback" id="tback">Back</button>' : '') + '<button type="button" class="tnext" id="tnext">' + (last ? 'Finish tour' : 'Next') + '</button></div></div></div>';
+  document.getElementById('tnext').onclick = function () { if (last) tourEnd(); else { TI++; tourShow(); } };
+  var bk = document.getElementById('tback'); if (bk) bk.onclick = function () { TI--; tourShow(); };
+  var sk = document.getElementById('tskip'); if (sk) sk.onclick = tourEnd;
+  tourPlace(); document.getElementById('tnext').focus();
+}
+function tourPlace() {
+  if (TI < 0) return; var el = document.querySelector(TOUR[TI].t), sp = document.getElementById('tspot'), c = document.getElementById('tcard'), ca = document.getElementById('tcaret'); if (!el || !sp) return;
+  var r = el.getBoundingClientRect(), pad = 6, W = window.innerWidth, phone = W < 640;
+  sp.style.left = (r.left - pad) + 'px'; sp.style.top = (r.top - pad) + 'px'; sp.style.width = (r.width + 2 * pad) + 'px'; sp.style.height = (r.height + 2 * pad) + 'px';
+  c.classList.toggle('sheet', phone);
+  if (phone) { c.style.left = ''; c.style.top = ''; ca.style.display = 'none'; return; }
+  var cw = Math.min(380, W - 28), right = !!TOUR[TI].r, x = right ? r.right + pad - cw : r.left - pad;
+  x = Math.max(14, Math.min(x, W - cw - 14)); c.style.width = cw + 'px'; c.style.left = x + 'px'; c.style.top = (r.bottom + pad + 18) + 'px';
+  ca.style.display = ''; ca.style.left = (right ? (r.right - x - 34) : Math.max(18, r.left - x + 18)) + 'px';
+}
+document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-tour]'); if (a) { e.preventDefault(); tourStart(); } });
+function setHH() { var h = document.querySelector('.hdr'), w = document.getElementById('tabwrap'); if (!h) return; document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); document.documentElement.style.setProperty('--sh', (h.offsetHeight + (w ? w.offsetHeight : 0) + 12) + 'px'); }
+window.addEventListener('resize', setHH);
+window.addEventListener('scroll', function () { var w = document.getElementById('tabwrap'); if (w) w.classList.toggle('stuck', window.scrollY > 4); }, { passive: true });
+start();
+</script>
+<script src="/km-footer.js?v=4"></script>
+</body>
+</html>

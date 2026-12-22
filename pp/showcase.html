@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Build Showcase | BMAI Facilitator Hub</title>
+<link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#0d0c0b;color:#f7f5f1;font-family:'Public Sans',Calibri,Arial,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.bar{position:fixed;top:0;left:0;right:0;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:4px solid #ffbb00;background:#14110f;z-index:2}
+.bar img{height:24px;display:block}.bar .k{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ffbb00}
+.bar .r{display:flex;gap:10px;align-items:center}
+.btn{border:2px solid #5a534b;background:transparent;color:#f7f5f1;border-radius:8px;padding:9px 14px;font-weight:700;min-height:44px}
+.btn.gold{background:#ffbb00;border-color:#ffbb00;color:#14110f}
+.timer{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:40px;min-width:130px;text-align:center;padding:4px 12px;border-radius:8px;background:#221f1b}
+.timer.low{background:#ffbb00;color:#14110f}.timer.done{background:#4a2023}
+main{position:fixed;top:80px;left:0;right:0;bottom:44px;padding:28px 48px;display:flex;flex-direction:column}
+.foot{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;color:#a8a29a;font-size:13px;background:#14110f}
+.who{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.who h1{font-family:Archivo,Arial,sans-serif;font-size:58px;line-height:1.05;margin:0}
+.who .p{color:#45c4a8;font-size:20px;font-weight:600}
+.grid{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;margin-top:22px;min-height:0}
+.txt{display:flex;flex-direction:column;gap:18px;min-height:0;overflow:hidden}
+.blk .l{font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffbb00;margin-bottom:4px}
+.blk .v{font-size:27px;line-height:1.3}
+.blk .v.sm{font-size:22px;color:#e9e4da}
+.media{background:#171512;border:1px solid #2d2924;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:18px;min-height:0;overflow:hidden}
+.media img.shot{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;min-height:0}
+.thumbs{display:flex;gap:8px}.thumbs button{border:2px solid #2d2924;border-radius:6px;padding:0;background:none;width:64px;height:44px;overflow:hidden}.thumbs button.on{border-color:#ffbb00}.thumbs img{width:100%;height:100%;object-fit:cover}
+.lk{display:flex;gap:16px;align-items:center;background:#fff;color:#14110f;border-radius:12px;padding:14px 18px;max-width:100%}
+.lk b{display:block;font-size:18px}.lk span{font-size:15px;word-break:break-all;color:#3a3530}
+.empty{font-size:24px;color:#a8a29a;text-align:center;max-width:520px;line-height:1.4}
+.ok{display:inline-block;background:#0f6b58;color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:20px;overflow:auto}
+.list button{text-align:left;background:#171512;border:1px solid #2d2924;color:#f7f5f1;border-radius:10px;padding:14px 16px;min-height:70px}
+.list button b{display:block;font-size:19px}.list button span{font-size:14px;color:#a8a29a}.list button.r span{color:#45c4a8}
+.center{margin:auto;text-align:center;max-width:560px;font-size:20px;line-height:1.5}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid #5a534b;border-top-color:#ffbb00;border-radius:50%;animation:s 1s linear infinite;vertical-align:-4px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.ph{display:flex;gap:8px}.ph span{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:#221f1b;color:#a8a29a}.ph span.on{background:#ffbb00;color:#14110f}
+.pitch{flex:1;margin-top:22px;background:#171512;border:1px solid #2d2924;border-radius:14px;padding:30px 38px;overflow:auto;min-height:0}.pitch .l{font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffbb00;margin-bottom:10px}.pitch .v{font-size:30px;line-height:1.5;white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="bar"><div style="display:flex;align-items:center;gap:16px"><img src="bmai-wordmark-white-tm.png" alt="BMAI"><span class="k" id="kick">Build Showcase | Lab 3.2</span></div><div class="r" id="ctl"></div></div>
+<main id="main"><div class="center"><span class="spin"></span> Loading the builds...</div></main>
+<div class="foot"><span id="hint">Right arrow: pitch, then build, then next man | Left arrow: back | Space: start or pause the timer | R: refresh | G: all men</span><span>Black Men in AI | Intelligence with Intention</span></div>
+<script src="pp-common.js?v=7"></script>
+<script src="qrcode.js"></script>
+<script>
+var K = ppStore('ppK'), MEN = [], I = -1, PH = 'pitch', CACHE = {}, PITCH = {}, IMG = {}, SEL = 0, T = { left: 60, on: false, h: null };
+var main = document.getElementById('main');
+function esc(s) { return ppEsc(s == null ? '' : String(s)); }
+function qr(url, px) { try { var q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }).replace('<svg ', '<svg width="' + px + '" height="' + px + '" role="img" aria-label="QR code to his build" style="flex:none;background:#fff" '); } catch (e) { return ''; } }
+function href(u) { u = String(u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s]+\.[^\s]+/i.test(u) ? u : ''; }
+function start() {
+  if (!K) { main.innerHTML = '<div class="center">Sign in to the <a href="review.html" style="color:#ffbb00">Facilitator Hub</a> on this computer first, then reopen this page.</div>'; return; }
+  ppCall('aWho', [K]).then(function (w) {
+    if (!w || (w.role !== 'lead' && w.role !== 'pitch')) throw new Error('The Build Showcase is for Derrin, Julius and Raymond.');
+    return ppCall('aList', [K]);
+  }).then(function (list) {
+    var men = list.filter(function (m) { return !/\((test|demo)\)/i.test(m.name); });
+    men.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return Promise.all(men.map(function (m) { return Promise.all([ppCall('aLab', [K, m.id]).then(function (r) { CACHE[m.id] = r; }).catch(function () {}), ppCall('aGet', [K, m.id]).then(function (g) { PITCH[m.id] = pitchOf(g); PKT[m.id] = pktOf(g); }).catch(function () {})]).then(function () { return m; }); })).then(function (ms) {
+      /* partner order: each man, then the partner who signed off on his build */
+      var out = [], used = {}, byId = {}; ms.forEach(function (m) { byId[m.id] = m; });
+      ms.forEach(function (m) { if (used[m.id]) return; out.push(m); used[m.id] = 1; var L = CACHE[m.id] && CACHE[m.id].l32, p = L && L.partner && L.partner.id; if (p && byId[p] && !used[p]) { out.push(byId[p]); used[p] = 1; } });
+      MEN = out; listView();
+    });
+  }).catch(function (e) { main.innerHTML = '<div class="center">' + esc(e.message) + '<br><a href="review.html" style="color:#ffbb00">Open the Facilitator Hub</a></div>'; });
+}
+function pitchOf(g) { var p = g && g.pieces && g.pieces.pitch; return p && p.f && p.f.pitch ? { text: String(p.f.pitch).trim(), st: p.status || '' } : null; }
+function ready(id) { var L = CACHE[id] && CACHE[id].l32; return !!(L && ((L.f && (L.f.what || L.f.link)) || (L.files && L.files.length))) || !!PKT[id]; }
+var PKT = {};
+/* fallback: when Lab 3.2 is empty, show his strongest build from the Proof Packet (pieces 'builds' and 'build') */
+function pktOf(g) { var p = g && g.pieces || {}, b = (p.builds && p.builds.f) || {}, o = (p.build && p.build.f) || {}; var what = String(b.n1 || o.title || '').trim(); if (!what) return null; return { what: what, who: String(b.w1 || o.problem || '').trim(), link: String(b.l1 || (/^https?:/i.test(o.link || '') ? o.link : '') || '').trim(), tool: String(b.u1 || '').trim() }; }
+function listView() {
+  I = -1; timerStop(); ctl('');
+  var n = MEN.filter(function (m) { return ready(m.id); }).length;
+  main.innerHTML = '<div class="who"><h1>Pitch it, show it</h1><span class="p">' + n + ' of ' + MEN.length + ' builds posted</span></div>' +
+    '<div class="list">' + MEN.map(function (m, i) { var r = ready(m.id); return '<button class="' + (r ? 'r' : '') + '" data-i="' + i + '"><b>' + esc(m.name) + '</b><span>' + (PITCH[m.id] ? 'Pitch' : 'No pitch') + ' | ' + (r ? 'build posted' : 'no build yet') + '</span></button>'; }).join('') + '</div>';
+  [].forEach.call(main.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { show(+b.getAttribute('data-i')); }; });
+}
+function ctl(extra) {
+  document.getElementById('ctl').innerHTML = (I >= 0 ? '<span class="ph"><span class="' + (PH === 'pitch' ? 'on' : '') + '">1 Pitch</span><span class="' + (PH === 'build' ? 'on' : '') + '">2 Build</span></span><span class="timer" id="tm" aria-live="off">' + fmt(T.left) + '</span><button class="btn" id="tb">' + (T.on ? 'Pause' : 'Start') + '</button><button class="btn" id="pv" aria-label="Previous man">Back</button><button class="btn gold" id="nx">' + (PH === 'pitch' ? 'Show build' : 'Next man') + '</button><button class="btn" id="al">All men</button>' : '<button class="btn" id="rf">Refresh</button>') + (extra || '');
+  var g = function (id, f) { var e = document.getElementById(id); if (e) e.onclick = f; };
+  g('tb', timerToggle); g('pv', back); g('nx', fwd); g('al', listView); g('rf', function () { main.innerHTML = '<div class="center"><span class="spin"></span> Refreshing...</div>'; start(); });
+}
+function fmt(s) { s = Math.max(0, s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function timerPaint() { var e = document.getElementById('tm'); if (!e) return; e.textContent = fmt(T.left); e.className = 'timer' + (T.left <= 0 ? ' done' : T.left <= 30 ? ' low' : ''); var b = document.getElementById('tb'); if (b) b.textContent = T.on ? 'Pause' : 'Start'; }
+function timerToggle() { if (T.on) timerStop(); else { T.on = true; T.h = setInterval(function () { T.left--; timerPaint(); if (T.left <= 0) timerStop(); }, 1000); } timerPaint(); }
+function timerStop() { T.on = false; if (T.h) clearInterval(T.h); T.h = null; timerPaint(); }
+function setPhase(p) { PH = p; timerStop(); T.left = p === 'pitch' ? 60 : 90; ctl(); paint(); }
+function fwd() { if (I < 0) return show(0); if (PH === 'pitch') setPhase('build'); else show(I + 1); }
+function back() { if (I < 0) return; if (PH === 'build') setPhase('pitch'); else if (I > 0) show(I - 1, 'build'); else listView(); }
+function show(i, ph) {
+  if (i < 0) i = 0; if (i >= MEN.length) return listView();
+  I = i; SEL = 0; setPhase(ph || 'pitch');
+  var m = MEN[i]; ppCall('aLab', [K, m.id]).then(function (r) { CACHE[m.id] = r; if (I === i) paint(); }).catch(function () {});
+  ppCall('aGet', [K, m.id]).then(function (g) { PITCH[m.id] = pitchOf(g); PKT[m.id] = pktOf(g); if (I === i) paint(); }).catch(function () {});
+}
+function paint() {
+  var m = MEN[I], R = CACHE[m.id] || {}, L = R.l32, f = (L && L.f) || {}, fromPkt = !(f.what || f.link) && !((L && L.files) || []).length && PKT[m.id]; if (fromPkt) f = { what: PKT[m.id].what, who: PKT[m.id].who, link: PKT[m.id].link, tool: PKT[m.id].tool }; var imgs = ((L && L.files) || []).filter(function (x) { return /\.(png|jpe?g|gif|webp|heic)$/i.test(x.name); });
+  var link = href(f.link), partner = L && L.partner ? L.partner.name : '';
+  document.getElementById('kick').textContent = 'Build Showcase | ' + (I + 1) + ' of ' + MEN.length;
+  var h = '<div class="who"><h1>' + esc(m.name) + '</h1>' + (partner ? '<span class="p">Partner: ' + esc(partner) + (L.ok ? ' <span class="ok">Signed off</span>' : '') + '</span>' : '') + '</div>';
+  if (PH === 'pitch') { var P = PITCH[m.id]; h += '<div class="pitch"><div class="l">My AI elevator pitch | 60 seconds</div>' + (P ? '<div class="v">' + esc(P.text) + '</div>' : '<div class="empty" style="text-align:left;max-width:none">No written pitch in the hub yet. He gives it from memory.</div>') + '</div>'; main.innerHTML = h; return; }
+  if (!ready(m.id)) {
+    h += '<div class="grid" style="grid-template-columns:1fr"><div class="media"><div class="empty"><b style="color:#f7f5f1">Nothing posted in the hub yet.</b><br>Show it from your phone or laptop, or just tell us about it. Press R if he posts it now.</div></div></div>';
+    main.innerHTML = h; return;
+  }
+  h += '<div class="grid"><div class="txt">' +
+    (fromPkt ? '<div class="blk"><div class="l" style="color:#45c4a8">From his Proof Packet: my strongest build' + (f.tool ? ' | Built with ' + esc(f.tool) : '') + '</div></div>' : '') + (f.what ? '<div class="blk"><div class="l">What I built</div><div class="v">' + esc(f.what) + '</div></div>' : '') +
+    (f.who ? '<div class="blk"><div class="l">Who it is for</div><div class="v sm">' + esc(f.who) + '</div></div>' : '') +
+    (f.cut ? '<div class="blk"><div class="l">The version I finished</div><div class="v sm">' + esc(f.cut) + '</div></div>' : '') +
+    (f.gap ? '<div class="blk"><div class="l">Still missing</div><div class="v sm">' + esc(f.gap) + '</div></div>' : '') + '</div><div class="media" id="media">';
+  if (imgs.length) h += '<img class="shot" id="shot" alt="Screenshot of his build"><div class="thumbs">' + (imgs.length > 1 ? imgs.map(function (x, j) { return '<button data-s="' + j + '" class="' + (j === SEL ? 'on' : '') + '" aria-label="Screenshot ' + (j + 1) + '"><img id="th' + j + '" alt=""></button>'; }).join('') : '') + '</div>';
+  if (link) h += '<div class="lk">' + qr(link, 104) + '<div><b>Scan or open his build</b><span>' + esc(link) + '</span><div style="margin-top:8px"><a class="btn gold" style="display:inline-block;text-decoration:none" href="' + esc(link) + '" target="_blank" rel="noopener">Open it</a></div></div></div>';
+  if (!imgs.length && !link) h += '<div class="empty">No screenshot or link in the hub. He can show it from his device.</div>';
+  h += '</div></div>';
+  main.innerHTML = h;
+  [].forEach.call(main.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { SEL = +b.getAttribute('data-s'); paint(); }; });
+  imgs.forEach(function (x, j) { loadImg(m.id, x, function (src) { if (j === SEL) { var s = document.getElementById('shot'); if (s) s.src = src; } var t = document.getElementById('th' + j); if (t) t.src = src; }); });
+}
+function loadImg(id, x, cb) {
+  if (IMG[x.id]) return cb(IMG[x.id]);
+  ppCall('aLabFile', [K, id, x.id]).then(function (r) { IMG[x.id] = 'data:' + (r.mime || 'image/png') + ';base64,' + r.b64; cb(IMG[x.id]); }).catch(function () {});
+}
+document.addEventListener('keydown', function (e) {
+  if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); fwd(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+  else if (e.key === ' ' && I >= 0) { e.preventDefault(); timerToggle(); }
+  else if ((e.key === 'r' || e.key === 'R') && I >= 0) show(I, PH);
+  else if (e.key === 'g' || e.key === 'G' || e.key === 'Escape') listView();
+});
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab 3.3 Room View | Black Men in AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;600;700&display=swap">
+<script src="pp-common.js?v=7"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14110f;color:#f5f3ef;font-family:'Public Sans',Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1500px;margin:0 auto;padding:36px 40px 40px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #ffbb00;padding-bottom:18px}
+.k{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffbb00}
+h1{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:52px;line-height:1.05;margin:6px 0 0}
+.stat{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:22px;color:#c9c2b6}
+.stat b{color:#fff;font-size:34px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.col{border-radius:16px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px;min-height:380px}
+.col h2{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:28px;margin:0}
+.col .sub{font-size:15px;opacity:.85;margin-top:-6px}
+.big{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:76px;line-height:1}
+.pct{font-size:20px;font-weight:700;opacity:.9}
+.bar{height:12px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}.bar i{display:block;height:100%;border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font-size:14px;line-height:18px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.14)}
+.c-me{background:#2b2724}.c-me .bar i{background:#c9c2b6}
+.c-draft{background:#0f6b58}.c-draft .bar i{background:#45c4a8}
+.c-run{background:#3b2f0a;border:2px solid #ffbb00}.c-run .bar i{background:#ffbb00}
+.moves{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-top:24px;background:#f5f3ef;color:#14110f;border-radius:16px;padding:22px 24px}
+.moves h2{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:26px;margin:0}
+.mv{display:flex;gap:28px;flex-wrap:wrap}
+.mv div{font-size:16px;font-weight:600}.mv b{display:block;font-family:Archivo,Arial,sans-serif;font-size:44px;color:#0f6b58}
+.mvlist{display:flex;flex-wrap:wrap;gap:6px}
+.mvlist span{font-size:14px;padding:6px 10px;border-radius:999px;background:#e9e4dc}
+.msg{margin-top:40px;font-size:20px;color:#c9c2b6}
+.foot{margin-top:18px;font-size:13px;color:#8f877c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.foot a{color:#ffbb00}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.moves{grid-template-columns:1fr}h1{font-size:38px}.wrap{padding:24px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><div class="k">Lab 3.3 | My delegation map</div><h1>How the room split</h1></div><div class="stat" id="st"></div></div>
+  <div id="out"><p class="msg">Loading the room...</p></div>
+  <div class="foot"><span id="upd"></span><span>Updates every 10 seconds | Names stay private: only tasks show</span></div>
+</div>
+<script>
+var K = ppStore('ppK'), COLS = [['me', 'Do it myself', 'AI stays out'], ['draft', 'Let it draft, I check', 'AI writes, we VERIFY'], ['run', 'Let it run', 'AI handles it, we spot-check']];
+function esc(s) { return ppEsc(String(s == null ? '' : s)); }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function draw(r) {
+  var total = COLS.reduce(function (n, c) { return n + (r.cols[c[0]] || 0); }, 0);
+  document.getElementById('st').innerHTML = '<b>' + r.started + '</b> men mapped &nbsp;|&nbsp; <b>' + r.done + '</b> finished &nbsp;|&nbsp; <b>' + total + '</b> tasks';
+  if (!total) { document.getElementById('out').innerHTML = '<p class="msg">No maps yet. As the men place their tasks on their phones, the room fills in here.</p>'; return; }
+  var h = '<div class="cols">' + COLS.map(function (c) {
+    var n = r.cols[c[0]] || 0, p = Math.round(n * 100 / total), seen = {}, order = [];
+    (r.tasks[c[0]] || []).forEach(function (t) { var k = t.toLowerCase().replace(/\s+/g, ' ').trim(); if (!seen[k]) { seen[k] = { t: t, n: 0 }; order.push(k); } seen[k].n++; });
+    var tasks = shuffle(order).sort(function (x, y) { return seen[y].n - seen[x].n; }).slice(0, 14);
+    return '<section class="col c-' + c[0] + '"><h2>' + c[1] + '</h2><div class="sub">' + c[2] + '</div><div style="display:flex;align-items:baseline;gap:12px"><span class="big">' + n + '</span><span class="pct">' + p + '% of tasks</span></div><div class="bar"><i style="width:' + p + '%"></i></div><div class="chips">' + tasks.map(function (k) { return '<span class="chip">' + esc(seen[k].t) + (seen[k].n > 1 ? ' <b>&times;' + seen[k].n + '</b>' : '') + '</span>'; }).join('') + '</div></section>';
+  }).join('') + '</div>';
+  var m = r.moves || {}, mv = r.moved || [];
+  h += '<section class="moves"><div><h2>Moving one column right this week</h2><div class="mv" style="margin-top:12px"><div><b>' + (m['me>draft'] || 0) + '</b>Do it myself &rarr; Let it draft</div><div><b>' + (m['draft>run'] || 0) + '</b>Let it draft &rarr; Let it run</div></div></div>' +
+    '<div class="mvlist">' + shuffle(mv).slice(0, 24).map(function (x) { return '<span>' + esc(x.task) + ' &rarr; ' + (x.to === 'run' ? 'Let it run' : 'Let it draft') + '</span>'; }).join('') + '</div></section>';
+  document.getElementById('out').innerHTML = h;
+  document.getElementById('upd').textContent = 'Updated ' + new Date(r.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+}
+function load() {
+  if (!K) { document.getElementById('out').innerHTML = '<p class="msg">Sign in to the <a href="review.html" style="color:#ffbb00">Facilitator Hub</a> on this device first, then reload this page.</p>'; return; }
+  ppCall('aRoom33', [K]).then(draw).catch(function (e) { document.getElementById('upd').textContent = 'Could not refresh: ' + e.message; });
+}
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>

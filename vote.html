@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+(function(){var EXEC='https://script.google.com/macros/s/AKfycbypNKKLhLNwjv5fF8sZ4D9e-NoPmomUyB8iSzGD9M_da6acdEpgd1iU1zMM1VFKE4c5Cg/exec';
+function call(k,a,s,f,n){fetch(EXEC+'?api='+k+'&a='+encodeURIComponent(JSON.stringify(a))+'&t='+Date.now(),{credentials:'omit',cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(o.ok){if(s)s(o.r)}else if(f)f(new Error(o.e))}).catch(function(e){if((n||0)<2)setTimeout(function(){call(k,a,s,f,(n||0)+1)},800);else if(f)f(e)})}
+function mk(s,f){return new Proxy({},{get:function(_,k){if(k==='withSuccessHandler')return function(h){return mk(h,f)};if(k==='withFailureHandler')return function(h){return mk(s,h)};return function(){call(k,[].slice.call(arguments),s,f,0)}}})}
+window.google={script:{run:mk(null,null)}};})();
+</script>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{height:100%}
+body{margin:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#0d0c0b;color:#f4f1ec;font-family:'Public Sans',sans-serif;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:3px solid #ffbb00;font:800 15px Archivo,sans-serif;letter-spacing:.06em}
+header span{color:#ffbb00}
+main{flex:1 0 auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+h1{font:800 clamp(20px,6vw,28px)/1.15 Archivo,sans-serif;margin:0}
+p{margin:0;color:#cfcac3;font-size:16px;line-height:1.45}
+.timer{height:8px;background:#2a2622;border-radius:6px;overflow:hidden}.timer i{display:block;height:100%;background:#ffbb00}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:#1c1916;border:3px solid #2e2924;border-radius:14px;padding:8px;color:#f4f1ec;font:700 16px 'Public Sans',sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.opt img{width:100%;height:calc((100vh - 250px)/2);max-height:42vw;min-height:70px;object-fit:contain;border-radius:10px;background:#f4f1ec}
+.opt b{font-size:15px}
+@media (max-height:560px){h1{font-size:18px}p{font-size:14px}header{padding:8px 12px}}
+.opt.me{border-color:#ffbb00;background:#2a2210}
+.opt.me b{color:#ffbb00}
+.opt.off{opacity:.35}
+.big{font:800 34px Archivo,sans-serif;text-align:center}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.win img{width:min(70vw,320px,calc(100vh - 230px));border-radius:16px;background:#f4f1ec}
+small{color:#8a857f}
+.msg{color:#45c4a8;font-weight:700;text-align:center}
+</style><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header><div>BMAI <span>BADGE VOTE</span></div><div id="st"></div></header>
+<main id="m"><div class="center"><p>Loading...</p></div></main>
+<script>
+var dev='';try{dev=localStorage.getItem('bmaiDev')||''}catch(e){}
+if(!dev){dev='d'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{localStorage.setItem('bmaiDev',dev)}catch(e){}}
+var S=null,last='',busy=false,IMG={},IMGP={},flash='';
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var AU=null;function au(){if(!AU){try{AU=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AU&&AU.state==='suspended')AU.resume()}
+document.addEventListener('pointerdown',au,true);
+function tone(f,d,v,w){if(!AU)return;var t=AU.currentTime+(w||0),o=AU.createOscillator(),g=AU.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AU.destination);o.start(t);o.stop(t+d+.05)}
+function img(id){if(IMG[id])return IMG[id];if(!IMGP[id]){IMGP[id]=1;(function go(n){google.script.run.withSuccessHandler(function(u){IMGP[id]=0;if(u){IMG[id]=u;document.querySelectorAll('img[data-id="'+id+'"]').forEach(function(x){x.src=u})}}).withFailureHandler(function(){if(n<4)setTimeout(function(){go(n+1)},1500);else IMGP[id]=0}).qzImg(id)})(0)}return ''}
+function vote(i){if(busy)return;busy=true;au();tone(1100,.05,.08);tone(1650,.06,.05,.04);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+ google.script.run.withSuccessHandler(function(r){busy=false;if(r.ok){S.mine=r.mine;flash='Vote counted. Tap another design to change it.';tone(784,.15,.15,.08)}else{flash=r.msg}last='';render()}).withFailureHandler(function(){busy=false;flash='Did not go through. Tap again.';last='';render()}).qzBVCast(dev,i)}
+function cards(list,mine,clickable,dim){return '<div class="grid">'+list.map(function(o,i){var c='opt'+(mine===i?' me':'')+(dim&&dim.indexOf(o.key)<0?' off':'');return '<div class="'+c+'"'+(clickable?' onclick="vote('+i+')"':'')+'><img data-id="'+o.id+'" src="'+img(o.id)+'" alt=""><b>'+esc(o.key)+': '+esc(o.name)+'</b></div>'}).join('')+'</div>'}
+function render(){var m=document.getElementById('m'),s=S;if(!s)return;
+ var key=s.phase+'|'+s.round+'|'+s.mine+'|'+flash+'|'+(s.winner||'')+'|'+(s.tied||[]).join(',');
+ document.getElementById('st').textContent=s.phase==='open'?Math.ceil(s.left/1000)+'s':'';
+ if(s.phase==='open'){var t=document.getElementById('tb');if(t)t.style.width=(100*s.left/s.limit)+'%'}
+ if(key===last)return;last=key;var h='';
+ if(s.phase==='closed'){h='<h1>Pick the badge every man after you will earn.</h1><p>The vote opens when the screen says so. Study the finalists now.</p>'+(s.preview&&s.preview.length?cards(s.preview.map(function(b){return{key:b.key,name:b.name,id:b.id}}),null,false):'')}
+ else if(s.phase==='open'){h='<h1>'+(s.round>1?'Runoff: tap your pick':'Tap your pick')+'</h1><div class="timer"><i id="tb" style="width:'+(100*s.left/s.limit)+'%"></i></div>'+cards(s.opts,s.mine,true)+(flash?'<div class="msg">'+esc(flash)+'</div>':'<p>One vote per phone. You can change it until time runs out.</p>')}
+ else if(s.phase==='tie'){h='<div class="center"><div class="big">It is a tie.</div><p>A 30-second runoff between '+s.tied.join(' and ')+' starts in a moment. Watch the screen.</p></div>'}
+ else if(s.phase==='done'){var w=null;s.opts.forEach(function(o){if(o.key===s.winner)w=o});h=w?'<div class="center win"><p>The men of Cohort 1 chose</p><div class="big" style="color:#ffbb00">'+esc(w.key+': '+w.name)+'</div><img data-id="'+w.id+'" src="'+img(w.id)+'" alt=""><small>Every BMAI graduate after you will earn this.</small></div>':'<div class="center"><p>The vote is closed.</p></div>';if(w)[523,659,784,1047].forEach(function(f,i){tone(f,.3,.15,i*.1)})}
+ m.innerHTML=h}
+function poll(){google.script.run.withSuccessHandler(function(r){if(S&&S.phase!==r.phase)flash='';S=r;render()}).qzBV(dev)}
+poll();setInterval(poll,1500);
+setInterval(function(){if(S&&S.phase==='open'){S.left=Math.max(0,S.left-250);render()}},250);
+</script></body></html>
