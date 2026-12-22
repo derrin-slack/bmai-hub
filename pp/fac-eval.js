@@ -112,7 +112,7 @@ function evIssueCell0(r, x) {
 
 /* ---------- Release Notes ---------- */
 function rnView() {
-  app.innerHTML = rtabs() + '<div class="dbw"><div class="center"><span class="spin"></span> Loading Release Notes...</div></div>'; bindRtabs();
+  app.innerHTML = rtabs() + inNav('rn') + '<div class="dbw"><div class="center"><span class="spin"></span> Loading Release Notes...</div></div>'; bindRtabs();
   ppCall('aRnList', [K]).then(function (l) {
     EVS.rn = l;
     if (!EVS.rnn) { var due = l.days.filter(function (d) { return d.status === 'due' || d.status === 'late' || d.status === 'draft'; })[0] || l.days.filter(function (d) { return d.status === 'optional'; }).slice(-1)[0], held = l.days.filter(function (d) { return d.held; }); EVS.rnn = (due || held[held.length - 1] || l.days[0]).n; }
@@ -126,7 +126,7 @@ function rnLoad() {
     EVS.rnd = { hours: n.hours == null ? '' : n.hours, timing: n.timing || '', attended: n.attended == null ? (g.room === 'ALL' && g.att.marked ? g.att.attended : '') : n.attended, stayed: n.stayed == null ? (g.room === 'ALL' && g.att.marked ? g.att.stayed : '') : n.stayed,
       s: n.s || {}, pp: n.pp == null ? '' : n.pp, pf: n.pf == null ? '' : n.pf, arc: n.arc || [], lecture: n.lecture || '', build: n.build || '', verify: n.verify == null ? '' : n.verify, landed: n.landed || [], adjust: n.adjust || [],
       barriers: n.barriers || [], eRoom: n.eRoom == null ? '' : n.eRoom, eOwn: n.eOwn == null ? '' : n.eOwn, themes: n.themes || [], themeOther: n.themeOther || '', follow: n.follow || [], followOther: n.followOther || '', access: n.access || [],
-      checkOn: n.checkOn || '', moment: n.moment || '', diff: n.diff || '', nextFac: n.nextFac || '' };
+      checkOn: n.checkOn || '', moment: n.moment || '', diff: n.diff || '', nextFac: n.nextFac || '', change: n.change || '', changeCat: n.changeCat || '' };
     rnRender();
   }).catch(function (e) { app.querySelector('.dbw').innerHTML = evErr(e); });
 }
@@ -160,7 +160,8 @@ function rnRender(msg) {
   h += sec('Follow-up', '<div><div class="rnl">Follow-ups you owe</div>' + rnMulti('follow', L.lists.follow, d.follow) + '<input class="rni" style="margin-top:8px" data-txt="followOther" placeholder="Other follow-up (optional)" value="' + ppEsc(d.followOther) + '"></div>' +
     '<div><div class="rnl">Accessibility requested or provided</div>' + rnMulti('access', L.lists.access, d.access) + '</div><div><label class="rnl" for="rnchk">Anyone the team should check on? <span class="muted" style="font-weight:400">Facilitators only. Goes to the watch list.</span></label><textarea id="rnchk" class="rni" data-txt="checkOn">' + ppEsc(d.checkOn) + '</textarea></div>');
   h += sec('Close', '<div><label class="rnl" for="rndf">The one thing I\'ll do differently next time, and why <span style="color:#9c2b2b">*</span></label><textarea id="rndf" class="rni" data-txt="diff">' + ppEsc(d.diff) + '</textarea></div>' +
-    '<div><label class="rnl" for="rnmo">A moment or quote worth keeping (no names)</label><textarea id="rnmo" class="rni" data-txt="moment">' + ppEsc(d.moment) + '</textarea></div><div><label class="rnl" for="rnnx">What the next facilitator should know about this group</label><textarea id="rnnx" class="rni" data-txt="nextFac">' + ppEsc(d.nextFac) + '</textarea></div>');
+    '<div><label class="rnl" for="rnmo">A moment or quote worth keeping (no names)</label><textarea id="rnmo" class="rni" data-txt="moment">' + ppEsc(d.moment) + '</textarea></div><div><label class="rnl" for="rnnx">What the next facilitator should know about this group</label><textarea id="rnnx" class="rni" data-txt="nextFac">' + ppEsc(d.nextFac) + '</textarea></div>' +
+    '<div><label class="rnl" for="rnch">What should we change for the next cohort? <span class="muted" style="font-weight:400">One change per line. Each goes to the Change Log when you file.</span></label><textarea id="rnch" class="rni" data-txt="change">' + ppEsc(d.change) + '</textarea><div style="margin-top:8px">' + rnOne('changeCat', ['Schedule', 'Materials', 'Hub', 'Room', 'People'], d.changeCat) + '</div></div>');
   h += '<section class="dbcard" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px"><button class="dbgo" id="rnfile" style="border-color:#14110f">' + (n.filedAt ? 'Update filed notes' : 'File Release Notes') + '</button><span id="rnsave" class="muted" style="font-size:14px">' + (n.filedAt ? 'Filed ' + new Date(n.filedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. ' : '') + 'Your draft saves as you go, so you can finish it later.</span></section>';
   app.querySelector('.dbw').innerHTML = h;
   var save = function (file) {
@@ -199,7 +200,7 @@ function rnRender(msg) {
 
 /* ---------- Insights ---------- */
 function inView() {
-  app.innerHTML = rtabs() + '<div class="dbw"><div class="center"><span class="spin"></span> Loading insights...</div></div>'; bindRtabs();
+  app.innerHTML = rtabs() + inNav('in') + '<div class="dbw"><div class="center"><span class="spin"></span> Loading insights...</div></div>'; bindRtabs();
   if (EVS.scope === 'all' || SCO === null) scoLoad();
   ppCall('aInsights', [K, EVS.scope]).then(function (r) { EVS.ins = r; if (r.scope === 'all') EVS.whole = r; inRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = evErr(e); });
   ppCall('aDash', [K]).then(function (d) { DB = d; EVS.qr = d.ev || {}; if (EVS.ins && TAB === 'in') inRender(); }).catch(function () { EVS.qr = { setup: false, qr: [] }; if (EVS.ins && TAB === 'in') inRender(); });

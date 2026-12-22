@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My BMAI Hub | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="pp.css?v=9">
+<link rel="stylesheet" href="pp.css?v=10">
 <script src="pp-common.js?v=8"></script>
 <script src="help.js?v=2"></script>
+<script src="inroom.js?v=1"></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -23,7 +24,7 @@
 var T = null, ME = null, HUB = null, SC = null, CUR = 'build', BUSY = false, VIEW = 'db';
 var app = document.getElementById('app');
 var ROADMAP = '/pp/BMAI-Credential-Road-Map.pdf', CHECKLIST = '/pp/BMAI-Credential-Checklist.pdf';
-var VIEWS = { db: 'db', dashboard: 'db', home: 'db', challenge: 'ch', ch: 'ch', checkin: 'ck', ck: 'ck', labs: 'lb', lb: 'lb', self: 'sc', sc: 'sc', pp: 'pp', proof: 'pp', my: 'my', lab23: 'lab23', lab24: 'lab24', lab32: 'lab32', lab33: 'lab33', lab34: 'lab34', lab36: 'lab36', bonus: 'lab36', dir: 'dir', directory: 'dir', cohort: 'dir', help: 'help', requests: 'help' };
+var VIEWS = { pressure: 'pt', pt: 'pt', build: 'bb', bb: 'bb', db: 'db', dashboard: 'db', home: 'db', challenge: 'ch', ch: 'ch', checkin: 'ck', ck: 'ck', labs: 'lb', lb: 'lb', self: 'sc', sc: 'sc', pp: 'pp', proof: 'pp', my: 'my', lab23: 'lab23', lab24: 'lab24', lab32: 'lab32', lab33: 'lab33', lab34: 'lab34', lab36: 'lab36', bonus: 'lab36', dir: 'dir', directory: 'dir', cohort: 'dir', help: 'help', requests: 'help' };
 var ACADEMY = 'https://www.knowmoretraining.com/program/bmai-career-advance';
 var REVEAL = Date.UTC(2026, 11, 20, 15, 30); /* Round 1 Top 3 revealed in the room; board, ranks and points hidden until 10:30 AM Indianapolis */
 function veiled() { return Date.now() < REVEAL; }
@@ -46,7 +47,7 @@ function start() {
   if (!T) return signInView();
   load();
 }
-function setUrl() { var v = { db: '', ch: 'challenge', ck: 'checkin', lb: 'labs', sc: 'self', pp: 'pp', my: 'my', lab23: 'lab23', lab24: 'lab24', lab32: 'lab32', lab33: 'lab33', lab34: 'lab34', lab36: 'lab36', dir: 'directory', help: 'help' }[VIEW]; history.replaceState(null, '', location.pathname + (v ? '?v=' + v : '')); }
+function setUrl() { var v = { db: '', ch: 'challenge', ck: 'checkin', lb: 'labs', sc: 'self', pp: 'pp', my: 'my', lab23: 'lab23', lab24: 'lab24', lab32: 'lab32', lab33: 'lab33', lab34: 'lab34', lab36: 'lab36', dir: 'directory', help: 'help', pt: 'pressure', bb: 'build' }[VIEW]; history.replaceState(null, '', location.pathname + (v ? '?v=' + v : '')); }
 function go(v, k) { if (v === 'db' || v === 'ch' || v === 'ck' || v === 'lb') HUB = null; VIEW = v; if (k) CUR = k; setUrl(); render(); window.scrollTo({ top: 0 }); }
 function load() {
   ppCall('me', [T]).then(function (m) { ME = m; render(); }).catch(function (e) { ppStore('ppT', null); T = null; signInView(e.message); });
@@ -81,13 +82,13 @@ function render() {
     (ppStore('ppK') ? ' <a href="/pp/review.html" style="color:#ffbb00;font-size:13px;font-weight:700">Facilitator Hub</a>' : '') +
     ' <a href="#" id="so" style="color:#c9c2b6;font-size:13px">Sign out</a>';
   document.getElementById('so').onclick = function (e) { e.preventDefault(); ppStore('ppT', null); location.reload(); };
-  var f = { db: dbView, ch: chView, ck: ckView, lb: lbView, sc: scView, pp: ppView, my: myView, lab23: function () { labView('23'); }, lab24: function () { labView('24'); }, lab32: function () { labView('32'); }, lab33: function () { labView('33'); }, lab34: function () { labView('34'); }, lab36: function () { labView('36'); }, dir: dirView, help: helpView }[VIEW];
+  var f = { db: dbView, ch: chView, ck: ckView, lb: lbView, sc: scView, pp: ppView, my: myView, lab23: function () { labView('23'); }, lab24: function () { labView('24'); }, lab32: function () { labView('32'); }, lab33: function () { labView('33'); }, lab34: function () { labView('34'); }, lab36: function () { labView('36'); }, dir: dirView, help: helpView, pt: ptView, bb: bbView }[VIEW];
   f();
 }
 function tabbar() {
   var locked = !ME.built && counts() < 8;
   var t = [['db', 'Dashboard'], ['ch', 'Study Challenge'], ['ck', 'Daily Check-In'], ['lb', 'Labs'], ['sc', 'Self-Check'], ['pp', 'Proof Packet'], ['my', 'Make It Yours'], ['dir', 'Cohort']];
-  var cur = VIEW.indexOf('lab') === 0 ? 'lb' : VIEW;
+  var cur = VIEW.indexOf('lab') === 0 || VIEW === 'pt' || VIEW === 'bb' ? 'lb' : VIEW;
   var res = '<a class="rbtn" href="' + ROADMAP + '" target="_blank" rel="noopener" download>' + ICON.dl + 'Road Map</a><a class="rbtn" href="' + CHECKLIST + '" target="_blank" rel="noopener" download>' + ICON.dl + 'Checklist</a><button class="rbtn help" data-help="1">' + ICON.help + 'Get Help</button>';
   return '<div class="tabwrap" id="tabwrap"><div class="tabbar"><nav class="tabs" id="tabs" aria-label="Hub sections">' + t.map(function (x) {
     var lk = x[0] === 'my' && locked;
@@ -95,6 +96,7 @@ function tabbar() {
   }).join('') + '</nav><div class="res">' + res + '</div></div></div><div class="res res2">' + res + '</div>';
 }
 function bindShell() {
+  if (typeof rmSlot === 'function') rmSlot();
   setHH(); var tb = document.getElementById('tabs'), on = tb && tb.querySelector('.tab.on'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2;
   [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { go(b.getAttribute('data-tab')); }; });
   [].forEach.call(document.querySelectorAll('[data-help]'), function (b) { b.onclick = function () { supportOpen(); }; });
@@ -662,9 +664,10 @@ function scRender() {
         var n = c[0];
         if (n === 5) return '<tr><td><b style="color:#0f6b58">5.</b> ' + c[1] + '</td><td><span class="tag" style="background:#eeeae3;color:#3a3530">Scored by your facilitator</span></td><td class="muted">ETHICS scenario gate (must pass)</td><td class="muted">No self-rating needed</td></tr>';
         var r = s.r[n] || 0, pf = s.proof[n] || (SC.self ? '' : c[3]);
-        return '<tr><td><b style="color:#0f6b58">' + n + '.</b> ' + c[1] + '</td><td><div class="rate" role="group" aria-label="My rating for competency ' + n + '">' + [1, 2, 3, 4].map(function (x) { return '<button type="button" data-rt="' + n + ':' + x + '" class="' + (r === x ? 'on' : '') + '" aria-pressed="' + (r === x) + '">' + x + '</button>'; }).join('') + '</div></td><td>' + opts(n, pf) + '</td><td><input type="text" data-wy="' + n + '" value="' + ppEsc(s.why[n] || '') + '" aria-label="Why, competency ' + n + '"></td></tr>';
+        return '<tr><td><b style="color:#0f6b58">' + n + '.</b> ' + (SC.q && SC.q[n] ? ppEsc(SC.q[n]) + '<br><span class="muted">On Day One you said ' + (SC.base[n] || 'nothing') + '</span>' : c[1]) + '</td><td><div class="rate" role="group" aria-label="My rating for competency ' + n + '">' + [1, 2, 3, 4].map(function (x) { return '<button type="button" data-rt="' + n + ':' + x + '" class="' + (r === x ? 'on' : '') + '" aria-pressed="' + (r === x) + '">' + x + '</button>'; }).join('') + '</div></td><td>' + opts(n, pf) + '</td><td><input type="text" data-wy="' + n + '" value="' + ppEsc(s.why[n] || '') + '" aria-label="Why, competency ' + n + '"></td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<div class="row" style="justify-content:space-between;margin-top:18px"><p class="muted" style="max-width:560px;margin:0">Your proof options come from your Proof Packet pieces. Approved pieces make the strongest proof. Your facilitator scores the same six, then releases your results with a note.</p><div class="row"><button class="btn line" id="scs">Save</button><button class="btn gold" id="scb">Submit My Self-Check</button></div></div><div id="scmsg"></div></section>';
+      '<div class="row" style="justify-content:space-between;margin-top:18px"><p class="muted" style="max-width:560px;margin:0">Your proof options come from your Proof Packet pieces. Approved pieces make the strongest proof. Your facilitator scores the same six, then releases your results with a note.</p><div class="row"><button class="btn line" id="scs">Save</button><button class="btn gold" id="scb">Submit My Self-Check</button></div></div><div id="scmsg"></div></section>' +
+      (SC.first ? '<section class="box"><h2 style="font-size:24px;margin:0 0 6px">Your first prompt</h2><p class="sub">You wrote this before Day One. Write it again the way you would now.</p><div class="grid"><div><b>Then</b><div class="rmq" style="white-space:pre-wrap;overflow-wrap:anywhere">' + ppEsc(SC.first) + '</div></div><div><label for="scag">Now</label><textarea id="scag" maxlength="1500" style="min-height:120px">' + ppEsc(SC.again || '') + '</textarea></div></div><div class="row" style="margin-top:10px"><button class="btn line" id="scags">Save Prompt</button><span id="scagm" class="muted" role="status"></span></div></section>' : '');
   }
   app.innerHTML = tabbar() + '<div class="wrap">' + h + supCard() + '</div>'; bindShell();
   [].forEach.call(document.querySelectorAll('[data-rt]'), function (b) { b.onclick = function () { var a = b.getAttribute('data-rt').split(':'); [].forEach.call(document.querySelectorAll('[data-rt^="' + a[0] + ':"]'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }; });
@@ -672,8 +675,9 @@ function scRender() {
     var d = { r: {}, proof: {}, why: {} };
     [1, 2, 3, 4, 6].forEach(function (n) { var on = document.querySelector('[data-rt^="' + n + ':"].on'); d.r[n] = on ? +on.getAttribute('data-rt').split(':')[1] : 0; d.proof[n] = document.querySelector('[data-pf="' + n + '"]').value; d.why[n] = document.querySelector('[data-wy="' + n + '"]').value.trim(); });
     var m = document.getElementById('scmsg'); m.innerHTML = '<p class="muted"><span class="spin"></span> Saving...</p>';
-    ppCall('scSave', [T, d, submit]).then(function (r) { SC.self = r.self; scRender(); var mm = document.getElementById('scmsg'); if (mm && !submit) mm.innerHTML = '<div class="ok">Saved.</div>'; }).catch(function (e) { m.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+    var agv = (document.getElementById('scag') || {}).value; ppCall('scSave', [T, d, submit]).then(function (r) { SC.self = r.self; if (agv != null) SC.again = agv; scRender(); var mm = document.getElementById('scmsg'); if (mm && !submit) mm.innerHTML = '<div class="ok">Saved.</div>'; }).catch(function (e) { m.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
   };
+  var ag = document.getElementById('scags'); if (ag) ag.onclick = function () { var x = document.getElementById('scag').value, mm = document.getElementById('scagm'); ag.disabled = true; mm.textContent = 'Saving...'; ppCall('jnAgain', [T, x]).then(function (r) { SC.again = r; ag.disabled = false; mm.textContent = 'Saved.'; }, function (e) { ag.disabled = false; mm.textContent = e.message; }); };
   var a = document.getElementById('scs'); if (a) a.onclick = function () { sv(false); };
   var b = document.getElementById('scb'); if (b) b.onclick = function () { sv(true); };
 }

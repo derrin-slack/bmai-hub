@@ -96,9 +96,13 @@ function teamPut(t) {
   if (TM.pre) { TM.r.lead = { n: t.co.lead || '' }; TM.r.support = { n: t.co.cofac || '' }; }
 }
 function teamSave() { if (!TMD || !TM) return Promise.resolve(); TMD = false; return ppCall('aTeamSave', [K, R.id, { r: TM.r, limit: TM.limit, after: TM.after }]).then(teamPut, function (e) { TMD = true; throw e; }); }
+function openCard() {
+  var d = R.status === 'draft', o = R.status === 'open';
+  return '<section class="lwcard" style="margin-top:20px"><div class="lwhead"><h2>' + (o ? ppEsc(R.name) + ' is open' : 'Open ' + ppEsc(R.name)) + '</h2><span class="lwpill' + (o ? ' ok' : '') + '">' + (o ? 'Open' : d ? 'Draft' : 'Closed') + '</span></div><p style="margin:0">' + (o ? 'The join link works, approved men get their keys, and team reminders go out by role. Going back to draft pauses all of that and keeps everyone\u2019s work.' : 'Opening turns on the join link, sends a key to each man you approve, starts team reminders by role, and starts his study emails on schedule. Until then, the hub emails no participant.') + '</p>' + (!o && HUB.length ? '<p style="margin:0"><b>' + HUB.length + (HUB.length === 1 ? ' answer is' : ' answers are') + ' still needed first.</b></p>' : '') + '<div class="lwyn"><button type="button" class="btn ' + (o ? 'line' : 'gold') + '" id="coop" data-op="' + (o ? 'draft' : 'open') + '"' + (!o && HUB.length ? ' disabled' : '') + '>' + (o ? 'Back to Draft' : 'Open Cohort') + '</button><a class="btn line" style="display:inline-flex;align-items:center;text-decoration:none" href="review.html?tab=roster&sub=ready&co=' + R.id + '">Join Link</a></div></section>';
+}
 function readyView() {
   function box(t, list, why) { return '<section class="lwcard"><div class="lwhead"><h2>' + t + '</h2><span class="lwpill' + (list.length ? '' : ' ok') + '">' + (list.length ? list.length + (list.length === 1 ? ' answer' : ' answers') + ' to go' : 'Ready') + '</span></div>' + why + (list.length ? '<div class="lwmiss">' + list.map(function (x) { return '<button type="button" data-go="' + NAMES.indexOf(x.step) + '" data-name="' + ppEsc(x.name) + '">' + ppEsc(x.step + ': ' + x.name) + '</button>'; }).join('') + '</div>' : '') + '</section>'; }
-  return '<div class="lwtwo">' + box('Cohort hub', HUB, 'The hub can\u2019t open until these are filled in.') + box('Print packet', PRINT, 'Anything missing prints as a blank you can write on.<div class="lwyn"><a class="btn line" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="teamsheet.html?c=' + R.id + '">Role Sheet</a></div>') + '</div><p class="lwtip"><b>Nothing here reaches the men.</b> Opening the hub and building the print packet get added to this page next.</p>';
+  return '<div class="lwtwo">' + box('Cohort hub', HUB, 'The hub can\u2019t open until these are filled in.') + box('Print packet', PRINT, 'Anything missing prints as a blank you can write on.<div class="lwyn"><a class="btn line" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="teamsheet.html?c=' + R.id + '">Role Sheet</a></div>') + '</div>' + openCard();
 }
 function draw(focus) {
   var ready = N === 6, s = STEPS[N];
@@ -129,6 +133,10 @@ root.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
   if (d.step) go(+d.step);
   else if (b.id === 'next') go(N + 1);
+  else if (b.id === 'coop') {
+    if (!b.dataset.sure) { var was = b.textContent; b.dataset.sure = 1; b.textContent = b.dataset.op === 'open' ? 'Yes, Open It' : 'Yes, Pause It'; say('Tap again to confirm.'); setTimeout(function () { if (b.isConnected && !b.disabled) { b.dataset.sure = ''; b.textContent = was; say(''); } }, 6000); return; }
+    b.disabled = true; say('Saving...'); ppCall('aCoOpen', [K, R.id, b.dataset.op]).then(function (c) { R.status = c.status; draw(false); say(c.status === 'open' ? R.name + ' is open.' : R.name + ' is a draft again.'); }).catch(function (x) { b.disabled = false; say(x.message, 1); });
+  }
   else if (b.id === 'sheet') { var w = window.open('', '_blank'); save().then(function () { var u = 'teamsheet.html?c=' + R.id; if (w) w.location.href = u; else location.href = u; }).catch(function (x) { if (w) w.close(); say(x.message, 1); }); }
   else if (b.id === 'save') { if (!DIRTY && !TMD) return say('Saved.'); save().then(function () { draw(false); say('Saved.'); }).catch(function (x) { say(x.message, 1); }); }
   else if (b.id === 'copy') { R.days.forEach(function (x, i) { if (i) ['doors', 'start', 'lunch', 'end'].forEach(function (k) { x[k] = R.days[0][k]; }); }); DIRTY = true; draw(false); say('Copied. Prayer times stay as they are, since they change by date.'); }

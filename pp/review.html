@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex">
 <title>Facilitator Hub | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="pp.css?v=9">
+<link rel="stylesheet" href="pp.css?v=10">
 <script src="pp-common.js?v=10"></script>
 <script src="qrcode.js"></script>
-<script src="fac-eval.js?v=15"></script>
+<script src="fac-eval.js?v=16"></script>
 <script src="support.js?v=1"></script>
-<script src="roster.js?v=2"></script>
+<script src="roster.js?v=3"></script>
 <script src="team.js?v=1"></script>
+<script src="fac-live.js?v=1"></script>
 <style>
 .chips .chip{border:0;cursor:default;background:none}
 .qrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
@@ -143,7 +144,7 @@ var STD = {
   cast: ['All four roles have a tool', 'Each "why" is his own reason']
 };
 function start() {
-  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') TAB = 'tl'; if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in';
+  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') TAB = 'tl'; if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'log') TAB = 'cl'; if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
   K = ppStore('ppK');
   if (!K) return keyView();
   loadList();
@@ -194,6 +195,7 @@ function render() {
   if (TAB === 'ch') { qView(); return; }
   if (TAB === 'sc') { scList(); return; }
   if (TAB === 'tl') { toolsView(); return; }
+  if (TAB === 'cl') { clView(); return; }
   if (TAB === 'rs') { roGo(RSUB); return; }
   var sorted = LIST.slice().sort(function (a, b) { return b.counts.submitted - a.counts.submitted || a.name.localeCompare(b.name); });
   var nav = '<nav class="list"><div class="row" style="justify-content:space-between"><h2 style="font-size:18px">Participants</h2><button class="btn line" style="height:36px;padding:0 12px" id="rf">Refresh</button></div>' +
@@ -257,12 +259,11 @@ function rtabs() {
   var waiting = (LIST || []).reduce(function (a, m) { return a + ((m.counts && m.counts.submitted) || 0); }, 0);
   var groups = [
     [['db', 'Dashboard'], ['at', 'Attendance'], ['ch', 'Check-Ins'], ['pp', 'Proof Packets', waiting], ['su', 'Support', supNew()]],
-    [['sc', 'Scorecards'], ['rn', 'Release Notes'], ['in', 'Insights']],
-    [['tl', 'AI Tools'], ['rs', 'Roster']]
+    [['sc', 'Scorecards'], ['in', 'Insights'], ['rs', 'Roster']]
   ];
   return '<div class="tabwrap" id="tabwrap"><div class="tabbar rtabbar"><nav class="tabs" aria-label="Facilitator Hub sections">' + groups.map(function (g) {
     return g.map(function (x) {
-      var cur = TAB === x[0];
+      var cur = TAB === x[0] || (x[0] === 'in' && ['rn', 'tl', 'cl'].indexOf(TAB) >= 0);
       return '<button class="tab' + (cur ? ' on' : '') + '" data-rt="' + x[0] + '"' + (cur ? ' aria-current="page"' : '') + '>' + x[1] + (x[2] ? '<span class="tbadge">' + x[2] + '</span>' : '') + '</button>';
     }).join('');
   }).join('<span class="tsep" aria-hidden="true"></span>') + '</nav></div></div>';
@@ -416,7 +417,7 @@ function scCard() {
 
 /* ================= AI tools report ================= */
 function toolsView() {
-  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading...</section></main>'; bindRtabs();
+  app.innerHTML = rtabs() + inNav('tl') + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading...</section></main>'; bindRtabs();
   ppCall('aTools', [K]).then(function (r) {
     var max = r.tools.length ? r.tools[0].n : 1;
     var h = '<div class="eyebrow">Proof Packet piece 5</div><h1>Which AI tools the men build with</h1><p class="sub">' + r.builds + ' build' + (r.builds === 1 ? '' : 's') + ' from ' + r.men + ' m' + (r.men === 1 ? 'an' : 'en') + ', counted from what each man picked for "Which AI tool did you use?" One build can use several tools. Test and demo accounts are left out.</p>' +
@@ -650,10 +651,8 @@ var TOUR = [
   { t: '[data-rt="pp"]', h: 'Review Proof Packets', p: 'Men with pieces waiting are listed first. Open a piece, check it against the standards, then Approve or Request Changes with a short note. He gets an email either way.' },
   { t: '[data-rt="ch"]', h: 'Verify daily check-ins', p: 'Check each man\'s proof, then verify it or send it back with a note. Only verified points count on the leaderboard, which updates nightly at 8 PM.' },
   { t: '[data-rt="at"]', h: 'Take attendance', p: 'Pick the day, tap Mark all present, then change anyone who was late, left early or absent. It saves as you tap, under your name. The BMAI credential needs 3 of 4 days.' },
-  { t: '[data-rt="rn"]', h: 'File your Release Notes', p: 'Within two days of each session, file about 4 minutes of notes on how your room went. Your read sits next to the men\'s User Reviews, statement by statement. Drafts save as you go.' },
-  { t: '[data-rt="in"]', h: 'See what the men are telling us', p: 'User Reviews and Release Notes side by side: NPS, the room vs. self gap, what helped, what got in the way, a quotes wall and the funder impact line.' },
+  { t: '[data-rt="in"]', h: 'See what the men are telling us', p: 'User Reviews and Release Notes side by side, with the scorecard and the funder report. Inside you will also find Release Notes, the Change Log for next-cohort ideas, and the AI Tools the men build with.', x: 'File your Release Notes here within two days of each session. It takes about 4 minutes, and drafts save as you go.' },
   { t: '[data-rt="sc"]', h: 'Score the six competencies', p: 'Score each man against the proof he named. Your scores average with the other facilitators\', and the pitch judges score the elevator pitch.', x: 'When the scores are in, Release sends him his results by email.' },
-  { t: '[data-rt="tl"]', h: 'See which AI tools they use', p: 'A running tally of the tools the men name in their builds. Handy for team updates and funder reports. Test accounts are left out.' },
   { t: '[data-rt="rs"]', h: 'Know who needs a nudge', p: 'See who has signed in, who has never signed in and who has gone quiet. The lead facilitator can add or remove men and email sign-in links.', x: 'You also get a "Who may need a nudge" list in the 8 PM digest. Replay this tour anytime from <b>Take the tour</b> at the bottom of the page.' }
 ];
 var TI = -1;
