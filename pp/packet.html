@@ -328,6 +328,7 @@ function dbNext() {
   }
   var lab = labs.filter(function (l) { return l.open && !l.done; })[0];
   if (lab) return { t: 'finish <b>' + ppEsc(lab.name) + '</b>. It counts the moment you finish.', go: 'lab' + lab.n, b: 'Open the lab' };
+  if (CW && !labs.some(function (l) { return l.open; })) return { t: 'add your photo and LinkedIn to <b>your profile</b>. We start ' + CW.c.first + ', and your first labs open ' + CW.c.labs['23'] + '.', go: 'dir', b: 'Open my profile' };
   var pc = P.list.filter(function (p) { return p.st === 'draft' || p.st === 'rejected'; })[0];
   if (pc) return { t: 'send <b>Proof Packet piece ' + pc.n + ': ' + ppEsc(pc.name) + '</b> to your facilitators.', go: 'pp', k: pc.k, b: 'Open the piece' };
   if (DSH.sc && DSH.sc.open && !dbSelf()) return { t: 'submit your <b>Competency Self-Check</b>.', go: 'sc', b: 'Open Self-Check' };
