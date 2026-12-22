@@ -54,7 +54,7 @@ var PP_CO = (function () {
 })();
 function ppBody(fn, args) {
   var b = { fn: fn, args: args || [] }, learner = /packet\.html$/.test(location.pathname);
-  if (PP_CO && (learner || /^(a[A-Z]|hdA[A-Z])/.test(fn))) b.co = PP_CO;
+  if (PP_CO && (learner || /^(a[A-Z]|hdA[A-Z])/.test(fn) || (fn === 'sendLink' && /review\.html$/.test(location.pathname)))) b.co = PP_CO;
   return JSON.stringify(b);
 }
 /* Dates and labels for the cohort on screen. c is one entry from aCoList; Cohort 1 keeps its own wording. */
