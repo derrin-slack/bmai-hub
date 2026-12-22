@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Cohort impact report | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;600;700;800&display=swap">
-<script src="pp-common.js?v=8"></script>
+<script src="pp-common.js?v=9"></script>
 <style>
 @page{size:letter;margin:0}
 *{box-sizing:border-box}
@@ -64,14 +64,15 @@ footer .km{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:7
   if (!K) { out.innerHTML = '<div class="err">Sign in to the Facilitator Hub first, then open the report from the Insights tab.</div>'; return; }
   var E = function (k, t) { return '<span contenteditable="true" spellcheck="true" data-ed="' + k + '">' + ppEsc(t) + '</span>'; };
   var sg = function (v) { return v == null ? 'n/a' : (v > 0 ? '+' + v : String(v)); };
-  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aWho', [K])]).then(function (res) {
+  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aWho', [K]), ppCall('aCoList', [K])]).then(function (res) {
+    var cl = res[2], co = cl.list.filter(function (c) { return c.id === (PP_CO || cl.current); })[0], ct = ppCoText(co);
     var r = res[0], who = res[1], c = r.cred || { men: 0, earned: 0, cert: 0, proof: 0, proofTotal: 0, labs: 0, labsTotal: 0, attendance: { rate: null, perDay: [] } }, im = r.impact;
     var foot = function (n) { return '<footer><span>A program of Mumineen Community Development Corporation</span><span class="km">Powered by <img src="../knowmark-lockup.png?v=2" alt="knowmark by Know More"></span><span>Page ' + n + ' of 2</span></footer>'; };
     var head = '<header><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"><span>Impact report | ' + E('funder', '[FUNDER NAME]') + '</span></header>';
     var tile = function (v, t, m, col) { return '<div class="tile" style="border-top:4px solid ' + col + '"><b>' + v + '</b><span class="t">' + t + '</span><span class="m">' + m + '</span></div>'; };
     var held = c.attendance.perDay.filter(function (d) { return d.marked; }).length;
     var p1 = '<section class="page">' + head + '<main>' +
-      '<div style="display:flex;flex-direction:column;gap:8px"><span class="k">Track B, Career Advance | December 2026 cohort</span><h1>Cohort impact report</h1><span class="sub">Dec 12 to Dec 20, 2026 | English Foundation Building (CICF) | Prepared for ' + E('funder2', '[FUNDER NAME]') + ' by ' + E('by', (who.first + ' ' + (who.last || '')).trim() + (who.role === 'lead' ? ', lead facilitator' : ', facilitator')) + '</span></div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px"><span class="k">' + ppEsc((co || {}).track || 'Track B') + ', Career Advance | ' + ppEsc(ct.full) + '</span><h1>Cohort impact report</h1><span class="sub">' + ct.span + ' | English Foundation Building (CICF) | Prepared for ' + E('funder2', '[FUNDER NAME]') + ' by ' + E('by', (who.first + ' ' + (who.last || '')).trim() + (who.role === 'lead' ? ', lead facilitator' : ', facilitator')) + '</span></div>' +
       '<p class="line">' + ppEsc(im.line) + '</p>' +
       '<section style="display:flex;flex-direction:column;gap:12px"><h2>At a glance</h2><div class="tiles">' +
         tile(im.trained, 'Men trained', im.cohorts + (im.cohorts === 1 ? ' cohort' : ' cohorts') + ', Track B', '#ffbb00') +

@@ -57,6 +57,16 @@ function ppBody(fn, args) {
   if (PP_CO && (learner || /^(a[A-Z]|hdA[A-Z])/.test(fn))) b.co = PP_CO;
   return JSON.stringify(b);
 }
+/* Dates and labels for the cohort on screen. c is one entry from aCoList; Cohort 1 keeps its own wording. */
+function ppCoText(c) {
+  var t = { cohort: 'December cohort', full: 'December 2026 cohort', span: 'Dec 12 to Dec 20, 2026', r1End: Date.UTC(2026, 11, 20, 14, 30), r1: 'Sun, Dec 20', closes: 'Sat, Jan 16', selfOpen: true, selfOpens: 'Fri, Dec 18' };
+  if (!c || c.id === 'c1' || !c.days || !c.days.length) return t;
+  var at = function (d, n) { var x = new Date(d + 'T14:30:00Z'); x.setUTCDate(x.getUTCDate() + (n || 0)); return x; };
+  var f = function (x, o) { o.timeZone = 'UTC'; return x.toLocaleDateString('en-US', o); }, s = { weekday: 'short', month: 'short', day: 'numeric' }, m = { month: 'short', day: 'numeric' };
+  var D = c.days, last = D[D.length - 1], open = at(D[Math.min(2, D.length - 1)], -1);
+  return { cohort: c.name, full: c.name + ', ' + f(at(D[0]), { month: 'long', year: 'numeric' }), span: f(at(D[0]), m) + ' to ' + f(at(last), m) + ', ' + last.slice(0, 4), r1End: at(last).getTime(), r1: f(at(last), s),
+    closes: f(at(last, 27), s), selfOpen: Date.now() >= new Date(open.toISOString().slice(0, 10) + 'T05:00:00Z').getTime(), selfOpens: f(open, s) };
+}
 function ppCoKey(k) { return PP_CO && PP_CO !== 'c1' ? k + ':' + PP_CO : k; }
 function ppCall(fn, args) {
   return fetch(PP_API, { method: 'POST', credentials: 'omit', body: ppBody(fn, args) })

@@ -7,7 +7,7 @@
 <title>Facilitator Hub | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="pp.css?v=9">
-<script src="pp-common.js?v=8"></script>
+<script src="pp-common.js?v=9"></script>
 <script src="qrcode.js"></script>
 <script src="fac-eval.js?v=13"></script>
 <script src="support.js?v=1"></script>
@@ -311,7 +311,7 @@ function scNav() {
     var t = m.cleared ? ['Cleared', '#f6dcdc', '#4a2023'] : m.released ? ['Released', '#d8efe8', '#0b4f41'] : m.mine ? ['You scored', '#e7f4f0', '#0f6b58'] : m.self ? ['Ready to score', '#fff3cc', '#5c4300'] : ['No self-check yet', '#eeeae3', '#545455'];
     return '<button class="card' + (SCS === m.id ? ' on' : '') + '" data-sc="' + m.id + '"><span class="nm">' + ppEsc(m.name) + '<span class="muted" style="display:block;font-weight:400">' + m.scorers + ' scorer' + (m.scorers === 1 ? '' : 's') + '</span></span><span class="tag" style="background:' + t[1] + ';color:' + t[2] + '">' + t[0] + '</span></button>';
   };
-  var nav = '<nav class="list"><h2 style="font-size:18px">Scorecards</h2><div class="muted">Self-checks are open. Score each man against the proof he named. If a man will not do his self-check, open him and clear his scorecard.</div>' +
+  var nav = '<nav class="list"><h2 style="font-size:18px">Scorecards</h2><div class="muted">' + (ppCoText(coNow()).selfOpen ? 'Self-checks are open.' : 'Self-checks open ' + ppCoText(coNow()).selfOpens + '.') + ' Score each man against the proof he named. If a man will not do his self-check, open him and clear his scorecard.</div>' +
     SCL.filter(function (m) { return !m.cleared; }).map(card).join('') +
     (clr.length ? '<div class="eyebrow" style="color:#545455;margin:16px 0 4px">Cleared, no self-check (' + clr.length + ')</div>' + clr.map(card).join('') : '') + '</nav>';
   app.innerHTML = rtabs() + '<main>' + nav + '<section class="panel" id="panel"><p class="muted">Pick a participant.</p></section></main>'; bindRtabs();
@@ -499,7 +499,7 @@ function dbView() {
 }
 function dbRender() {
   var r = DB, h = '';
-  if (r.next) h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">Track B | December cohort | ' + (r.next.today ? 'Today' : 'Next session') + '</div><h1>' + ppEsc(r.next.label.replace(' | ', ': ')) + ', ' + ppEsc(r.next.time) + '</h1><div class="s">' + ppEsc(r.next.place) + (r.next.note ? ' | ' + ppEsc(r.next.note) : '') + '</div></div><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="dbgo" data-rt="at">Take attendance</button><button class="dbgo ghost" data-rt="rn">Release Notes</button></div></section>';
+  if (r.next) h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">' + ppEsc((coNow() || {}).track || 'Track B') + ' | ' + ppEsc(ppCoText(coNow()).cohort) + ' | ' + (r.next.today ? 'Today' : 'Next session') + '</div><h1>' + ppEsc(r.next.label.replace(' | ', ': ')) + ', ' + ppEsc(r.next.time) + '</h1><div class="s">' + ppEsc(r.next.place) + (r.next.note ? ' | ' + ppEsc(r.next.note) : '') + '</div></div><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="dbgo" data-rt="at">Take attendance</button><button class="dbgo ghost" data-rt="rn">Release Notes</button></div></section>';
   else h += '<section class="dbhero"><div><div class="k">Track B | December cohort</div><h1>All four days are complete</h1><div class="s">Finish attendance and scorecards so every man\'s credential status is final.</div></div><button class="dbgo" data-rt="at">Attendance</button></section>';
   h += evDbTop(r);
   var n = r.needs;
@@ -517,7 +517,7 @@ function dbRender() {
   var cnt = { all: r.rows.length, risk: r.rows.filter(function (x) { return x.status === 'risk' || x.status === 'missed'; }).length, ready: r.rows.filter(function (x) { return x.status === 'ready'; }).length };
   var rows = r.rows.filter(function (x) { return DBF === 'all' || (DBF === 'risk' ? (x.status === 'risk' || x.status === 'missed') : x.status === 'ready'); });
   var B = r.board || [];
-  h += '<section class="dbcard"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="dbh2">Leaderboard</h2><span class="muted" style="font-size:13px">Live | ' + (Date.now() >= Date.UTC(2026, 11, 20, 14, 30) ? 'Round 2 runs to Sat, Jan 16, 9:30 AM' : 'Round 1 Top 3 named Sun, Dec 20, 9:30 AM') + '</span></div>' +
+  h += '<section class="dbcard"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="dbh2">Leaderboard</h2><span class="muted" style="font-size:13px">Live | ' + (Date.now() >= ppCoText(coNow()).r1End ? 'Round 2 runs to ' + ppCoText(coNow()).closes + ', 9:30 AM' : 'Round 1 Top 3 named ' + ppCoText(coNow()).r1 + ', 9:30 AM') + '</span></div>' +
     '<p class="muted" style="margin:0;font-size:13px">Verified points, plus 5 for every check-in. Pending points count once you verify the proof. The men see first name and last initial only.</p>' +
     (B.length ? '<div style="overflow-x:auto"><table class="dbtbl" style="min-width:620px"><thead><tr><th style="width:70px">Rank</th><th>Participant</th><th>Points</th><th>Pending</th><th>Streak</th><th>Google courses</th></tr></thead><tbody>' +
     (DBL ? B : B.slice(0, 5)).map(function (x) {
