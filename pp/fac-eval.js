@@ -233,6 +233,7 @@ function inWatch(w) {
 }
 function inRender() {
   var r = EVS.ins, h = '', scopes = [['all', 'Whole program'], ['d1', 'Day 1'], ['d2', 'Day 2'], ['d3', 'Day 3'], ['d4', 'Day 4'], ['R1', 'Room 1'], ['R2', 'Room 2']];
+  if (PP_CO && PP_CO !== 'c1' && !((EVS.qr || []).length > 1)) scopes = scopes.filter(function (x) { return !/^R\d$/.test(x[0]); }); /* one room: no room choices */
   h += scoCard();
   h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">Insights | User Reviews and Release Notes</div><h1>What the men are telling us</h1><div class="s">' + r.n + ' User Reviews' + (r.rate != null ? ' (' + r.rate + '% of attendance)' : '') + ' | ' + r.rn + ' Release Notes | ' + (r.setup ? 'Days 1 and 2 come from the Daily Evaluation' : 'User Reviews setup is not finished yet') + '</div></div></section>';
   /* For funders, first so program leads see the headline and the report link right away */
