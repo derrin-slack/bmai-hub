@@ -20,6 +20,7 @@ body{margin:0;background:#e9e4da;font-family:'Public Sans',Arial,sans-serif;colo
 .in{padding:16px 56px 0;display:flex;flex-direction:column;gap:14px}
 table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border-bottom:1px solid #ded9d1;padding:9px 12px 9px 0;text-align:left;vertical-align:middle;font-size:15px;overflow-wrap:anywhere}th{font-weight:700;line-height:20px}th small{display:block;font-weight:400;font-size:13px;line-height:17px;color:#545455}td.b{color:#8a8177}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two p,.in>p{margin:0}.g{background:#e0f4ef;border-radius:6px;padding:11px 14px}.y{background:#fff4d6;border-radius:6px;padding:11px 14px}
+.km{display:flex;align-items:center;gap:7px;font-weight:700;white-space:nowrap;margin-left:auto;padding:0 20px}.km img{height:17px;width:auto;display:block}
 .foot{position:absolute;left:56px;right:56px;bottom:48px;border-top:1px solid #ded9d1;padding-top:8px;display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:#545455}
 .err{max-width:640px;margin:40px auto;background:#fff;padding:20px 24px;border-radius:10px;font-size:17px}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0}}
@@ -40,7 +41,7 @@ table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border-bottom
       t.roles.map(function (r) { var x = t.r[r.k] || {}; return '<tr><th scope="row">' + ppEsc(r.name) + '<small>' + DO[r.k] + '</small></th><td>' + v(x.n) + '</td><td>' + v(x.p) + '</td></tr>'; }).join('') + '</tbody></table>' +
       '<p><b>Days:</b> ' + (D.map(function (d) { return f(d.date, { weekday: 'short', month: 'short', day: 'numeric' }) + (d.start && d.end ? ', ' + d.start.replace(' ', '\u00a0') + ' to ' + d.end.replace(' ', '\u00a0') : ''); }).join('; ')) + '.</p>' +
       '<div class="two"><p class="g"><b>Where:</b> ' + (c.venue ? ppEsc(c.venue) + (c.address ? ', ' + ppEsc(c.address) : '') : '____________________') + '. <b>Quiet room:</b> ' + (c.quiet ? ppEsc(c.quiet) : '__________') + '.</p><p class="y"><b>Emergency:</b> call 911 first. Then call the on-site decision maker.</p></div>' +
-      '<p><b>Spending limit without a call:</b> ' + (t.limit ? '$' + ppEsc(t.limit) : '$__________') + '. <b>Weather:</b> decided by 6:30 AM, text sent by 6:45.</p></div><div class="foot"><span>Black Men in AI | Intelligence with Intention | A program of Mumineen Community Development Corporation</span><span>1</span></div></div>';
+      '<p><b>Spending limit without a call:</b> ' + (t.limit ? '$' + ppEsc(t.limit) : '$__________') + '. <b>Weather:</b> decided by 6:30 AM, text sent by 6:45.</p></div><div class="foot"><span>Black Men in AI | Intelligence with Intention | A program of Mumineen Community Development Corporation</span><span class="km">Powered by <img src="/knowmark-lockup.png?v=2" alt="knowmark by Know More"></span><span>1</span></div></div>';
   }).catch(function (e) { fail(e.message); });
 })();
 </script>

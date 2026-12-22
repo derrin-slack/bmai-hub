@@ -12,6 +12,7 @@
 <style>
 body{margin:0;background:#ebe6dd;color:#14110f;font:17px/25px 'Public Sans',Arial,sans-serif}
 header{background:#14110f;border-bottom:5px solid #ffbb00;padding:18px 20px}header img{height:20px;display:block}
+footer{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:700;color:#45413c;padding:0 20px 30px}footer img{height:18px;width:auto;display:block}
 main{max-width:520px;margin:0 auto;padding:26px 20px 50px;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:30px;line-height:36px;outline:none}h2{margin:10px 0 0;font-size:18px;line-height:24px}p{margin:0}
 .c{background:#fff;border:1px solid #d2cabd;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}.k{font-size:15px;color:#45413c}
@@ -22,6 +23,7 @@ h1{margin:0;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:30px;
 <body>
 <header><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"></header>
 <main id="m"><p>Loading your task...</p></main>
+<footer>Powered by <img src="/knowmark-lockup.png?v=2" alt="knowmark by Know More"></footer>
 <script>
 (function () {
   var q = new URLSearchParams(location.search), k = q.get('k') || '', co = q.get('co') || '', m = document.getElementById('m'), T = null;
