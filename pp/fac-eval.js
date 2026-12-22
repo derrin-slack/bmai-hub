@@ -391,6 +391,7 @@ function fdForm(r) {
     '<form id="fdf" style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:14px">' +
     f('funder', 'Funder name', v('funder'), 'For example, IAAQLI', 'Shows in the header and the Prepared for line.') +
     f('by', 'Prepared by', v('by', (who.first || '') + ' ' + (who.last || '') + (who.role === 'lead' ? ', lead facilitator' : '')), 'Your name and role, or the program team', '') +
+    '<div><label for="fd_words">What the numbers mean</label><textarea id="fd_words" rows="3" maxlength="420" placeholder="Two sentences: what the results tell us, and what changes next" style="min-height:84px">' + v('words') + '</textarea></div>' +
     (chg.length ? '<fieldset style="border:1px solid #e3ded5;border-radius:10px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:12px"><legend style="font-weight:700;padding:0 6px">What we heard, and what we are changing</legend>' + chg.map(function (x, i) {
       return '<div><label for="fd_chg' + i + '">They said: <span style="font-weight:400">' + ppEsc(x.t.slice(0, 140)) + '</span></label><input id="fd_chg' + i + '" type="text" value="' + v('chg' + i) + '" placeholder="One line on what changes for the next cohort"></div>';
     }).join('') + '</fieldset>' : '') +
@@ -406,7 +407,7 @@ function fdForm(r) {
   document.getElementById('fd_funder').focus();
   var save = function () {
     var o = fdSaved();
-    ['funder', 'by', 'nextwhen', 'seats', 'dates', 'contact', 'email'].forEach(function (k) { var el = document.getElementById('fd_' + k); if (el) { var t = el.value.trim(); if (t) o[k] = t; else delete o[k]; } });
+    ['funder', 'by', 'words', 'nextwhen', 'seats', 'dates', 'contact', 'email'].forEach(function (k) { var el = document.getElementById('fd_' + k); if (el) { var t = el.value.trim(); if (t) o[k] = t; else delete o[k]; } });
     chg.forEach(function (x, i) { var t = document.getElementById('fd_chg' + i).value.trim(); if (t) o['chg' + i] = t; else delete o['chg' + i]; });
     if (o.funder) o.funder2 = o.funder; else delete o.funder2;
     try { ppStore(ppCoKey('bmaiFunderEdits'), JSON.stringify(o)); } catch (e) {}
