@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Presenter | Black Men in AI</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#0d0c0b;color:#f7f5f1;font-family:'Public Sans',Calibri,system-ui,sans-serif}main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}h1{font:800 clamp(28px,5vw,48px)/1.1 Archivo,Arial,sans-serif;margin:0 0 14px}p{font-size:19px;line-height:1.5;color:#ded9d1;margin:0 0 22px;max-width:620px}.b{display:inline-block;background:#ffbb00;color:#14110f;font:700 18px 'Public Sans',sans-serif;padding:14px 24px;border:0;border-radius:10px;text-decoration:none;cursor:pointer;margin:0 6px 10px}</style>
+<script src="pp-common.js?v=11"></script></head>
+<body><main id="m" aria-live="polite"><h1>Opening the presenter</h1><p>Getting the newest version. This takes a few seconds.</p></main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), day = parseInt(q.get('day'), 10), K = ppStore('ppK'), m = document.getElementById('m');
+  function say(h, p, b) { m.innerHTML = '<h1>' + ppEsc(h) + '</h1><p>' + ppEsc(p) + '</p><div>' + b + '</div>'; }
+  var hub = '<a class="b" href="review.html">Facilitator Hub</a>';
+  if (!(day >= 1 && day <= 4)) return say('Pick a day', 'Each day has its own presenter.', [1, 2, 3, 4].map(function (n) { return '<a class="b" href="?day=' + n + '">Day ' + n + '</a>'; }).join(''));
+  if (!K) return say('Sign in first', 'Sign in to the Facilitator Hub on this computer, then open the presenter again.', hub);
+  ppCall('aPrGet', [K, day]).then(function (r) { document.open(); document.write(r.html); document.close(); })
+    .catch(function (e) { say('The presenter didn\u2019t open', e.message + ' If the Wi-Fi is down, open the copy saved on this computer.', '<a class="b" href="">Try again</a>' + hub); });
+})();
+</script></body></html>

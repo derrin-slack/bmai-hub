@@ -24,6 +24,7 @@ function evDbTop(r) {
   var art = {
     rn: '<svg viewBox="0 0 160 96" width="100%" height="96" aria-hidden="true"><rect x="46" y="12" width="58" height="74" rx="6" fill="#fff" stroke="#8a6100" stroke-width="3"/><path d="M58 32h34M58 44h34M58 56h22" stroke="#8a6100" stroke-width="3" stroke-linecap="round"/><path d="M98 70l26-26 8 8-26 26-11 3z" fill="#ffbb00" stroke="#14110f" stroke-width="2.5" stroke-linejoin="round"/></svg>',
     qr: '<svg viewBox="0 0 160 96" width="100%" height="96" aria-hidden="true"><rect x="54" y="8" width="52" height="82" rx="9" fill="#14110f"/><rect x="60" y="18" width="40" height="58" rx="3" fill="#fff"/><g fill="#0f6b58"><rect x="64" y="22" width="12" height="12"/><rect x="84" y="22" width="12" height="12"/><rect x="64" y="42" width="12" height="12"/><rect x="82" y="42" width="5" height="5"/><rect x="90" y="48" width="6" height="6"/><rect x="82" y="56" width="6" height="6"/><rect x="64" y="60" width="32" height="5"/></g></svg>',
+    pr: '<svg viewBox="0 0 160 96" width="100%" height="96" aria-hidden="true"><rect x="30" y="12" width="100" height="58" rx="5" fill="#f5f3ef"/><rect x="40" y="22" width="44" height="8" rx="2" fill="#14110f"/><rect x="40" y="38" width="24" height="22" rx="3" fill="#0f6b58"/><rect x="68" y="38" width="24" height="22" rx="3" fill="#ffbb00"/><rect x="96" y="38" width="24" height="22" rx="3" fill="#8c2f36"/><path d="M80 70v10M62 88l18-10 18 10" stroke="#ffbb00" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     sc: '<svg viewBox="0 0 160 96" width="100%" height="96" aria-hidden="true"><path d="M80 4 L40 88 H120 Z" fill="#ffbb00" opacity=".25"/><rect x="34" y="14" width="92" height="52" rx="5" fill="#14110f" stroke="#ffbb00" stroke-width="3"/><path d="M48 54l16-16 12 10 18-20 18 14" fill="none" stroke="#45c4a8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="84" r="8" fill="#ffbb00"/><path d="M68 92c2-6 22-6 24 0" stroke="#ffbb00" stroke-width="3" fill="none"/></svg>'
   };
   var card = function (bg, ink, artHtml, kicker, title, text, btn, dark) {
@@ -33,7 +34,17 @@ function evDbTop(r) {
   h += card('#fff3cc', '#8a6100', art.rn, due.length ? due.length + ' due' : 'All caught up', 'Release Notes', due.length ? due.map(function (x) { return ppEsc(x.label) + (x.late ? ' (past the two-day window)' : ''); }).join(' | ') : 'Every session has its Release Notes filed.', '<button class="dbgo" data-rt="rn" style="border-color:#14110f">' + (due.length ? 'File them now' : 'Open notes') + '</button>');
   h += card('#e7f4f0', '#0f6b58', art.qr, 'For the men', 'User Reviews QR codes', 'Show the QR for today\'s room, next to what the men are telling us.', '<button class="dbgo" data-rt="in" style="border-color:#14110f">Open QR codes</button>');
   if (lead) h += card('#2d1517', '#ffbb00', art.sc, 'Day 4 | Leaders only', 'Build Showcase', 'Each man\'s pitch, then his Lab 3.2 build, one per screen with a timer.', '<a class="dbgo" href="showcase.html" target="_blank" rel="noopener" style="background:#ffbb00;border-color:#ffbb00;color:#14110f;text-decoration:none;display:inline-block">Open showcase</a>', true);
+  if (typeof WHO !== 'undefined' && WHO && WHO.role === 'lead' && WHO.personal) {
+    h += card('#4a2023', '#4a2023', art.pr, 'Lead facilitator only', 'Presenter screens', '<span id="evprd">Track B, for the big screen. These buttons always open the newest version.</span>', '<div style="display:flex;gap:8px;flex-wrap:wrap">' + [1, 2, 3, 4].map(function (n) { return '<a class="dbgo" href="present.html?day=' + n + '" target="_blank" rel="noopener" style="border-color:#14110f;text-decoration:none;display:inline-block">Day ' + n + '</a>'; }).join('') + '</div>');
+    setTimeout(evPrDates, 0);
+  }
   return h + '</div>';
+}
+/* the date the newest presenter was saved, so the lead knows which version he is opening */
+var EV_PR = null;
+function evPrDates() {
+  var put = function () { var e = document.getElementById('evprd'), at = EV_PR ? Math.max.apply(null, EV_PR.map(function (x) { return x.at; })) : 0; if (e && at) e.textContent = 'Track B, for the big screen. These buttons always open the newest version. Last updated ' + new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '.'; };
+  if (EV_PR) return put(); ppCall('aPrList', [ppStore('ppK')]).then(function (r) { EV_PR = r; put(); }).catch(function () {});
 }
 function evQrSection(ev) {
   var h = '<section style="display:flex;flex-direction:column;gap:10px"><h2 class="dbh2">User Reviews QR codes for ' + ppEsc((ev.qrDay || '').split(' | ')[0] || 'the next session') + '</h2>';
