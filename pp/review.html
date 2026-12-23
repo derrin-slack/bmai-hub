@@ -454,7 +454,7 @@ function rosterView(msg) {
       r.facs.map(function (x, i) {
         var lock = x.role === 'lead' || x.me;
         return '<tr><td><b>' + ppEsc(x.name) + '</b></td><td>' + ppEsc(x.email || '') + '</td><td><span class="tag" style="background:' + (x.role === 'lead' ? '#14110f;color:#ffbb00' : x.role === 'pitch' ? '#e0f4ef;color:#0b4f41' : '#eeeae3;color:#14110f') + '">' + FROLE[x.role || ''] + '</span></td><td class="muted">' + (x.lastSeen ? ago(x.lastSeen) : 'not yet') + '</td>' +
-          (ed ? '<td style="white-space:nowrap">' + (lock ? '' : '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-fk="' + i + '">Email Key</button> <button class="btn ox" style="height:34px;padding:0 10px;font-size:13px" data-fm="' + i + '">Remove</button>') + '</td>' : '') + '</tr>';
+          (ed ? '<td style="white-space:nowrap">' + (lock ? (x.me ? '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-fk="' + i + '">Email My Key</button>' : '') : '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-fk="' + i + '">Email Key</button> <button class="btn ox" style="height:34px;padding:0 10px;font-size:13px" data-fm="' + i + '">Remove</button>') + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table></div>';
     app.querySelector('.panel').innerHTML = h;
     var frun = function (op, x, done) { FJUMP = true; ppCall('aFacSave', [K, op, x.first || '', x.last || '', x.email, x.role || '']).then(function () { FMSG = '<div class="ok">' + done + '</div>'; rosterView(); }).catch(function (e) { FMSG = '<div class="err">' + ppEsc(e.message) + '</div>'; rosterView(); }); };
