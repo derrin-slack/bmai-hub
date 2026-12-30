@@ -51,8 +51,10 @@ footer{margin-top:auto;margin-bottom:24px;padding:14px 48px 0;border-top:1px sol
 footer .km{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7a746b;white-space:nowrap}footer .km img{height:15px;width:auto;display:block}
 [contenteditable]{outline:none;border-bottom:2px dashed #ffbb00;background:#fffbea;padding:0 2px}
 [contenteditable]:focus{background:#fff4d6}
+.next [contenteditable]{color:#fff;background:rgba(255,255,255,.16)}
+.next [contenteditable]:focus{background:rgba(255,255,255,.28)}
 .err{max-width:816px;margin:40px auto;background:#fbeceb;color:#9c2b2b;padding:16px 20px;border-radius:10px;font-weight:600}
-@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}[contenteditable]{border:0;background:none;padding:0}}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}[contenteditable],.next [contenteditable]{border:0;background:none;padding:0}}
 @media (max-width:840px){.page{transform-origin:top left}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
