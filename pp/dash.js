@@ -32,7 +32,7 @@ function dbRender() {
   /* 3. room tools, on a program day */
   var room = '';
   if (today) {
-    room = '<section class="dcs" id="dcroom"><h2 class="dbh2">In the room</h2><div class="dcg">' + (lead ? dcCard('d' + day, 'Day ' + day + ' Screens', 'For the big screen', 'present.html?day=' + day, '', 'hot') : '') + dcCard('qr', 'Review QR', 'Today\u2019s code for the men', 'nav:in', '', lead ? '' : 'hot') + dcCard('pods', 'Pods', 'Who sits and works together', 'nav:rs:pods', '', '') +
+    room = '<section class="dcs" id="dcroom"><h2 class="dbh2">In the room</h2><div class="dcg">' + (lead ? dcCard('d' + day, 'Day ' + day + ' Screens', 'For the big screen', 'present.html?day=' + day, '', 'hot') : '') + dcCard('qr', 'Review QR', 'Today\u2019s code for the men', 'nav:in:qr', '', lead ? '' : 'hot') + dcCard('pods', 'Pods', 'Who sits and works together', 'nav:rs:pods', '', '') +
       (day === 4 && show ? dcCard('show', 'Build Showcase', 'Every man\u2019s pitch and build', 'showcase.html', '', 'dark') : day === 3 ? dcCard('map', 'Lab Map', 'The room\u2019s map for Lab 3.3', 'room.html', '', '') : dcCard('bb', 'Build Boards', 'Each pod\u2019s board, live', 'nav:rs:boards', '', '')) + '</div></section>';
   }
   h += room;
@@ -47,7 +47,7 @@ function dbRender() {
   if (!today) {
     var c = '';
     if (lead) c = [1, 2, 3, 4].map(function (i) { var d = a.perDay[i - 1], nxt = i === day; return dcCard('d' + i, 'Day ' + i, d ? esc(date(d.label)) : 'Track B', 'present.html?day=' + i, 'Open Screens', nxt ? 'hot' : '', nxt ? 'Next' : ''); }).join('');
-    else c = dcCard('rn', 'Release Notes', due.length ? due.length + ' due' : 'All filed', 'nav:rn', 'Open Notes', '') + dcCard('qr', 'Review QR', 'The code for the men', 'nav:in', 'Open Code', '');
+    else c = dcCard('rn', 'Release Notes', due.length ? due.length + ' due' : 'All filed', 'nav:rn', 'Open Notes', '') + dcCard('qr', 'Review QR', 'The code for the men', 'nav:in:qr', 'Open Code', '');
     if (show) c += dcCard('show', 'Build Showcase', 'Day 4, leaders only', 'showcase.html', 'Open Showcase', 'dark');
     h += '<section class="dcs" id="dcscreens"><h2 class="dbh2">' + (lead ? 'Presenter screens' : 'Session tools') + '</h2><div class="dcg">' + c + '</div></section>';
   }

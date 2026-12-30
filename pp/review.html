@@ -9,12 +9,13 @@
 <link rel="stylesheet" href="pp.css?v=11">
 <script src="pp-common.js?v=11"></script>
 <script src="qrcode.js"></script>
-<script src="fac-eval.js?v=23"></script>
-<script src="support.js?v=2"></script>
+<script src="fac-eval.js?v=24"></script>
+<script src="support.js?v=3"></script>
 <script src="roster.js?v=5"></script>
-<script src="team.js?v=1"></script>
-<script src="fac-live.js?v=3"></script>
+<script src="team.js?v=2"></script>
+<script src="fac-live.js?v=4"></script>
 <script src="messages.js?v=2"></script>
+<link rel="stylesheet" href="pages.css?v=1">
 <style>
 .chips .chip{border:0;cursor:default;background:none}
 .qrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
@@ -155,12 +156,15 @@
 <div id="railbg"></div>
 <div id="shell"><nav id="rail" aria-label="Facilitator Hub pages"></nav><div id="smain">
 <div id="app"><div class="center"><span class="spin"></span> Loading...</div></div>
+<nav id="qlinks" aria-label="Quick links" hidden></nav>
 <footer id="tfoot" style="display:none;max-width:1140px;margin:28px auto 40px;padding:0 20px;font-size:14px;color:#545455"><a href="#" data-tour="1" style="font-weight:700;color:#0f6b58">Take the tour</a> | a two-minute look at the Facilitator Hub</footer>
 </div></div>
 <script src="libart.js?v=1"></script>
-<script src="menu.js?v=1"></script>
-<script src="dash.js?v=1"></script>
-<script src="tour.js?v=1"></script>
+<script src="menu.js?v=2"></script>
+<script src="dash.js?v=2"></script>
+<script src="pages.js?v=1"></script>
+<script src="pages2.js?v=1"></script>
+<script src="tour.js?v=2"></script>
 <script>
 var K = null, LIST = [], SEL = null, MAN = null, DIRTY = {}, TAB = 'db', ATD = null, ATR = null, QUEUE = [], WHO = null, SCL = [], SCS = null, SCM = null;
 function flush(id, beacon) {
@@ -181,7 +185,7 @@ var STD = {
   cast: ['All four roles have a tool', 'Each "why" is his own reason']
 };
 function start() {
-  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') TAB = 'tl'; if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'log') TAB = 'cl'; if (q.get('tab') === 'messages') TAB = 'mg'; if (q.get('tab') === 'signatures') TAB = 'sg'; if (q.get('tab') === 'library') { TAB = 'lib'; if (q.get('sub') === 'men') LIBS = 'men'; } if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
+  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') { TAB = 'in'; INV = 'tools'; } if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'log') TAB = 'cl'; if (q.get('tab') === 'messages') TAB = 'mg'; if (q.get('tab') === 'signatures') TAB = 'sg'; if (q.get('tab') === 'library') { TAB = 'lib'; if (q.get('sub') === 'men') LIBS = 'men'; } if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
   K = ppStore('ppK');
   if (!K) return keyView();
   loadList();
@@ -212,7 +216,6 @@ function coBind() {
 }
 /* Pages opened from this tab (directory, funder report, room screen) follow the cohort shown here. */
 window.addEventListener('focus', function () { if (COS.length > 1 && PP_CO) ppStore('ppCo', PP_CO); });
-function chip(n, st) { var s = PP_STATUS[st]; return n ? '<span class="chip" style="background:' + s[1] + ';color:' + s[2] + '">' + n + ' ' + s[0].toLowerCase() + '</span>' : ''; }
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('[data-signout],[data-lview]'); if (!a) return; e.preventDefault();
   if (a.hasAttribute('data-signout')) { ppStore('ppK', null); location.reload(); return; }
@@ -233,308 +236,18 @@ function render() {
   if (TAB === 'in') { inView(); return; }
   if (TAB === 'ch') { qView(); return; }
   if (TAB === 'sc') { scList(); return; }
-  if (TAB === 'tl') { toolsView(); return; }
   if (TAB === 'cl') { clView(); return; }
   if (TAB === 'mg') { mgView(); return; }
   if (TAB === 'rs') { roGo(RSUB); return; }
-  var sorted = LIST.slice().sort(function (a, b) { return b.counts.submitted - a.counts.submitted || a.name.localeCompare(b.name); });
-  var nav = '<nav class="list"><div class="row" style="justify-content:space-between"><h2 style="font-size:18px">Participants</h2><button class="btn line" style="height:36px;padding:0 12px" id="rf">Refresh</button></div>' +
-    sorted.map(function (m) {
-      return '<button class="card' + (SEL === m.id ? ' on' : '') + '" data-id="' + m.id + '"><div style="flex:1;min-width:0"><div class="nm">' + ppEsc(m.name) + (m.built ? ' ★' : '') + '</div><div class="chips" style="margin-top:4px">' +
-        chip(m.counts.submitted, 'submitted') + chip(m.counts.changes, 'changes') + chip(m.counts.approved, 'approved') + chip(m.counts.draft, 'draft') + '</div></div></button>';
-    }).join('') + '</nav>';
-  app.innerHTML = rtabs() + '<main>' + nav + '<section class="panel" id="panel"><p class="muted">Pick a participant. Men with pieces in review are listed first.</p></section></main>'; bindRtabs();
-  document.getElementById('rf').onclick = loadList;
-  [].forEach.call(app.querySelectorAll('[data-id]'), function (b) { b.onclick = function () { var nx = b.getAttribute('data-id'); if (nx !== SEL) flush(SEL); SEL = nx; openMan(); }; });
-  if (SEL) openMan();
+  pkView();
 }
-function openMan() {
-  [].forEach.call(app.querySelectorAll('[data-id]'), function (b) { b.classList.toggle('on', b.getAttribute('data-id') === SEL); });
-  var P = document.getElementById('panel'); P.innerHTML = '<span class="spin"></span> Loading...';
-  ppCall('aGet', [K, SEL]).then(function (m) { MAN = m; manView(); }).catch(function (e) { P.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
-}
-function manView() {
-  var P = document.getElementById('panel'), m = MAN, all = PP_PIECES.every(function (p) { return m.pieces[p.k] && m.pieces[p.k].status === 'approved'; });
-  var h = '<div class="eyebrow">Proof Packet</div><h1>' + ppEsc(m.first + ' ' + m.last) + '</h1>';
-  h += '<div class="row" style="margin-top:12px">' + (m.built ? '<span class="ok" style="margin:0">Packet built ' + new Date(m.built.at).toLocaleString() + '</span>' : '') +
-    '<button class="btn ' + (all ? 'gold' : 'line') + '" id="bd"' + (all ? '' : ' disabled title="Approve all 8 pieces first"') + '>' + (m.built ? 'Rebuild packet' : 'Build packet') + '</button>' + (DIRTY[SEL] ? '<button class="btn teal" id="nt">Email him the update</button>' : '') + '<button class="btn ox" id="rs">Reset packet</button><span id="bmsg" class="muted"></span></div>';
-  PP_PIECES.forEach(function (p, i) {
-    var d = m.pieces[p.k] || { f: {}, files: [], status: 'todo', note: '' }, s = PP_STATUS[d.status];
-    h += '<div class="pc"><div class="row" style="justify-content:space-between"><h3 style="font-size:17px">' + (i + 1) + '. ' + p.name + '</h3><span class="tag" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span></div>';
-    if (d.status === 'todo') { h += '<p class="muted" style="margin:6px 0 0">Not started.</p></div>'; return; }
-    h += p.fields.map(function (f) { var v = (d.f || {})[f[0]]; if (!v) return ''; return '<div style="margin-top:8px"><div class="muted" style="font-weight:700">' + ppEsc(f[1]) + '</div><div class="ans">' + (f[2] === 'url' ? '<a href="' + ppEsc(v) + '" target="_blank" rel="noopener">' + ppEsc(v) + '</a>' : ppEsc(v)) + '</div></div>'; }).join('');
-    if (d.files.length) h += '<div class="files">' + d.files.map(function (f) { return '<div class="file"><span>' + ppEsc(f.name) + '</span><button data-open="' + f.id + '">Open</button></div>'; }).join('') + '</div>';
-    h += '<ul class="std">' + STD[p.k].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
-    h += '<label for="n_' + p.k + '" style="margin-top:10px">Note to him (required when asking for changes)</label><textarea id="n_' + p.k + '" style="min-height:60px">' + ppEsc(d.note || '') + '</textarea>';
-    h += '<div class="row" style="margin-top:10px">' + (d.status === 'approved' ? '<button class="btn line" data-rv="reopen" data-k="' + p.k + '">Reopen</button>' :
-      '<button class="btn teal" data-rv="approve" data-k="' + p.k + '">Approve</button><button class="btn ox" data-rv="changes" data-k="' + p.k + '">Ask for changes</button>') + '</div></div>';
-  });
-  P.innerHTML = h;
-  [].forEach.call(P.querySelectorAll('[data-open]'), function (b) { b.onclick = function () { b.textContent = 'Opening...'; ppCall('aFile', [K, SEL, b.getAttribute('data-open')]).then(function (f) { ppDownload(f); b.textContent = 'Open'; }); }; });
-  [].forEach.call(P.querySelectorAll('[data-rv]'), function (b) {
-    b.onclick = function () {
-      var k = b.getAttribute('data-k'), dec = b.getAttribute('data-rv'), note = document.getElementById('n_' + k).value.trim();
-      if (dec === 'changes' && !note) { document.getElementById('n_' + k).focus(); document.getElementById('n_' + k).style.borderColor = '#4a2023'; return; }
-      b.disabled = true;
-      var left = PP_PIECES.filter(function (x) { return !MAN.pieces[x.k] || MAN.pieces[x.k].status !== 'approved'; }).length;
-      if (dec === 'approve' && left === 1) b.textContent = 'Approving and building his packet...';
-      ppCall('aReview', [K, SEL, k, dec, note]).then(function (p) { MAN.pieces[k] = p; if (dec === 'approve') DIRTY[SEL] = true; if (left === 1 && dec === 'approve') { delete DIRTY[SEL]; openMan(); } else manView(); refreshCounts(); });
-    };
-  });
-  var nt = document.getElementById('nt'); if (nt) nt.onclick = function () { flush(SEL); nt.textContent = 'Sent'; nt.disabled = true; };
-  var rs = document.getElementById('rs'), armed = false;
-  rs.onclick = function () {
-    if (!armed) { armed = true; rs.textContent = 'Click again to erase'; setTimeout(function () { armed = false; rs.textContent = 'Reset packet'; }, 4000); return; }
-    rs.disabled = true; ppCall('aReset', [K, SEL]).then(function () { refreshCounts(); openMan(); });
-  };
-  var bd = document.getElementById('bd');
-  bd.onclick = function () {
-    bd.disabled = true; document.getElementById('bmsg').innerHTML = '<span class="spin"></span> Building PDFs and posts, about 20 seconds...';
-    ppCall('aBuild', [K, SEL]).then(function (b) { MAN.built = b; refreshCounts(); manView(); }).catch(function (e) { document.getElementById('bmsg').innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; bd.disabled = false; });
-  };
-}
-function refreshCounts() { ppCall('aList', [K]).then(function (l) { LIST = l; var keep = SEL; var p = document.getElementById('panel').innerHTML; render(); SEL = keep; }); }
-
 /* The page menu lives in menu.js. rtabs() stays because every page starts with it. */
 function rtabs() { return ''; }
 function bindRtabs() { setHH(); railDraw(); [].forEach.call(document.querySelectorAll('[data-rt]'), function (b) { b.onclick = function () { TAB = b.getAttribute('data-rt'); render(); }; }); }
-function qView() {
-  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading check-ins...</section></main>'; bindRtabs();
-  ppCall('aQueue', [K]).then(function (q) { QUEUE = q; qRender(); }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
-}
-function qRender() {
-  var clean = QUEUE.filter(function (x) { return !x.flags.length; });
-  var h = '<div class="eyebrow">Study Challenge</div><h1>Check-ins to verify</h1><p class="sub">' + QUEUE.length + ' waiting, ' + clean.length + ' with no flags. Points count on the leaderboard once you verify.</p>';
-  if (clean.length) h += '<div class="row" style="margin-top:12px"><button class="btn teal" id="vall">Verify all ' + clean.length + ' clean check-ins</button><span id="vmsg" class="muted"></span></div>';
-  if (!QUEUE.length) h += '<div class="ok">All caught up. Nothing to verify.</div>';
-  h += QUEUE.map(function (x, i) {
-    var c = x.c, items = [];
-    if (c.rest) items.push('Rest day');
-    else {
-      items.push((c.modules || 0) + ' module' + (c.modules == 1 ? '' : 's'));
-      (c.courses || []).forEach(function (k) { items.push('Finished course: ' + ppEsc(k)); });
-      if (c.lab23) items.push('Lab 2.3'); if (c.lab24) items.push('Lab 2.4'); if (c.gemini) items.push('Gemini lab'); if (c.asst) items.push('Own assistant (optional lab)');
-      if (c.helped) items.push('Helped ' + ppEsc(c.helped)); if (c.cert) items.push('Google certificate' + (c.certLink ? ': <a href="' + ppEsc(c.certLink) + '" target="_blank" rel="noopener">link</a>' : ''));
-    }
-    return '<div class="pc"><div class="row" style="justify-content:space-between"><h3 style="font-size:17px">' + ppEsc(x.name) + ' | ' + x.day.slice(5).replace('-', '/') + '</h3><span class="tag" style="background:#fff3cc;color:#5c4300">+' + (c.points || 0) + ' points</span></div>' +
-      '<div class="ans">' + items.join(' | ') + '</div>' +
-      (c.link ? '<div style="margin-top:6px">Proof link: <a href="' + ppEsc(c.link) + '" target="_blank" rel="noopener">' + ppEsc(c.link) + '</a></div>' : '') +
-      ((c.files || []).length ? '<div class="files">' + c.files.map(function (f) { return '<div class="file"><span>' + ppEsc(f.name) + '</span><button data-qf="' + i + '|' + f.id + '">Open</button></div>'; }).join('') + '</div>' : '') +
-      (c.takeaway ? '<div style="margin-top:8px"><div class="muted" style="font-weight:700">Takeaway</div><div class="ans">' + ppEsc(c.takeaway) + '</div></div>' : '') +
-      (c.stuck ? '<div style="margin-top:8px"><div class="muted" style="font-weight:700;color:#4a2023">Stuck</div><div class="ans">' + ppEsc(c.stuck) + '</div></div>' : '') +
-      (x.flags.length ? '<div class="err" style="margin-top:10px"><b>Check:</b> ' + x.flags.map(ppEsc).join('; ') + '</div>' : '') +
-      '<label for="qn' + i + '" style="margin-top:10px">Note to him (needed for "Needs a fix")</label><textarea id="qn' + i + '" style="min-height:50px"></textarea>' +
-      '<div class="row" style="margin-top:8px"><button class="btn teal" data-qv="' + i + '|verify">Verify</button><button class="btn ox" data-qv="' + i + '|fix">Needs a fix</button></div></div>';
-  }).join('');
-  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%">' + h + '</section></main>'; bindRtabs();
-  [].forEach.call(document.querySelectorAll('[data-qf]'), function (b) { b.onclick = function () { var a = b.getAttribute('data-qf').split('|'), x = QUEUE[+a[0]]; b.textContent = 'Opening...'; ppCall('aChFile', [K, x.id, a[1]]).then(function (f) { ppDownload(f); b.textContent = 'Open'; }); }; });
-  [].forEach.call(document.querySelectorAll('[data-qv]'), function (b) {
-    b.onclick = function () {
-      var a = b.getAttribute('data-qv').split('|'), x = QUEUE[+a[0]], note = document.getElementById('qn' + a[0]).value.trim();
-      if (a[1] === 'fix' && !note) { document.getElementById('qn' + a[0]).focus(); document.getElementById('qn' + a[0]).style.borderColor = '#4a2023'; return; }
-      b.disabled = true; ppCall('aVerify', [K, x.id, x.day, a[1], note]).then(qView);
-    };
-  });
-  var va = document.getElementById('vall');
-  if (va) va.onclick = function () {
-    va.disabled = true; var list = clean.slice(), n = 0;
-    var next = function () { if (!list.length) { qView(); return; } var x = list.shift(); document.getElementById('vmsg').textContent = 'Verified ' + (++n) + ' of ' + clean.length + '...'; ppCall('aVerify', [K, x.id, x.day, 'verify', '']).then(next); };
-    next();
-  };
-}
 /* ================= Scorecards ================= */
 var COMPS = [[1, 'Picks the right AI tool for a work task and explains why'], [2, 'Writes a structured prompt that works in two tries or fewer'], [3, 'Verifies AI output for accuracy, bias and fit before use'],
   [4, 'Builds and documents one repeatable AI workflow'], [5, 'Applies responsible-use rules (ETHICS gate)'], [6, 'Explains his AI skills to a non-technical manager in 90 seconds']];
 var PNAME = {}; PP_PIECES.forEach(function (p) { PNAME[p.k] = p.name; });
-function scList() {
-  app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading scorecards...</section></main>'; bindRtabs();
-  ppCall('aScList', [K]).then(function (l) { SCL = l; scNav(); }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
-}
-function scNav() {
-  var clr = SCL.filter(function (m) { return m.cleared; });
-  var card = function (m) {
-    var t = m.cleared ? ['Cleared', '#f6dcdc', '#4a2023'] : m.released ? ['Released', '#d8efe8', '#0b4f41'] : m.mine ? ['You scored', '#e7f4f0', '#0f6b58'] : m.self ? ['Ready to score', '#fff3cc', '#5c4300'] : ['No self-check yet', '#eeeae3', '#545455'];
-    return '<button class="card' + (SCS === m.id ? ' on' : '') + '" data-sc="' + m.id + '"><span class="nm">' + ppEsc(m.name) + '<span class="muted" style="display:block;font-weight:400">' + m.scorers + ' scorer' + (m.scorers === 1 ? '' : 's') + '</span></span><span class="tag" style="background:' + t[1] + ';color:' + t[2] + '">' + t[0] + '</span></button>';
-  };
-  var nav = '<nav class="list"><h2 style="font-size:18px">Scorecards</h2><div class="muted">' + (ppCoText(coNow()).selfOpen ? 'Self-checks are open.' : 'Self-checks open ' + ppCoText(coNow()).selfOpens + '.') + ' Score each man against the proof he named. If a man will not do his self-check, open him and clear his scorecard.</div>' +
-    SCL.filter(function (m) { return !m.cleared; }).map(card).join('') +
-    (clr.length ? '<div class="eyebrow" style="color:#545455;margin:16px 0 4px">Cleared, no self-check (' + clr.length + ')</div>' + clr.map(card).join('') : '') + '</nav>';
-  app.innerHTML = rtabs() + '<main>' + nav + '<section class="panel" id="panel"><p class="muted">Pick a participant.</p></section></main>'; bindRtabs();
-  [].forEach.call(app.querySelectorAll('[data-sc]'), function (b) { b.onclick = function () { SCS = b.getAttribute('data-sc'); [].forEach.call(app.querySelectorAll('[data-sc]'), function (x) { x.classList.toggle('on', x === b); }); scOpen(); }; });
-  if (SCS) scOpen();
-}
-function scOpen() {
-  var P = document.getElementById('panel'); P.innerHTML = '<span class="spin"></span> Loading...';
-  ppCall('aScGet', [K, SCS]).then(function (m) { SCM = m; scCard(); }).catch(function (e) { P.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
-}
-function scCard() {
-  var m = SCM, me = m.me, self = m.self || { r: {}, proof: {}, why: {} }, R = m.results, mine = (me.email && m.scores[me.email] && m.scores[me.email].s) || {};
-  var others = Object.keys(m.scores).filter(function (e) { return e !== me.email; }).map(function (e) { return m.scores[e]; });
-  var canPitch = me.role === 'pitch';
-  var btns = function (c, cur, dis) { return '<div class="rate">' + [1, 2, 3, 4].map(function (x) { return '<button type="button" data-s="' + c + ':' + x + '" class="' + (+cur === x ? 'on' : '') + '"' + (dis ? ' disabled' : '') + '>' + x + '</button>'; }).join('') + '</div>'; };
-  var sq = function (v, bg) { return v ? '<span style="display:inline-flex;width:34px;height:34px;border-radius:8px;align-items:center;justify-content:center;font-weight:700;background:' + (bg || '#545455') + ';color:#fff">' + v + '</span>' : '<span class="muted">-</span>'; };
-  var h = '<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="eyebrow">Scorecard | ' + ppEsc(m.first + ' ' + m.last) + '</div><h1>Competency scorecard</h1><p class="sub">Score against the proof he named. Each facilitator scores on his or her own; the averages update as scores come in.</p></div>' +
-    '<div class="row"><div class="card" style="cursor:default;flex-direction:column;width:auto;gap:2px;padding:12px 18px"><span class="eyebrow" style="color:#545455">Overall average</span><span style="font-family:Archivo,Arial,sans-serif;font-size:30px;font-weight:800;color:#0f6b58">' + (R.overall != null ? R.overall.toFixed(1) : '-') + '</span><span class="muted">competencies 1 to 4 and 6</span></div>' +
-    '<div class="card" style="cursor:default;flex-direction:column;width:auto;gap:2px;padding:12px 18px"><span class="eyebrow" style="color:#545455">ETHICS gate</span><span style="font-family:Archivo,Arial,sans-serif;font-size:22px;font-weight:800;color:' + (R.ethics === 'notyet' ? '#4a2023' : '#0f6b58') + '">' + (R.ethics === 'passed' ? 'Passed' : R.ethics === 'notyet' ? 'Not yet' : 'Pending') + '</span></div></div></div>';
-  if (!me.personal) h += '<div class="err">You are signed in with the shared key. Sign out and use your personal key to score.</div>';
-  if (m.cleared) {
-    h += '<div class="notice" style="margin-top:12px"><b>Scorecard cleared</b> on ' + new Date(m.cleared.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + (m.cleared.by ? ' by ' + ppEsc(m.cleared.by) : '') + '. He did not do his self-check, so he is off the scoring list and out of the scores-to-do count. If he submits his self-check later, he comes back on his own.</div>' +
-      '<div class="row" style="margin-top:12px;gap:10px"><button type="button" class="btn line" id="scrst"' + (me.personal ? '' : ' disabled') + '>Restore Scorecard</button><span id="scmsg" class="muted"></span></div>';
-    document.getElementById('panel').innerHTML = h;
-    document.getElementById('scrst').onclick = function () { var g = document.getElementById('scmsg'); g.innerHTML = '<span class="spin"></span> Restoring...'; ppCall('aScClear', [K, SCS, false]).then(function () { scList(); }).catch(function (e) { g.innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; }); };
-    return;
-  }
-  if (!m.self || !m.self.submitted) h += '<div class="notice" style="margin-top:12px">He has not submitted his self-check yet' + (m.self ? ' (a draft is saved)' : '') + '. You can still score against his Proof Packet.' +
-    (me.personal && !m.released ? '<div class="row" id="sccw" style="margin-top:10px;gap:10px;align-items:center"><button type="button" class="btn line" id="scclr" style="height:36px;padding:0 14px">Clear Scorecard</button><span class="muted">For a man who will not do his self-check (attendance, commitment).</span></div>' : '') + '</div>';
-  h += '<div style="overflow-x:auto;margin-top:14px"><table class="sct" style="width:100%;border-collapse:collapse"><thead><tr><th>Competency and proof</th><th>His self-rating</th><th>' + ppEsc(me.first) + ' (you)</th><th>Others</th><th>Average</th><th>Team vs. self</th></tr></thead><tbody>' +
-    COMPS.map(function (c) {
-      var n = c[0], pk = n === 5 ? 'rules' : self.proof[n], proof = pk ? PNAME[pk] + (m.status[pk] === 'approved' ? ' (approved)' : ' (' + (m.status[pk] || 'todo') + ')') : 'Not picked yet';
-      var why = self.why && self.why[n] ? '<div class="muted" style="margin-top:2px">"' + ppEsc(self.why[n]) + '"</div>' : '';
-      var a = R.avg[n], gap = a != null && self.r[n] ? Math.round((a - self.r[n]) * 10) / 10 : null;
-      var mineCell, othersCell;
-      if (n === 5) {
-        mineCell = '<div class="row" style="gap:6px"><button type="button" class="btn ' + (mine.c5 === 'pass' ? 'teal' : 'line') + '" style="height:36px;padding:0 12px" data-e="pass">Pass</button><button type="button" class="btn ' + (mine.c5 === 'notyet' ? 'ox' : 'line') + '" style="height:36px;padding:0 12px" data-e="notyet">Not yet</button></div>';
-        othersCell = others.map(function (o) { return o.s.c5 ? '<span class="tag" style="background:' + (o.s.c5 === 'pass' ? '#d8efe8;color:#0b4f41' : '#f6dcdc;color:#4a2023') + '">' + ppEsc(o.name) + ': ' + (o.s.c5 === 'pass' ? 'Pass' : 'Not yet') + '</span>' : ''; }).join(' ');
-        return '<tr><td><b style="color:#0f6b58">5.</b> ' + c[1] + '<div class="muted">Proof: My five rules for AI</div></td><td class="muted">Not self-rated</td><td>' + mineCell + '</td><td>' + othersCell + '</td><td><b style="color:#0f6b58">' + (R.ethics === 'passed' ? 'Passed' : R.ethics === 'notyet' ? 'Not yet' : '-') + '</b></td><td></td></tr>';
-      }
-      if (n === 6) {
-        if (canPitch) mineCell = btns(6, mine.c6);
-        else if (me.role === 'lead' && me.personal) mineCell = '<div class="muted" style="margin-bottom:2px">Enter from the paper sheet</div>' + m.facs.filter(function (x) { return x.role === 'pitch'; }).map(function (x) { var cur = (m.scores[x.email] && m.scores[x.email].s.c6) || ''; return '<div class="row" style="gap:8px;align-items:center;margin-top:4px;flex-wrap:nowrap"><span style="min-width:64px;font-weight:700">' + ppEsc(x.name) + '</span><div class="rate">' + [1, 2, 3, 4].map(function (v) { return '<button type="button" data-pj="' + ppEsc(x.email) + '" data-pv="' + v + '" class="' + (+cur === v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div></div>'; }).join('') + '<div class="muted" id="pjmsg" style="margin-top:4px"></div>';
-        else mineCell = '<span class="muted">Scored by Julius and Raymond</span>';
-        othersCell = others.filter(function (o) { return o.role === 'pitch' && o.s.c6; }).map(function (o) { return '<span class="tag" style="background:#fff3cc;color:#5c4300">' + ppEsc(o.name) + ': ' + o.s.c6 + '</span>'; }).join(' ');
-      } else {
-        mineCell = btns(n, mine['c' + n], !me.personal);
-        othersCell = others.filter(function (o) { return o.s['c' + n]; }).map(function (o) { return '<span title="' + ppEsc(o.name) + '">' + sq(o.s['c' + n]) + '</span>'; }).join(' ');
-      }
-      return '<tr><td><b style="color:#0f6b58">' + n + '.</b> ' + c[1] + '<div class="muted">Proof: ' + ppEsc(proof) + '</div>' + why + '</td><td>' + sq(self.r[n], '#45c4a8') + '</td><td>' + mineCell + '</td><td>' + (othersCell || '<span class="muted">-</span>') + '</td><td><b' + (n === 6 ? ' id="pjavg"' : '') + '>' + (a != null ? a.toFixed(1) : '-') + '</b></td><td>' + (gap != null && Math.abs(gap) >= 1 ? '<span class="tag" style="background:#f6dcdc;color:#4a2023">' + (gap > 0 ? '+' : '') + gap + '</span>' : '') + '</td></tr>';
-    }).join('') + '</tbody></table></div>' +
-    '<div class="rowx" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:18px"><div style="flex:999 1 380px"><label for="scn">Note to him (shown with his results)</label><textarea id="scn" style="min-height:90px">' + ppEsc(m.note) + '</textarea></div>' +
-    '<div style="flex:1 1 240px;display:flex;flex-direction:column;gap:10px"><button class="btn line" id="scsv"' + (me.personal ? '' : ' disabled') + '>Save My Scores</button>' +
-    (m.released ? '<button class="btn ox" id="screl" data-on="0">Hide Results</button><div class="ok" style="margin:0">Released. He can see his results now.</div>' : '<button class="btn teal" id="screl" data-on="1"' + (me.personal ? '' : ' disabled') + '>Release Results to Him</button>') +
-    '<p class="muted" style="margin:0">A gap of 1 or more is flagged so the note can explain it. Releasing emails him that his results are ready.</p><span id="scmsg" class="muted"></span></div></div>';
-  document.getElementById('panel').innerHTML = h;
-  [].forEach.call(document.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-s').split(':')[0]; [].forEach.call(document.querySelectorAll('[data-s^="' + c + ':"]'), function (x) { x.classList.toggle('on', x === b); }); }; });
-  [].forEach.call(document.querySelectorAll('[data-e]'), function (b) { b.onclick = function () { [].forEach.call(document.querySelectorAll('[data-e]'), function (x) { x.className = 'btn ' + (x === b ? (x.getAttribute('data-e') === 'pass' ? 'teal' : 'ox') : 'line'); x.dataset.on = x === b ? '1' : ''; }); }; });
-  [].forEach.call(document.querySelectorAll('[data-pj]'), function (b) { b.onclick = function () {
-    var e = b.getAttribute('data-pj'), on = b.classList.contains('on'), v = on ? 0 : +b.getAttribute('data-pv'), pm = document.getElementById('pjmsg');
-    pm.innerHTML = '<span class="spin"></span> Saving...';
-    ppCall('aScPitch', [K, SCS, e, v]).then(function (R2) {
-      [].forEach.call(document.querySelectorAll('[data-pj="' + e + '"]'), function (x) { x.classList.toggle('on', !on && x === b); });
-      var av = document.getElementById('pjavg'); if (av) av.textContent = R2.avg[6] != null ? R2.avg[6].toFixed(1) : '-';
-      if (m.scores[e]) m.scores[e].s.c6 = v || ''; pm.innerHTML = '<span style="color:#0f6b58">Saved.</span>';
-    }).catch(function (er) { pm.innerHTML = '<span style="color:#4a2023">' + ppEsc(er.message) + '</span>'; });
-  }; });
-  var collect = function () {
-    var o = {}; [1, 2, 3, 4, 6].forEach(function (c) { var b = document.querySelector('[data-s^="' + c + ':"].on'); if (b) o['c' + c] = +b.getAttribute('data-s').split(':')[1]; });
-    var e = document.querySelector('[data-e][data-on="1"]') || document.querySelector('[data-e].teal,[data-e].ox'); if (e) o.c5 = e.getAttribute('data-e');
-    return o;
-  };
-  var msg = document.getElementById('scmsg');
-  var cb = document.getElementById('scclr');
-  if (cb) cb.onclick = function () {
-    var w = document.getElementById('sccw');
-    w.innerHTML = '<span><b>Clear ' + ppEsc(m.first) + '\'s scorecard?</b> He comes off the scoring list. Nothing is deleted, and you can restore him anytime.</span><button type="button" class="btn ox" id="scyes" style="height:36px;padding:0 14px">Yes, Clear</button><button type="button" class="btn line" id="scno" style="height:36px;padding:0 14px">Cancel</button>';
-    document.getElementById('scno').onclick = function () { scCard(); };
-    document.getElementById('scyes').onclick = function () { w.innerHTML = '<span class="spin"></span> Clearing...'; ppCall('aScClear', [K, SCS, true]).then(function () { scList(); }).catch(function (e) { w.innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; }); };
-  };
-  document.getElementById('scsv').onclick = function () { msg.innerHTML = '<span class="spin"></span> Saving...'; ppCall('aScSave', [K, SCS, collect(), document.getElementById('scn').value]).then(function () { scOpen(); ppCall('aScList', [K]).then(function (l) { SCL = l; }); }).catch(function (e) { msg.innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; }); };
-  document.getElementById('screl').onclick = function () {
-    var on = this.getAttribute('data-on') === '1'; msg.innerHTML = '<span class="spin"></span> ' + (on ? 'Releasing...' : 'Hiding...');
-    ppCall('aScSave', [K, SCS, collect(), document.getElementById('scn').value]).then(function () { return ppCall('aRelease', [K, SCS, on]); }).then(function () { scList(); }).catch(function (e) { msg.innerHTML = '<span style="color:#4a2023">' + ppEsc(e.message) + '</span>'; });
-  };
-}
-
-/* ================= AI tools report ================= */
-function toolsView() {
-  app.innerHTML = rtabs() + inNav('tl') + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading...</section></main>'; bindRtabs();
-  ppCall('aTools', [K]).then(function (r) {
-    var max = r.tools.length ? r.tools[0].n : 1;
-    var h = '<div class="eyebrow">Proof Packet piece 5</div><h1>Which AI tools the men build with</h1><p class="sub">' + r.builds + ' build' + (r.builds === 1 ? '' : 's') + ' from ' + r.men + ' m' + (r.men === 1 ? 'an' : 'en') + ', counted from what each man picked for "Which AI tool did you use?" One build can use several tools. Test and demo accounts are left out.</p>' +
-      (r.tools.length ? '<div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">' + r.tools.map(function (t) { return '<div style="display:grid;grid-template-columns:160px 1fr 40px;gap:12px;align-items:center"><b>' + ppEsc(t.tool) + '</b><div class="bar2" style="margin:0;height:14px"><span style="height:14px;width:' + (t.n / max * 100) + '%"></span></div><b style="text-align:right">' + t.n + '</b></div>'; }).join('') + '</div>' : '<div class="notice" style="margin-top:14px">No builds saved yet. The report fills in as men save piece 5.</div>');
-    app.querySelector('.panel').innerHTML = h;
-  }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
-}
-/* ================= Roster ================= */
-var FMSG = '', FJUMP = false;
-function rosterView(msg) {
-  app.innerHTML = rtabs() + roNav('all') + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading the roster...</section></main>'; bindRtabs();
-  ppCall('aRoster', [K]).then(function (r) {
-    var men = r.rows.filter(function (x) { return x.active && !x.test; }), live = men.length, ed = r.canEdit, now = Date.now(), DAY = 864e5;
-    var ago = function (t) { if (!t) return 'never'; var m = Math.round((now - t) / 6e4); if (m < 60) return Math.max(1, m) + ' min ago'; var h = Math.round(m / 60); if (h < 24) return h + ' hr ago'; var d = Math.round(h / 24); return d + (d === 1 ? ' day ago' : ' days ago'); };
-    var state = function (x) { return !x.active ? 3 : x.test ? 4 : !x.started ? 0 : now - x.lastSeen > 2 * DAY ? 1 : 2; };
-    var never = men.filter(function (x) { return !x.started; }), quiet = men.filter(function (x) { return x.started && now - x.lastSeen > 2 * DAY; });
-    r.rows.sort(function (a, b) { return state(a) - state(b) || (a.first + a.last).localeCompare(b.first + b.last); });
-    var sum = '<div class="row" style="margin-top:14px;gap:10px">' + [[live - never.length + ' of ' + live, 'signed in', '#d8efe8', '#0b4f41'], [never.length, 'never signed in', never.length ? '#f6dcdc' : '#eeeae3', never.length ? '#4a2023' : '#545455'], [quiet.length, 'quiet 2+ days', quiet.length ? '#fff3cc' : '#eeeae3', quiet.length ? '#5c4300' : '#545455']].map(function (x) { return '<div class="card" style="cursor:default;width:auto;flex-direction:column;align-items:flex-start;gap:0;background:' + x[2] + ';border:0;color:' + x[3] + '"><b style="font-family:Archivo,Arial,sans-serif;font-size:24px">' + x[0] + '</b><span style="font-size:13px">' + x[1] + '</span></div>'; }).join('') +
-      (ed && never.length ? '<button class="btn gold" id="poke">Email Link to the ' + never.length + ' Not Signed In</button>' : '') + '</div>' +
-      '<p class="muted" style="margin:10px 0 0">Facilitators: ' + r.facs.map(function (f) { return '<b>' + ppEsc(f.name) + '</b> ' + (f.lastSeen ? 'signed in ' + ago(f.lastSeen) : 'not signed in yet'); }).join(' | ') + '</p>';
-    var h = '<div class="eyebrow">BMAI hub</div><h1>Roster</h1><p class="sub">' + live + ' men can sign in to the hub. ' + (ed ? 'Add a man and he gets his personal link by email right away. If a man leaves, tap Left Program: he stops getting emails and can no longer sign in, but he still counts as enrolled in every report. Restore brings him back.' : 'Only the lead facilitator can add or remove men.') + (r.canMan ? ' Any facilitator can fix a name, email or phone with Edit.' : '') + ' Men who have not signed in and men who have gone quiet are listed first, and they are in your 8 PM digest.</p>' + (msg || '') + sum;
-    if (ed) h += '<form id="raf" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end"><div><label for="rf">First name</label><input id="rf" type="text" required></div><div><label for="rl">Last name</label><input id="rl" type="text"></div><div><label for="re">Email</label><input id="re" type="email" required></div><div><button class="btn gold" type="submit" style="width:100%">Add and Email Link</button></div></form>';
-    h += '<div style="overflow-x:auto;margin-top:18px"><table class="sct" style="width:100%;border-collapse:collapse"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Last active</th><th>Progress</th>' + (ed || r.canMan ? '<th></th>' : '') + '</tr></thead><tbody>' +
-      r.rows.map(function (x, i) {
-        var k = state(x), st = ['<span class="tag" style="background:#f6dcdc;color:#4a2023">Never signed in</span>', '<span class="tag" style="background:#fff3cc;color:#5c4300">Quiet 2+ days</span>', '<span class="tag" style="background:#d8efe8;color:#0b4f41">Active</span>', '<span class="tag" style="background:#eeeae3;color:#545455">' + (x.toCo ? 'Moved to ' + ppEsc(x.toCo) : x.mistake ? 'Added by mistake' : x.days ? 'Did not finish' : 'Never started') + '</span>' + (x.mistake ? '' : '<div class="muted" style="font-size:12px;margin-top:3px">Still counted' + (x.days ? ' | attended ' + x.days + (x.days === 1 ? ' day' : ' days') : '') + '</div>'), '<span class="tag" style="background:#eeeae3;color:#545455">Test account</span>'][k];
-        return '<tr' + (x.active ? '' : ' style="opacity:.6"') + '><td><b>' + ppEsc((x.first + ' ' + x.last).trim()) + '</b></td><td>' + ppEsc(x.email) + '</td><td class="muted" style="white-space:nowrap">' + (x.phone ? ppEsc(x.phone) : 'None') + '</td><td>' + st + '</td><td class="muted">' + (x.started ? ago(x.lastSeen) : (x.poked ? 'link sent ' + ago(x.poked) : 'never')) + '</td><td class="muted">' + (x.started ? x.approved + ' of 8 approved | ' + x.checkins + ' check-in' + (x.checkins === 1 ? '' : 's') : 'Not started') + '</td>' +
-          (ed || r.canMan ? '<td style="white-space:nowrap">' + (r.canMan && x.active ? '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-re="' + i + '">Edit</button> ' : '') + (!ed ? '' : x.active ? '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-rl="' + i + '">Email Link</button> <button class="btn ox" style="height:34px;padding:0 10px;font-size:13px" data-rm="' + i + '">Left Program</button>' + (x.days || x.started ? '' : ' <button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-rx="' + i + '">Mistake</button>') : x.toCo ? '' : '<button class="btn teal" style="height:34px;padding:0 10px;font-size:13px" data-rr="' + i + '">Restore</button>') + '</td>' : '') + '</tr>';
-      }).join('') + '</tbody></table></div>' + (r.rlog && r.rlog.length ? '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Recent roster changes</summary><ul style="margin:8px 0 0;padding-left:18px;font-size:14px;line-height:22px">' + r.rlog.map(function (c) { return '<li><b>' + ppEsc(c.by) + '</b>, ' + ppEsc(new Date(c.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ': ' + ppEsc(c.what) + '</li>'; }).join('') + '</ul></details>' : '');
-    var FROLE = { lead: 'Lead facilitator', director: 'Program director', pitch: 'Program lead', '': 'Facilitator' };
-    h += '<h2 id="facs" style="font-family:Archivo,Arial,sans-serif;font-size:22px;margin:34px 0 4px">Facilitators</h2><p class="sub" style="margin:0">' + (ed ? 'Add a facilitator and their personal facilitator key goes to them by email right away. Facilitators can take attendance, verify check-ins, review Proof Packets and score. Program leads also score the AI Elevator Pitch. Know More Academy access is set up separately.' : 'Only the lead facilitator can add or remove facilitators.') + '</p>' + (FMSG || '');
-    FMSG = '';
-    if (ed) h += '<form id="faf" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end;margin-top:14px"><div><label for="ff">First name</label><input id="ff" type="text" required></div><div><label for="fl">Last name</label><input id="fl" type="text"></div><div><label for="fe">Email</label><input id="fe" type="email" required></div><div><label for="fr">Role</label><select id="fr"><option value="">Facilitator</option><option value="pitch">Program lead</option><option value="director">Program director</option></select></div><div><button class="btn gold" type="submit" style="width:100%">Add and Email Key</button></div></form>';
-    h += '<div style="overflow-x:auto;margin-top:18px"><table class="sct" style="width:100%;border-collapse:collapse"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last signed in</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>' +
-      r.facs.map(function (x, i) {
-        var lock = x.role === 'lead' || x.me;
-        return '<tr><td><b>' + ppEsc(x.name) + '</b></td><td>' + ppEsc(x.email || '') + '</td><td><span class="tag" style="background:' + (x.role === 'lead' ? '#14110f;color:#ffbb00' : x.role === 'pitch' ? '#e0f4ef;color:#0b4f41' : '#eeeae3;color:#14110f') + '">' + FROLE[x.role || ''] + '</span></td><td class="muted">' + (x.lastSeen ? ago(x.lastSeen) : 'not yet') + '</td>' +
-          (ed ? '<td style="white-space:nowrap">' + (lock ? (x.me ? '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-fk="' + i + '">Email My Key</button>' : '') : '<button class="btn line" style="height:34px;padding:0 10px;font-size:13px" data-fk="' + i + '">Email Key</button> <button class="btn ox" style="height:34px;padding:0 10px;font-size:13px" data-fm="' + i + '">Remove</button>') + '</td>' : '') + '</tr>';
-      }).join('') + '</tbody></table></div>';
-    app.querySelector('.panel').innerHTML = h;
-    var frun = function (op, x, done) { FJUMP = true; ppCall('aFacSave', [K, op, x.first || '', x.last || '', x.email, x.role || '']).then(function () { FMSG = '<div class="ok">' + done + '</div>'; rosterView(); }).catch(function (e) { FMSG = '<div class="err">' + ppEsc(e.message) + '</div>'; rosterView(); }); };
-    var ff = document.getElementById('faf');
-    if (ff) ff.onsubmit = function (e) { e.preventDefault(); var bt = ff.querySelector('button'); bt.disabled = true; bt.textContent = 'Adding...'; var x = { first: document.getElementById('ff').value.trim(), last: document.getElementById('fl').value.trim(), email: document.getElementById('fe').value.trim(), role: document.getElementById('fr').value }; frun('add', x, ppEsc(x.first) + ' is now a facilitator. Their personal key is on its way to ' + ppEsc(x.email) + '.'); };
-    [].forEach.call(document.querySelectorAll('[data-fk]'), function (b) { b.onclick = function () { var x = r.facs[+b.getAttribute('data-fk')]; b.disabled = true; ppCall('aFacSave', [K, 'key', x.first, x.last, x.email, x.role]).then(function () { b.textContent = 'Sent'; }).catch(function (e) { b.textContent = 'Try again'; b.disabled = false; }); }; });
-    var farm = {};
-    [].forEach.call(document.querySelectorAll('[data-fm]'), function (b) { b.onclick = function () { var i = b.getAttribute('data-fm'), x = r.facs[+i]; if (!farm[i]) { farm[i] = 1; b.textContent = 'Click again to remove'; setTimeout(function () { farm[i] = 0; b.textContent = 'Remove'; }, 4000); return; } frun('remove', x, ppEsc(x.first) + ' is no longer a facilitator and their key stops working. Add them again anytime.'); }; });
-    if (location.hash === '#facs' || FJUMP) { FJUMP = false; var fe = document.getElementById('facs'); if (fe) fe.scrollIntoView(); }
-    var run = function (op, x, first, last, done) { ppCall('aRosterSave', [K, op, first, last, x.email]).then(function () { rosterView('<div class="ok">' + done + '</div>'); }).catch(function (e) { rosterView('<div class="err">' + ppEsc(e.message) + '</div>'); }); };
-    var pk = document.getElementById('poke');
-    if (pk) pk.onclick = function () { pk.disabled = true; pk.textContent = 'Sending...'; ppCall('aPokeUnseen', [K]).then(function (l) { rosterView('<div class="ok">' + (l.length ? 'Sent a sign-in reminder to ' + l.map(ppEsc).join(', ') + '.' : 'Nobody to send to right now. Each man gets at most one reminder every 12 hours.') + '</div>'); }).catch(function (e) { rosterView('<div class="err">' + ppEsc(e.message) + '</div>'); }); };
-    var f = document.getElementById('raf');
-    if (f) f.onsubmit = function (e) { e.preventDefault(); var em = document.getElementById('re').value.trim(); run('add', { email: em }, document.getElementById('rf').value, document.getElementById('rl').value, 'Added. His personal link is on its way to ' + ppEsc(em) + '.'); };
-    var arm = {};
-    [].forEach.call(document.querySelectorAll('[data-re]'), function (b) { b.onclick = function () { rmEdit(r.rows[+b.getAttribute('data-re')]); }; });
-    [].forEach.call(document.querySelectorAll('[data-rl]'), function (b) { b.onclick = function () { var x = r.rows[+b.getAttribute('data-rl')]; b.disabled = true; ppCall('sendLink', [x.email]).then(function () { b.textContent = 'Sent'; }); }; });
-    var armed = function (attr, label, go) { [].forEach.call(document.querySelectorAll('[' + attr + ']'), function (b) { var on = false; b.onclick = function () { var x = r.rows[+b.getAttribute(attr)]; if (!on) { on = true; b.textContent = 'Tap to confirm'; setTimeout(function () { on = false; b.textContent = label; }, 4000); return; } go(x); }; }); };
-    armed('data-rm', 'Left Program', function (x) { run('remove', x, x.first, x.last, ppEsc(x.first) + ' is marked as left. He still counts as enrolled. Restore brings him back.'); });
-    armed('data-rx', 'Mistake', function (x) { run('mistake', x, x.first, x.last, ppEsc(x.first) + ' was added by mistake and is out of the count.'); });
-    [].forEach.call(document.querySelectorAll('[data-rr]'), function (b) { b.onclick = function () { var x = r.rows[+b.getAttribute('data-rr')]; run('restore', x, x.first, x.last, ppEsc(x.first) + ' is back on the roster.'); }; });
-  }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
-}
-/* Roster: edit a man's name, email or phone (any facilitator with a personal key). */
-function rmEdit(x) {
-  var old = document.getElementById('medit'); if (old) old.remove();
-  var box = document.createElement('section'); box.id = 'medit'; box.className = 'panel'; box.style.cssText = 'margin:16px 0 0;border:2px solid #ffbb00;background:#fffaf0';
-  box.innerHTML = '<div class="eyebrow">Edit</div><h2 style="font-family:Archivo,Arial,sans-serif;font-size:22px;margin:0 0 4px">' + ppEsc((x.first + ' ' + x.last).trim()) + '</h2>' +
-    '<form id="mef" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;margin-top:10px">' +
-    '<div><label for="mf">First name</label><input id="mf" type="text" required value="' + ppEsc(x.first) + '"></div>' +
-    '<div><label for="ml">Last name</label><input id="ml" type="text" value="' + ppEsc(x.last) + '"></div>' +
-    '<div><label for="me">Email</label><input id="me" type="email" required value="' + ppEsc(x.email) + '"></div>' +
-    '<div><label for="mp">Phone</label><input id="mp" type="text" inputmode="tel" autocomplete="off" placeholder="317.555.0123" value="' + ppEsc(x.fphone || x.phone || '') + '"></div></form>' +
-    '<p class="muted" style="margin:10px 0 0;font-size:13px">Phone is for facilitators only (Watch List and roster). It does not change his Cohort Directory listing.</p>' +
-    '<div id="mwarn" class="err" style="display:none;margin-top:10px">Changing his email moves all of his work, points and attendance to the new address and emails him a new personal link. His old link stops working.</div>' +
-    '<div id="mmsg"></div><div class="row" style="gap:10px;margin-top:12px"><button class="btn gold" id="msave" type="button">Save</button><button class="btn line" id="mcan" type="button">Cancel</button></div>';
-  var host = app.querySelector('.panel'), tbl = host.querySelector('div[style*="overflow-x"]'); host.insertBefore(box, tbl);
-  box.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('mf').focus();
-  var em = document.getElementById('me'), sv = document.getElementById('msave');
-  var chk = function () { var mv = em.value.trim().toLowerCase() !== x.email; document.getElementById('mwarn').style.display = mv ? 'block' : 'none'; sv.textContent = mv ? 'Save and Send Link' : 'Save'; };
-  em.oninput = chk;
-  document.getElementById('mcan').onclick = function () { box.remove(); };
-  sv.onclick = function () {
-    var f = document.getElementById('mf').value.trim(); if (!f) { document.getElementById('mmsg').innerHTML = '<div class="err" style="margin-top:10px">Add his first name.</div>'; return; }
-    sv.disabled = true; sv.textContent = 'Saving...';
-    ppCall('aManSave', [K, x.email, f, document.getElementById('ml').value.trim(), document.getElementById('mp').value.trim(), em.value.trim()]).then(function (res) {
-      rosterView('<div class="ok">' + (res.changed.length ? 'Saved: ' + ppEsc(res.changed.join('; ')) + '.' + (res.moved ? ' His new personal link is on its way.' : '') : 'No changes to save.') + '</div>');
-    }).catch(function (e) { sv.disabled = false; chk(); document.getElementById('mmsg').innerHTML = '<div class="err" style="margin-top:10px">' + ppEsc(e.message) + '</div>'; });
-  };
-}
-/* ================= dashboard ================= */
 var DB = null, DBF = 'all';
 var ST = { ready: ['Credential ready', '#e0f4ef', '#0f6b58'], track: ['On track', '#e9e5de', '#14110f'], risk: ['At risk', '#fbeceb', '#9c2b2b'], missed: ['Missed too many days', '#9c2b2b', '#ffffff'] };
 function dbView() {
@@ -592,39 +305,6 @@ function dbReachBind() {
   });
 }
 var DBW = false, DBX = false, DBL = false;
-
-/* ================= attendance ================= */
-var AT_LBL = { P: ['Present', '#0f6b58'], L: ['Late', '#8a6100'], E: ['Left early', '#545455'], A: ['Absent', '#9c2b2b'] };
-function atView() {
-  app.innerHTML = rtabs() + '<div class="dbw"><div class="center"><span class="spin"></span> Loading attendance...</div></div>'; bindRtabs();
-  var go = function (n) { ppCall('aAttGet', [K, n]).then(function (r) { ATR = r; ATD = r.n; atRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; }); };
-  if (ATD) go(ATD); else ppCall('aDash', [K]).then(function (d) { DB = d; var lbl = d.next ? d.next.label : 'Day 4'; go(+lbl.replace(/^Day (\d).*/, '$1')); }).catch(function () { go(1); });
-}
-function atRender(msg) {
-  var r = ATR, c = r.counts, left = r.total - c.P - c.L - c.E - c.A, h = '';
-  h += '<div class="atdays" role="tablist" aria-label="Sessions">' + r.days.map(function (d) { return '<button class="atday' + (d.n === r.n ? ' on' : '') + '" data-atd="' + d.n + '" role="tab" aria-selected="' + (d.n === r.n) + '">' + ppEsc(d.label) + '<small>' + ppEsc(d.sub) + '</small></button>'; }).join('') + '</div>';
-  h += '<section class="dbcard" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between"><div style="flex:1 1 260px"><h1 style="margin:0;font-family:Archivo,Arial,sans-serif;font-size:26px">' + ppEsc(r.label) + '</h1><div class="muted" style="font-size:14px;margin-top:4px">' + c.P + ' present | ' + c.L + ' late | ' + c.E + ' left early | ' + c.A + ' absent | ' + left + ' not marked</div></div>' +
-    (left ? '<button class="dbgo" id="atall" style="border-color:#14110f">Mark all present</button>' : '') + '</section>';
-  if (msg) h += msg;
-  if (WHO && !WHO.personal) h += '<div class="err">Taking attendance needs your personal facilitator key.</div>';
-  h += '<section class="dbcard" style="padding:0;gap:0;overflow:hidden">' + r.men.map(function (m, i) {
-    var tally = r.n >= 3 ? 'Attended ' + m.att + ' so far' + (m.canMake ? '' : ' | can no longer reach 3 of 4') : '';
-    return '<div class="atrow"><div style="flex:1 1 160px"><b style="font-size:15px">' + ppEsc(m.name) + '</b>' + (tally ? '<div class="muted" style="font-size:12px">' + tally + '</div>' : '') + (m.mark ? '<div class="muted" style="font-size:12px">Marked by ' + ppEsc(m.by) + '</div>' : '') + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-      ['P', 'L', 'E', 'A'].map(function (k) { var on = m.mark === k, L = AT_LBL[k]; return '<button class="atm" data-atm="' + i + '|' + k + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + L[1] + ';border-color:' + L[1] + ';color:#fff' : '') + '">' + L[0] + '</button>'; }).join('') + '</div></div>';
-  }).join('') + '</section>';
-  h += '<p class="muted" style="font-size:13px;margin:0">Saves as you tap. Each mark is recorded under your name and the time. Tap a selected mark again to clear it. Late and Left early count as attended.' + (r.enrolled > r.total ? ' This list shows the ' + r.total + ' men still active. Reports divide by all ' + r.enrolled + ' enrolled.' : '') + (r.last ? ' Last saved by ' + ppEsc(r.last.by) + ' at ' + new Date(r.last.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : '') + '</p>';
-  app.querySelector('.dbw').innerHTML = h;
-  [].forEach.call(app.querySelectorAll('[data-atd]'), function (b) { b.onclick = function () { ATD = +b.getAttribute('data-atd'); atView(); }; });
-  var all = document.getElementById('atall');
-  if (all) all.onclick = function () { all.disabled = true; all.textContent = 'Marking...'; ppCall('aAttAll', [K, r.n]).then(function () { atView(); }).catch(function (e) { atRender('<div class="err">' + ppEsc(e.message) + '</div>'); }); };
-  [].forEach.call(app.querySelectorAll('[data-atm]'), function (b) {
-    b.onclick = function () {
-      var a = b.getAttribute('data-atm').split('|'), m = r.men[+a[0]], k = m.mark === a[1] ? '' : a[1], prev = m.mark;
-      if (prev) r.counts[prev]--; if (k) r.counts[k]++; m.mark = k; m.by = WHO ? WHO.first : ''; atRender();
-      ppCall('aAttSet', [K, r.n, m.email, k]).then(function () { r.last = { by: WHO ? WHO.first : '', at: Date.now() }; }).catch(function (e) { if (k) r.counts[k]--; if (prev) r.counts[prev]++; m.mark = prev; atRender('<div class="err">' + ppEsc(e.message) + '</div>'); });
-    };
-  });
-}
 
 document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-tour]'); if (a) { e.preventDefault(); tourStart(); } });
 function setHH() { var h = document.querySelector('.hdr'), w = document.getElementById('tabwrap'); if (!h) return; document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); document.documentElement.style.setProperty('--sh', (h.offsetHeight + (w ? w.offsetHeight : 0) + 12) + 'px'); }

@@ -1,7 +1,7 @@
 /* BMAI Hub, facilitator side: the side menu (slim rail on a computer, Menu button on a phone), Certificate Signatures and the Library.
    Uses globals from review.html, fac-eval.js, roster.js and messages.js: app, K, WHO, TAB, RSUB, LIST, PP_CO, render, supNew, mgOk, roLead, evSigCard, evSigBind.
    To add a page to the menu, add one line to navMap(). */
-var NAVO = '', NAVPIN = false, NAVT = null, NAVH = '', INJUMP = false, LIBS = 'fac', LIBD = null;
+var NAVO = '', NAVPIN = false, NAVT = null, NAVH = '', LIBS = 'fac', LIBD = null;
 var NAVI = {
   today: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4', learn: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.5 2.7 3.5 5.5',
   proof: 'M8 4h8v3H8zM8 5H5v16h14V5h-3M8.5 14l2.5 2.5 4.5-5', rep: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
@@ -15,7 +15,7 @@ function navMap() {
     ['today', 'Today', [['db', 'Dashboard'], ['at', 'Attendance'], ['ch', 'Check-Ins'], ['su', 'Support', supNew()]]],
     ['learn', 'Learners', [['rs:all', 'Roster'], ['rs:ready', 'Ready for Day One'], ['rs:pods', 'Pods'], me && ['', 'Cohort Directory', 0, '/pp/packet.html?v=directory&f=1' + co, true]]],
     ['proof', 'Labs and Proof', [['pp', 'Proof Packets', navWaiting()], ['rs:boards', 'Build Boards'], ['sc', 'Scorecards']]],
-    ['rep', 'Reports', [['in', 'Insights'], ['rn', 'Release Notes'], ['tl', 'AI Tools'], ['cl', 'Change Log'], ['in:funder', 'Funder Report']]],
+    ['rep', 'Reports', [['in', 'Insights'], ['rn', 'Release Notes'], ['cl', 'Change Log'], ['in:funder', 'Funder Report']]],
     ['set', 'Settings', [mgOk() && ['mg', 'Messages'], lead && ['rs:tasks', 'Team Tasks'], lead && ['rs:up', 'Upload Roster'], lead && ['rs:many', 'Change Many'], lead && ['sg', 'Certificate Signatures'], WHO && WHO.role === 'lead' && ['', 'Launch Wizard', 0, '/pp/launch.html']]],
     ['lib', 'Library', [['lib:fac', 'Facilitator Toolkit'], ['lib:men', 'For the Men']]]
   ].map(function (g) { return [g[0], g[1], g[2].filter(Boolean)]; }).filter(function (g) { return g[2].length; });
@@ -24,7 +24,7 @@ function navCur() { return TAB === 'rs' ? 'rs:' + RSUB : TAB === 'lib' ? 'lib:' 
 function navPhone() { return window.matchMedia('(max-width:760px)').matches; }
 function navBadge(n) { return n ? '<span class="rlb" aria-hidden="true">' + n + '</span><span class="vh">, ' + n + ' waiting</span>' : ''; }
 function railDraw() {
-  var el = document.getElementById('rail'); if (!el || !WHO) return;
+  var el = document.getElementById('rail'); if (!el || !WHO) return; qlDraw();
   document.body.classList.add('hasrail'); el.inert = !!document.querySelector('.robusy');
   var cur = navCur(), map = navMap(), mine = (map.filter(function (g) { return g[2].some(function (p) { return p[0] === cur; }); })[0] || [''])[0];
   var open = NAVO || (document.body.classList.contains('railopen') ? mine || 'today' : '');
@@ -43,7 +43,7 @@ function navClose() { clearTimeout(NAVT); NAVO = ''; NAVPIN = false; document.bo
 function navDrawer() { document.body.classList.add('railopen'); document.getElementById('navbtn').setAttribute('aria-expanded', 'true'); railDraw(); document.getElementById('rlx').focus(); }
 function navGo(to) {
   var a = to.split(':');
-  TAB = a[0]; if (a[0] === 'rs') { RSUB = a[1]; UP = null; CM = null; } if (a[0] === 'lib') LIBS = a[1]; INJUMP = a[1] === 'funder';
+  TAB = a[0]; if (a[0] === 'rs') { RSUB = a[1]; UP = null; CM = null; } if (a[0] === 'lib') LIBS = a[1]; if (a[0] === 'in') { INF = false; FDASK = false; INV = a[1] === 'funder' ? 'fund' : a[1] || 'all'; }
   navClose(); window.scrollTo(0, 0); render();
 }
 /* the tour points at a page inside the menu, so open the group that holds it */

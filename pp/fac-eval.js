@@ -19,15 +19,6 @@ function evModal(inner, wide) {
 }
 
 /* ---------- dashboard pieces ---------- */
-function evQrSection(ev) {
-  var h = '<section style="display:flex;flex-direction:column;gap:10px"><h2 class="dbh2">User Reviews QR codes for ' + ppEsc((ev.qrDay || '').split(' | ')[0] || 'the next session') + '</h2>';
-  if (!ev.setup) h += '<div class="dbcard"><p style="margin:0">The QR codes appear here once the one-time User Reviews setup is done.</p></div>';
-  else h += '<div class="evqrs">' + (ev.qr || []).map(function (q, i) {
-    return '<div class="dbcard evqr">' + (q.link ? evQrSvg(q.link, 96) : '') + '<div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0"><b style="font-size:16px">' + ppEsc(q.room) + ' | ' + ppEsc(q.fac) + '</b><span class="muted" style="font-size:13px">User Reviews for ' + ppEsc(q.dayLabel.split(' | ')[0]) + ' | session ' + ppEsc(q.sid) + '</span><span class="muted" style="font-size:13px">' + q.count + (q.count === 1 ? ' review' : ' reviews') + ' so far</span>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="evb dark" data-qrshow="' + i + '"' + (q.link ? '' : ' disabled') + '>Show QR</button><button class="evb" data-qrcopy="' + i + '"' + (q.link ? '' : ' disabled') + '>Copy link</button></div></div></div>';
-  }).join('') + '</div>';
-  return h + '</section>';
-}
 function evQrBind(ev) {
   [].forEach.call(app.querySelectorAll('[data-qrshow]'), function (b) {
     b.onclick = function () {
@@ -36,7 +27,7 @@ function evQrBind(ev) {
     };
   });
   [].forEach.call(app.querySelectorAll('[data-qrcopy]'), function (b) {
-    b.onclick = function () { var q = ev.qr[+b.getAttribute('data-qrcopy')]; var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1600); }; try { navigator.clipboard.writeText(q.link).then(done, function () { prompt('Copy this link', q.link); }); } catch (e) { prompt('Copy this link', q.link); } };
+    b.onclick = function () { var q = ev.qr[+b.getAttribute('data-qrcopy')]; var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy Link'; }, 1600); }; try { navigator.clipboard.writeText(q.link).then(done, function () { prompt('Copy this link', q.link); }); } catch (e) { prompt('Copy this link', q.link); } };
   });
 }
 function evDbBind(r) {
@@ -183,15 +174,8 @@ function rnRender(msg) {
 }
 
 /* ---------- Insights ---------- */
-function inView() {
-  app.innerHTML = rtabs() + inNav('in') + '<div class="dbw"><div class="center"><span class="spin"></span> Loading insights...</div></div>'; bindRtabs();
-  if (EVS.scope === 'all' || SCO === null) scoLoad();
-  ppCall('aInsights', [K, EVS.scope]).then(function (r) { EVS.ins = r; if (r.scope === 'all') EVS.whole = r; inRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = evErr(e); });
-  ppCall('aDash', [K]).then(function (d) { DB = d; EVS.qr = d.ev || {}; if (EVS.ins && TAB === 'in') inRender(); }).catch(function () { EVS.qr = { setup: false, qr: [] }; if (EVS.ins && TAB === 'in') inRender(); });
-}
 function inSigned(v) { return v == null ? 'n/a' : (v > 0 ? '+' + v : String(v)); }
 function inList(items, empty, max) { items = (items || []).slice(0, max || 8); return items.length ? '<ul class="inl">' + items.map(function (x) { return '<li><span>' + ppEsc(x.k) + '</span><b>' + x.n + '</b></li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0">' + empty + '</p>'; }
-function inTexts(items, empty, max) { items = (items || []).slice(0, max || 6); return items.length ? '<div style="display:flex;flex-direction:column;gap:8px">' + items.map(function (x) { return '<div class="inq">' + ppEsc(x.t) + '<small>' + (x.day ? 'Day ' + x.day : '') + (x.by ? ' | ' + ppEsc(x.by) : '') + '</small></div>'; }).join('') + '</div>' : '<p class="muted" style="margin:0">' + empty + '</p>'; }
 var INSX = {};
 function inMore(key, items, n, row, wrap, empty) {
   items = items || []; if (!items.length) return '<p class="muted" style="margin:0">' + empty + '</p>';
@@ -200,68 +184,91 @@ function inMore(key, items, n, row, wrap, empty) {
 }
 function inQ(x) { return '<div class="inq">' + ppEsc(x.t) + '<small>' + (x.day ? 'Day ' + x.day : '') + (x.by ? ' | ' + ppEsc(x.by) : '') + '</small></div>'; }
 var INQW = ['<div style="display:flex;flex-direction:column;gap:8px">', '</div>'];
-function inGroup(t, s) { return '<div class="ingh"><h2>' + t + '</h2>' + (s ? '<span>' + s + '</span>' : '') + '</div>'; }
 function inWhen(t) { var d = new Date(t); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
-function inWatch(w) {
-  if (!w) return '';
-  var stat = function (v, t, m) { return '<div class="inst"><b>' + v + '</b><span class="t">' + t + '</span><span class="m">' + m + '</span></div>'; };
-  var hrs = w.medianHrs == null ? 'n/a' : w.medianHrs < 1 ? 'Under 1 hr' : w.medianHrs < 48 ? Math.round(w.medianHrs) + ' hrs' : Math.round(w.medianHrs / 24) + ' days';
-  var h = '<section class="dbcard"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px"><h2 class="dbh2">Watch List and support</h2><span class="muted" style="font-size:13px">Whole program | not filtered by day or room</span></div>' +
-    '<div class="insts">' + stat(w.open, 'Open now', 'Men on the Watch List today') + stat(w.closed + ' of ' + w.requests, 'Support requests closed', w.openReq + ' still open' + (w.aged ? ' | ' + w.aged + ' aged off after 14 days' : '')) +
-    stat(hrs, 'Median time to close', 'From his request to Mark Handled') + stat(w.menReached, 'Men reached', w.outreach + ' texts, calls and emails logged') + '</div>' +
-    '<div class="ineq"><div><div class="rnl">Open now, by reason</div>' + inList(w.openBy, 'Nothing open. Nice work.', 6) + '<div class="rnl" style="margin-top:14px">How we reached out</div>' + inList(w.how, 'No outreach logged yet.', 3) + '</div>' +
-    '<div><div class="rnl">By facilitator</div>' + (w.byWho.length ? '<div style="overflow-x:auto"><table class="dbtbl" style="min-width:0;width:100%"><thead><tr><th>Facilitator</th><th>Closed</th><th>Reached out</th></tr></thead><tbody>' + w.byWho.map(function (x) { return '<tr><td><b>' + ppEsc(x.k) + '</b></td><td>' + x.closed + '</td><td>' + x.reached + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted" style="margin:0">No one has closed or reached out yet.</p>') +
-    '<div class="rnl" style="margin-top:14px">Recently closed</div>' + inMore('wrec', w.recent, 4, function (x) { return '<li><span>' + ppEsc(x.name) + '</span><span class="muted" style="font-size:13px;white-space:nowrap">' + ppEsc(x.by) + ' | ' + inWhen(x.at) + '</span></li>'; }, ['<ul class="inl">', '</ul>'], 'Nothing closed yet.') + '</div></div>' +
-    '<p class="muted" style="margin:0;font-size:12.5px">Counts every Mark Handled and every Text, Call or Email tapped on the Watch List. Each tap is logged from Dec 17 on; before that only the latest one per man was kept.</p></section>';
+var INSEC = {"score": ["Scorecard", "The key numbers against the goals.", "<svg width=\"56\" height=\"44\" viewBox=\"0 0 56 44\" fill=\"none\" stroke=\"#14110f\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"25\" cy=\"24\" r=\"17\" fill=\"#fff\"/><circle cx=\"25\" cy=\"24\" r=\"10\" fill=\"#45c4a8\"/><circle cx=\"25\" cy=\"24\" r=\"3.5\" fill=\"#ffbb00\"/><path d=\"M26 23L48 5M41 5h7v7\" stroke=\"#4a2023\" stroke-width=\"3\"/></svg>"], "tools": ["AI Tools", "Which tools the men build with.", "<svg width=\"56\" height=\"44\" viewBox=\"0 0 56 44\" fill=\"none\" stroke=\"#14110f\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 8V3M34 8V3M22 41v-5M34 41v-5M14 16H9M14 28H9M47 16h-5M47 28h-5\"/><rect x=\"14\" y=\"8\" width=\"28\" height=\"28\" rx=\"4\" fill=\"#45c4a8\"/><path d=\"M28 13l2.500 6.500 6.500 2.500-6.500 2.500-2.500 6.500-2.500-6.500-6.500-2.500 6.500-2.500z\" fill=\"#ffbb00\"/></svg>"], "fund": ["Funder Report", "What to send, and one line to share.", "<svg width=\"56\" height=\"44\" viewBox=\"0 0 56 44\" fill=\"none\" stroke=\"#14110f\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 4h24v34H20z\" fill=\"#45c4a8\"/><path d=\"M12 8h24v34H12z\" fill=\"#fff\"/><path d=\"M17 15h14M17 21h9\"/><path d=\"M18 36v-6M24 36V26M30 36V29\" stroke=\"#0f6b58\" stroke-width=\"4\" stroke-linecap=\"butt\"/></svg>"], "qr": ["Review QR", "One code for each day\u2019s User Review.", "<svg width=\"56\" height=\"44\" viewBox=\"0 0 56 44\" fill=\"none\" stroke=\"#14110f\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"16\" y=\"2\" width=\"24\" height=\"40\" rx=\"4\" fill=\"#fff\"/><rect x=\"21\" y=\"10\" width=\"5\" height=\"5\" fill=\"#ffbb00\"/><rect x=\"30\" y=\"10\" width=\"5\" height=\"5\" fill=\"#45c4a8\"/><rect x=\"21\" y=\"19\" width=\"5\" height=\"5\" fill=\"#0f6b58\"/><path d=\"M30 20h5M30 25h5M26 36h4\"/></svg>"], "said": ["What They Said", "The men\u2019s reviews, next to the facilitators\u2019 Release Notes.", "<svg width=\"56\" height=\"44\" viewBox=\"0 0 56 44\" fill=\"none\" stroke=\"#14110f\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h32v20H18l-7 7v-7H4z\" fill=\"#ffbb00\"/><path d=\"M24 18h28v17h-6v6l-7-6H24z\" fill=\"#45c4a8\"/><path d=\"M30 26h16M11 12h16\"/></svg>"], "follow": ["Follow-Up", "The Watch List, support requests and who reached out.", "<svg width=\"56\" height=\"44\" viewBox=\"0 0 56 44\" fill=\"none\" stroke=\"#14110f\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 41c0-10 6-15 15-15s15 5 15 15z\" fill=\"#0f6b58\"/><circle cx=\"21\" cy=\"14\" r=\"9\" fill=\"#ffbb00\"/><circle cx=\"42\" cy=\"15\" r=\"10\" fill=\"#45c4a8\"/><path d=\"M37.5 15l3.500 3.500 6-7\"/></svg>"]};
+/* Insights in views: everything on one page, or one part at a time. INV: the view on screen. INF: the funder report form is open. */
+var INV = 'all', INF = false, FDASK = false;
+var INVS = [['all', 'Show All'], ['over', 'Overview'], ['score', 'Scorecard'], ['tools', 'AI Tools'], ['fund', 'Funder Report'], ['qr', 'Review QR'], ['said', 'What They Said'], ['follow', 'Follow-Up']];
+function inView() {
+  pgLoad('chart', 'Insights', 'What the men said, and what the numbers show.');
+  if (EVS.scope === 'all' || SCO === null) scoLoad();
+  var draw = function () { if (TAB === 'in' && EVS.ins && !INF) inRender(); };
+  ppCall('aInsights', [K, EVS.scope]).then(function (r) { EVS.ins = r; if (r.scope === 'all') EVS.whole = r; if (TAB === 'in') inRender(); }).catch(function (e) { var c = app.querySelector('.pgload'); if (c) c.innerHTML = evErr(e); });
+  ppCall('aQrAll', [K]).catch(function () { return ppCall('aDash', [K]).then(function (d) { DB = d; return d.ev || {}; }); }).then(function (q) { EVS.qr = q; draw(); }).catch(function () { EVS.qr = { setup: false, qr: [] }; draw(); });
+  ppCall('aTools', [K]).then(function (t) { EVS.tools = t; draw(); }).catch(function () { EVS.tools = { builds: 0, men: 0, tools: [] }; draw(); });
+}
+function inSec(k, body, right) { var s = INSEC[k]; return '<section class="insec" aria-label="' + s[0] + '"><div class="insh"><span>' + s[2] + '</span><div><h2>' + s[0] + '</h2><p>' + s[1] + '</p></div>' + (right || '') + '</div>' + body + '</section>'; }
+function inCard(t, body, cls) { return '<section class="pgcard ' + (cls || '') + '">' + (t ? '<h3>' + t + '</h3>' : '') + body + '</section>'; }
+function inCols() { return '<div class="incols">' + [].slice.call(arguments).join('') + '</div>'; }
+function inTile(t, v, s, tone) { return '<div class="intile"><span>' + t + '</span><b class="' + (tone || '') + '">' + v + '</b><small>' + s + '</small></div>'; }
+function inScore(full) {
+  if (SCO === null) return '<section class="pgcard"><div><span class="spin"></span> Loading the scorecard...</div></section>';
+  var r = EVS.ins, w = EVS.whole;
+  if (!SCO || !w) return '<div class="intiles">' + inTile('AI confidence', r.conf.now == null ? 'Not yet' : (r.conf.before == null ? '' : r.conf.before + ' to ') + r.conf.now, 'Out of 5', 'g') + inTile('Would recommend', inSigned(r.np.nps), r.np.n + ' answers', 'g') + '</div>';
+  var R = scoRows(SCO, w), P = R[4];
+  return '<div class="intiles">' + R.slice(0, 4).map(function (x) { return inTile(x.t.replace(' the program', '').replace(' BMAI credential', ' credential').replace(' BMAI', ''), x.v, (x.goal == null ? '' : 'Goal ' + x.gt + ' ') + pgChip(x.s[0], x.s[1]) + (full ? '<em>' + x.m + '</em>' : ''), /^Not/.test(x.v) ? 'w' : x.s[1] === 'y' ? 'y' : x.s[1] === 'g' ? 'g' : ''); }).join('') + '</div>' +
+    (full ? inCols(inCard('Time spent building with AI', '<div class="rnl">The men</div>' + inList(r.build.men, 'No answers yet.') + '<div class="rnl">Facilitators</div>' + inList(r.build.fac, 'No Release Notes yet.') + '<p class="pgn">' + r.verify.yes + ' of ' + r.verify.asked + ' said they checked or questioned an AI answer. Facilitators rate that practice ' + (r.verify.fac == null ? 'n/a' : r.verify.fac + ' of 5') + '.</p>'), inCard('What moved the credential', inList(r.moved, 'No answers yet.') + '<p class="pgn">Readiness for both credentials: ' + (r.ready == null ? 'n/a' : r.ready + ' of 5') + '.</p>')) + '<div class="inline1"><b>' + P.t + ':</b> asked 12 months after graduation. ' + P.v + '. Goal ' + P.gt + '.</div>' : '');
+}
+function inTools() {
+  var t = EVS.tools; if (!t) return '<section class="pgcard"><div><span class="spin"></span> Loading AI Tools...</div></section>'; var max = t.tools.length ? t.tools[0].n : 1;
+  return inCard('Builds with each tool', t.tools.length ? '<p class="pgn">' + t.builds + (t.builds === 1 ? ' build' : ' builds') + ' from ' + roMen(t.men) + '. One build can use several tools. It counts what each man picked for \u201cWhich AI tool did you use?\u201d in Proof Packet piece 5.</p><div class="inbars">' + t.tools.map(function (x) { return '<div><span>' + ppEsc(x.tool) + '</span><i><u style="width:' + (x.n / max * 100) + '%"></u></i><b>' + x.n + '</b></div>'; }).join('') + '</div>' : '<p>No builds saved yet. This fills in as the men save Proof Packet piece 5.</p>');
+}
+function inFund(r) {
+  var im = r.impact;
+  return inCols('<section class="pgcard indark"><h3>Funder impact line</h3><p>' + ppEsc(im.line) + '</p>' + (im.attendanceIn ? '' : '<small>Enter attendance and the numbers fill in.</small>') + '<div class="pgacts">' + pgBtn('Copy Line', 'id="incopy"', 'gold') + '</div></section>',
+    '<section class="pgcard" id="fdcard"><h3>Two-page report</h3><p>Attendance, ratings, quotes and credential progress. Add what the numbers mean first, then open it and save it as a PDF.</p><p class="pgn" id="fdstat"></p><div class="pgacts">' + pgBtn('Add Report Details', 'data-fdform="1"', 'gold') + '<a class="pgb" data-fdopen="1" href="funder.html?v=3" target="_blank" rel="noopener">Open Report</a></div></section>');
+}
+function inQr() {
+  var ev = EVS.qr; if (!ev) return '<section class="pgcard"><div><span class="spin"></span> Loading the codes...</div></section>';
+  if (!ev.setup) return inCard('', '<p>The codes show up here once the User Reviews form is set up.</p>'); var L = ev.qr || [], rooms = inRooms();
+  return '<div class="intiles">' + L.map(function (q, i) { var p = q.dayLabel.split(' | '); return '<section class="pgcard inqr"><div>' + (q.link ? evQrSvg(q.link, 84) : '') + '<div><h3>' + ppEsc(p[0]) + '</h3><p>' + ppEsc(p[1] || '') + (rooms ? '<br>' + ppEsc(q.room) + ', ' + ppEsc(q.fac) : '') + '<br>' + q.count + (q.count === 1 ? ' review' : ' reviews') + '</p></div></div><div class="pgacts">' + pgBtn('Show QR', 'data-qrshow="' + i + '"' + (q.link ? '' : ' disabled') + ' aria-label="Show QR for ' + ppEsc(p[0]) + '"', 'dark') + pgBtn('Copy Link', 'data-qrcopy="' + i + '"' + (q.link ? '' : ' disabled') + ' aria-label="Copy link for ' + ppEsc(p[0]) + '"') + '</div></section>'; }).join('') + '</div>';
+}
+/* more than one room on the same day? Only then do room choices show. */
+function inRooms() { var n = {}, L = (EVS.qr && EVS.qr.qr) || []; return PP_CO === 'c1' || !PP_CO || L.some(function (q) { n[q.dayLabel] = (n[q.dayLabel] || 0) + 1; return n[q.dayLabel] > 1; }); }
+function inTop(r) {
+  var q = r.quotes.slice(0, 2), c = r.changes.slice(0, 2);
+  return inCols(inCard('What worked', q.length ? q.map(function (x) { return pgBox('', '\u201c' + ppEsc(x.q) + '\u201d'); }).join('') : '<p>No shareable quotes yet.</p>'), inCard('What to change', c.length ? c.map(function (x) { return pgBox('', '\u201c' + ppEsc(x.t) + '\u201d'); }).join('') : '<p>No suggestions yet.</p>'));
+}
+function inSaid(r) {
+  var h = inTop(r), big = null; r.gap.forEach(function (g) { if (g.gap != null && Math.abs(g.gap) >= 0.5 && (!big || Math.abs(g.gap) > Math.abs(big.gap))) big = g; });
+  var bar = function (v, c) { return v == null ? '<span class="pgn">n/a</span>' : '<div class="inb"><i><u style="width:' + v / 5 * 100 + '%;background:' + c + '"></u></i><b>' + v.toFixed(1) + '</b></div>'; };
+  h += '<div class="intiles">' + inTile('User Reviews', r.n, r.rate == null ? 'Enter attendance for a rate' : r.rate + '% of the men who came') + inTile('Program NPS', inSigned(r.np.nps), r.np.n + ' answers') + inTile('Facilitator NPS', inSigned(r.nf.nps), r.nf.n + ' answers') + inTile('Release Notes', r.rn, 'Filed by facilitators') + '</div>';
+  h += inCard('How the days landed', '<p class="pgn">Average out of 5. Gaps of 0.5 or more are flagged.</p><div class="pgscroll"><table class="inland"><thead><tr><th scope="col">Statement</th><th scope="col">The men</th><th scope="col">Facilitators</th><th scope="col">Gap</th></tr></thead><tbody>' + r.gap.map(function (g) {
+    var fl = g.gap != null && Math.abs(g.gap) >= 0.5; return '<tr><th scope="row">' + ppEsc(g.label) + '<small>' + ppEsc(g.men) + '</small></th><td data-l="The men">' + bar(g.m, '#45c4a8') + '</td><td data-l="Facilitators">' + bar(g.f, '#14110f') + '</td><td data-l="Gap">' + (g.gap == null ? pgChip('Waiting', 'n') : !fl ? pgChip('Aligned', 'n') : pgChip('Men ' + (g.gap > 0 ? 'higher' : 'lower') + ' by ' + Math.abs(g.gap), g.gap > 0 ? 'y' : 'r')) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    (big ? '<p><b>Talk about first:</b> on ' + ppEsc(big.label.toLowerCase()) + ', the men rated the day ' + (big.gap < 0 ? 'lower' : 'higher') + ' than the facilitators did.</p>' : '') + '<p class="pgn">Predicted and actual, 0 to 10: program ' + [r.predicted.program, r.predicted.actualProgram].map(function (x) { return x == null ? 'n/a' : x; }).join(' and ') + ', facilitator ' + [r.predicted.facilitator, r.predicted.actualFacilitator].map(function (x) { return x == null ? 'n/a' : x; }).join(' and ') + '.</p>');
+  h += inCols(inCard('What helped most', inList(r.helped, 'No answers yet.', 6) + '<div class="rnl">Facilitators: landed</div>' + inList(r.landed, 'No Release Notes yet.', 5)), inCard('What got in the way', inList(r.barriersMen, 'No answers yet.', 6) + '<div class="rnl">Facilitators</div>' + inList(r.barriersFac, 'No Release Notes yet.', 5) + '<div class="rnl">Needs adjusting</div>' + inList(r.adjust, 'None flagged.', 5)), inCard('Stages that ran as designed', inList(r.arc, 'No Release Notes yet.', 4) + (r.lecture.length ? '<div class="rnl">Where lecture ran long</div>' + inMore('lecture', r.lecture, 2, inQ, INQW, '') : '')));
+  h += inCols(inCard('Quotes wall', '<p class="pgn">Only from men who said yes to sharing. A first name only when he chose that.</p>' + inMore('quotes', r.quotes, 4, function (q) { return '<div class="inq">\u201c' + ppEsc(q.q) + '\u201d<small>' + (q.who ? ppEsc(q.who) + ', ' : '') + 'Day ' + q.day + '</small></div>'; }, INQW, 'No shareable quotes yet.')), inCard('What they want changed', inMore('changes', r.changes, 4, inQ, INQW, 'No suggestions yet.')));
+  h += inCols(inCard('What they will do differently', inMore('takeaways', r.takeaways, 4, inQ, INQW, 'No answers yet.')), inCard('From the Release Notes', '<div class="rnl">Doing differently next time</div>' + inMore('facdiff', r.facDiff, 3, inQ, INQW, 'No Release Notes yet.') + '<div class="rnl">For the next facilitator</div>' + inMore('nextfac', r.nextFac, 3, inQ, INQW, 'Nothing yet.')));
+  if (inRooms()) h += inCard('By room', '<div class="pgscroll"><table class="inland"><thead><tr><th scope="col">Room</th><th scope="col">Reviews</th><th scope="col">Program NPS</th><th scope="col">Facilitator NPS</th></tr></thead><tbody>' + r.byRoom.map(function (b) { return '<tr><th scope="row">' + ppEsc(b.name) + '<small>' + ppEsc(b.fac) + '</small></th><td data-l="Reviews">' + b.n + '</td><td data-l="Program NPS">' + inSigned(b.np) + '</td><td data-l="Facilitator NPS">' + inSigned(b.nf) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (PP_CO === 'c1' || !PP_CO ? '<p class="pgn">Days 1 and 2 are matched to the facilitator each man named on the Daily Evaluation.</p>' : ''));
   return h;
 }
+function inFollow(w) {
+  if (!w) return inCard('', '<p>The follow-up numbers are not ready yet.</p>');
+  var hrs = w.medianHrs == null ? 'n/a' : w.medianHrs < 1 ? 'Under 1 hr' : w.medianHrs < 48 ? Math.round(w.medianHrs) + ' hrs' : Math.round(w.medianHrs / 24) + ' days';
+  return '<div class="intiles">' + inTile('Open now', w.open, 'On the Watch List today', w.open ? 'y' : 'g') + inTile('Requests closed', w.closed + ' of ' + w.requests, w.openReq + ' still open' + (w.aged ? ', ' + w.aged + ' aged off after 14 days' : ''), w.openReq ? 'y' : 'g') + inTile('Time to close', hrs, 'Median, start to finish', 'g') + inTile('Men reached', w.menReached, w.outreach + ' texts, calls and emails', 'g') + '</div>' +
+    inCols(inCard('Open now, by reason', inList(w.openBy, 'Nothing open. Nice work.', 6)), inCard('How we reached out', inList(w.how, 'No outreach logged yet.', 3)), inCard('Who reached out', w.byWho.length ? '<table class="inland"><thead><tr><th scope="col">Name</th><th scope="col">Closed</th><th scope="col">Reached</th></tr></thead><tbody>' + w.byWho.map(function (x) { return '<tr><th scope="row">' + ppEsc(x.k) + '</th><td data-l="Closed">' + x.closed + '</td><td data-l="Reached">' + x.reached + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>No one has closed or reached out yet.</p>')) +
+    inCard('Recently closed', inMore('wrec', w.recent, 4, function (x) { return '<li><span>' + ppEsc(x.name) + '</span><span>' + ppEsc(x.by) + ', ' + inWhen(x.at) + '</span></li>'; }, ['<ul class="inl">', '</ul>'], 'Nothing closed yet.') + '<p class="pgn">Whole program. Counts every Mark Handled and every Text, Call or Email tapped on the Watch List' + (PP_CO === 'c1' || !PP_CO ? '. Each tap is logged from Dec 17 on; before that only the latest one per man was kept' : '') + '.</p>');
+}
 function inRender() {
-  var r = EVS.ins, h = '', scopes = [['all', 'Whole program'], ['d1', 'Day 1'], ['d2', 'Day 2'], ['d3', 'Day 3'], ['d4', 'Day 4'], ['R1', 'Room 1'], ['R2', 'Room 2']];
-  if (PP_CO && PP_CO !== 'c1' && !(((EVS.qr || {}).qr || []).length > 1)) scopes = scopes.filter(function (x) { return !/^R\d$/.test(x[0]); }); /* one room: no room choices */
-  h += scoCard();
-  h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">Insights | User Reviews and Release Notes</div><h1>What the men are telling us</h1><div class="s">' + r.n + ' User Reviews' + (r.rate != null ? ' (' + r.rate + '% of attendance)' : '') + ' | ' + r.rn + ' Release Notes | ' + (r.setup ? 'Days 1 and 2 come from the Daily Evaluation' : 'User Reviews setup is not finished yet') + '</div></div></section>';
-  /* For funders, first so program leads see the headline and the report link right away */
-  h += inGroup('For funders', '');
-  h += '<div class="ineq"><section class="dbcard" style="background:#14110f;color:#f7f5f1;border-color:#14110f"><h2 class="dbh2" style="color:#f7f5f1">Funder impact line</h2><p style="margin:0;font-size:17px;line-height:26px" id="inline">' + ppEsc(r.impact.line) + '</p>' + (r.impact.attendanceIn ? '' : '<p style="margin:0;font-size:13px;color:#d8d2c8">Enter attendance in Attendance and the numbers fill in.</p>') + '<div><button class="dbgo" id="incopy">Copy line</button></div></section>' +
-    '<section class="dbcard" id="fdcard"><h2 class="dbh2">Funder report</h2><p style="margin:0">Two pages: the impact line, the scorecard, attendance, the men\'s ratings, quotes and credential progress. Write what the numbers mean first, then add the funder\'s name and next-cohort details. Save the report as a PDF once it is open.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="dbgo" id="fdfill" style="border-color:#14110f;background:#ffbb00">Fill in details</button><a class="dbgo" id="fdopen" href="funder.html?v=2" target="_blank" rel="noopener" style="border-color:#14110f;background:#ffffff">Open the report</a></div><p class="muted" style="margin:0;font-size:13px" id="fdstat"></p></section></div>';
-  h += EVS.qr ? evQrSection(EVS.qr) : '<section class="dbcard"><div class="center"><span class="spin"></span> Loading QR codes...</div></section>';
-  h += '<div class="dbfrow">' + scopes.map(function (s) { return '<button class="dbf' + (r.scope === s[0] ? ' on' : '') + '" data-scope="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>';
-  var tile = function (v, t, s) { return '<div class="dbneed" style="cursor:default;border-top:4px solid #ffbb00"><b class="n">' + v + '</b><span class="t">' + t + '</span><span class="m">' + s + '</span></div>'; };
-  h += '<div class="dbneeds">' + tile(inSigned(r.np.nps), 'Program NPS', r.np.n + ' answers | would recommend BMAI') + tile(inSigned(r.nf.nps), 'Facilitator NPS', r.nf.n + ' answers') +
-    tile((r.conf.before == null ? 'n/a' : r.conf.before) + ' to ' + (r.conf.now == null ? 'n/a' : r.conf.now), 'AI confidence', 'Before vs. after, out of 5') + tile(r.rate == null ? r.n : r.rate + '%', r.rate == null ? 'User Reviews' : 'Response rate', r.rate == null ? 'Enter attendance for a rate' : r.n + ' reviews | ' + r.att + ' attended') + '</div>';
-  /* 1. How the days landed */
-  h += inGroup('How the days landed', 'The men\'s ratings next to the facilitators\' read');
-  var big = null; r.gap.forEach(function (g) { if (g.gap != null && Math.abs(g.gap) >= 0.5 && (!big || Math.abs(g.gap) > Math.abs(big.gap))) big = g; });
-  h += '<section class="dbcard"><h2 class="dbh2">User Reviews vs. Release Notes</h2><p class="muted" style="margin:0;font-size:13px">Average out of 5 | gaps of 0.5 or more are flagged</p><div style="overflow-x:auto"><table class="dbtbl" style="min-width:640px"><thead><tr><th>Statement</th><th>The men</th><th>Facilitators</th><th>Gap</th></tr></thead><tbody>' +
-    r.gap.map(function (g) { var fl = g.gap != null && Math.abs(g.gap) >= 0.5, bg = fl ? (g.gap > 0 ? '#e0f4ef' : '#fbeceb') : '#e9e5de', fg = fl ? (g.gap > 0 ? '#0f6b58' : '#9c2b2b') : '#14110f';
-      var bar = function (v, c) { return v == null ? '<span class="muted">n/a</span>' : '<div style="display:flex;align-items:center;gap:8px"><div style="width:110px;height:8px;background:#ece7df;border-radius:4px"><div style="width:' + (v / 5 * 100) + '%;height:8px;background:' + c + ';border-radius:4px"></div></div><b>' + v.toFixed(1) + '</b></div>'; };
-      return '<tr><td style="white-space:normal;min-width:220px"><b>' + ppEsc(g.label) + '</b><div class="muted" style="font-size:12px">' + ppEsc(g.men) + '</div></td><td>' + bar(g.m, '#45c4a8') + '</td><td>' + bar(g.f, '#14110f') + '</td><td><span class="dbpill" style="background:' + bg + ';color:' + fg + '">' + (g.gap == null ? 'Waiting' : fl ? (g.gap > 0 ? 'Men higher by ' + g.gap : 'Men lower by ' + Math.abs(g.gap)) : 'Aligned') + '</span></td></tr>'; }).join('') + '</tbody></table></div>' +
-    (big ? '<p style="margin:0;font-size:14px"><b>Read it this way:</b> on ' + ppEsc(big.label.toLowerCase()) + ', the men rated the day ' + (big.gap < 0 ? 'lower' : 'higher') + ' than facilitators did. That is the one to talk about before the next session.</p>' : '') +
-    '<p class="muted" style="margin:0;font-size:13px">Predicted vs. actual (0 to 10): program ' + (r.predicted.program == null ? 'n/a' : r.predicted.program) + ' predicted, ' + (r.predicted.actualProgram == null ? 'n/a' : r.predicted.actualProgram) + ' actual | facilitator ' + (r.predicted.facilitator == null ? 'n/a' : r.predicted.facilitator) + ' predicted, ' + (r.predicted.actualFacilitator == null ? 'n/a' : r.predicted.actualFacilitator) + ' actual.</p></section>';
-  h += '<div class="ineq"><section class="dbcard"><h2 class="dbh2">What helped most</h2>' + inList(r.helped, 'No answers yet.', 6) + '<div class="rnl">Facilitators: landed</div>' + inList(r.landed, 'No Release Notes yet.', 5) + '<div class="rnl">Facilitators: needs adjusting</div>' + inList(r.adjust, 'None flagged.', 5) + '</section>' +
-    '<section class="dbcard"><h2 class="dbh2">What got in the way</h2><div class="rnl">The men</div>' + inList(r.barriersMen, 'No answers yet.', 6) + '<div class="rnl">Facilitators</div>' + inList(r.barriersFac, 'No Release Notes yet.', 6) + '</section></div>';
-  h += '<div class="ineq"><section class="dbcard"><h2 class="dbh2">Building and judgment</h2><div class="rnl">Time spent building with AI (the men)</div>' + inList(r.build.men, 'No answers yet.') + '<div class="rnl">Same question (facilitators)</div>' + inList(r.build.fac, 'No Release Notes yet.') +
-    '<p style="margin:0;font-size:14px">' + r.verify.yes + ' of ' + r.verify.asked + ' men said they checked or questioned an AI answer with VERIFY or ETHICS. Facilitators rate that practice ' + (r.verify.fac == null ? 'n/a' : r.verify.fac + ' of 5') + '.</p></section>' +
-    '<section class="dbcard"><h2 class="dbh2">Credential momentum</h2><div class="rnl">What the day moved forward</div>' + inList(r.moved, 'No answers yet.') + '<p style="margin:0;font-size:14px">Readiness for both credentials: <b>' + (r.ready == null ? 'n/a' : r.ready + ' of 5') + '</b></p></section></div>';
-  /* 2. In their words */
-  h += inGroup('In their words', 'Newest first');
-  h += '<section class="dbcard"><h2 class="dbh2">Quotes wall</h2><p class="muted" style="margin:0;font-size:13px">Only from men who said yes to sharing. A first name only when he chose that.</p>' +
-    inMore('quotes', r.quotes, 4, function (q) { return '<blockquote class="inpost">&ldquo;' + ppEsc(q.q) + '&rdquo;<small>' + (q.who ? ppEsc(q.who) + ', ' : '') + 'Track B, Day ' + q.day + '</small></blockquote>'; }, ['<div class="inposts">', '</div>'], 'No shareable quotes yet.') + '</section>';
-  h += '<div class="ineq"><section class="dbcard"><h2 class="dbh2">What they want changed</h2>' + inMore('changes', r.changes, 4, inQ, INQW, 'No suggestions yet.') + '</section>' +
-    '<section class="dbcard"><h2 class="dbh2">One thing they will do differently</h2>' + inMore('takeaways', r.takeaways, 4, inQ, INQW, 'No answers yet.') + '</section></div>';
-  h += '<section class="dbcard"><h2 class="dbh2">From the Release Notes</h2><div class="ineq"><div><div class="rnl">Doing differently next time</div>' + inMore('facdiff', r.facDiff, 3, inQ, INQW, 'No Release Notes yet.') + '<div class="rnl" style="margin-top:14px">For the next facilitator</div>' + inMore('nextfac', r.nextFac, 3, inQ, INQW, 'Nothing yet.') + '</div>' +
-    '<div><div class="rnl">Learning Arc stages that ran as designed</div>' + inList(r.arc.map(function (a) { return { k: a.k, n: a.n }; }), '', 4) + (r.lecture.length ? '<div class="rnl" style="margin-top:14px">Where lecture ran long</div>' + inMore('lecture', r.lecture, 3, inQ, INQW, '') : '') + '</div></div></section>';
-  /* 3. Support and follow-up */
-  h += inGroup('Support and follow-up', '');
-  h += inWatch(r.watch);
-  h += '<section class="dbcard"><h2 class="dbh2">By room</h2><p class="muted" style="margin:0;font-size:13px">Days 1 and 2 are matched to the facilitator each man named on the Daily Evaluation.</p><div style="overflow-x:auto"><table class="dbtbl" style="min-width:460px"><thead><tr><th>Room</th><th>Reviews</th><th>Program NPS</th><th>Facilitator NPS</th></tr></thead><tbody>' + r.byRoom.map(function (b) { return '<tr><td><b>' + ppEsc(b.name) + '</b> | ' + ppEsc(b.fac) + '</td><td>' + b.n + '</td><td>' + inSigned(b.np) + '</td><td>' + inSigned(b.nf) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
-  app.querySelector('.dbw').innerHTML = h;
-  if (EVS.qr) evQrBind(EVS.qr);
-  [].forEach.call(app.querySelectorAll('[data-scope]'), function (b) { b.onclick = function () { EVS.scope = b.getAttribute('data-scope'); INSX = {}; inView(); }; });
-  [].forEach.call(app.querySelectorAll('[data-insx]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-insx'), y = scrollY; INSX[k] = !INSX[k]; inRender(); scrollTo(0, y); }; });
-  fdBind(); scoBind();
-  if (INJUMP) { INJUMP = false; var fc = document.getElementById('fdcard'); fc.scrollIntoView({ block: 'center' }); fc.style.outline = '4px solid #ffbb00'; }
-  document.getElementById('incopy').onclick = function () { var b = this; try { navigator.clipboard.writeText(r.impact.line).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy line'; }, 1600); }); } catch (e) { prompt('Copy this line', r.impact.line); } };
+  var r = EVS.ins, v = INV, has = function (k) { return v === 'all' || v === k; }, scopes = [['all', 'Whole program'], ['d1', 'Day 1'], ['d2', 'Day 2'], ['d3', 'Day 3'], ['d4', 'Day 4']].concat(inRooms() ? [['R1', 'Room 1'], ['R2', 'Room 2']] : []);
+  var h = pgHead('chart', 'Insights', 'What the men said, and what the numbers show.', [[r.n, r.n === 1 ? 'review' : 'reviews'], [r.rn, 'Release Notes']], '<a class="pgb gold" data-fdopen="1" href="funder.html?v=3" target="_blank" rel="noopener">Open Report</a>' + (INF ? pgBtn('Back to Results', 'id="fdback"') : pgBtn('Add Report Details', 'data-fdform="1"')));
+  h += '<nav class="intabs" aria-label="Choose what to show">' + INVS.map(function (x) { var on = !INF && v === x[0]; return '<button type="button" data-inv="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') + '</nav>';
+  if (INF) h += fdForm(r); else {
+    if (v === 'all' || v === 'over' || v === 'said') h += '<label class="inpick">Reviews from<select id="inscope">' + scopes.map(function (s) { return '<option value="' + s[0] + '"' + (r.scope === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>';
+    if (v === 'over') h += '<h2 class="vh">Overview</h2>' + inScore(false) + inTop(r);
+    if (has('score')) h += inSec('score', inScore(true), roLead() && SCO ? pgBtn('Edit Goals', 'id="scoed"') : '');
+    if (has('tools')) h += inSec('tools', inTools());
+    if (has('fund')) h += inSec('fund', inFund(r));
+    if (has('qr')) h += inSec('qr', inQr());
+    if (has('said')) h += inSec('said', inSaid(r));
+    if (has('follow')) h += inSec('follow', inFollow(r.watch));
+  }
+  var y = scrollY; pgPage(h); scrollTo(0, y);
+  pgEach('[data-inv]', function (b) { b.onclick = function () { INV = b.getAttribute('data-inv'); INF = false; FDASK = false; inRender(); var f = app.querySelector('[data-inv="' + INV + '"]'); if (f) f.focus({ preventScroll: true }); }; });
+  var s = document.getElementById('inscope'); if (s) s.onchange = function () { EVS.scope = s.value; INSX = {}; s.disabled = true; ppCall('aInsights', [K, EVS.scope]).then(function (x) { EVS.ins = x; if (x.scope === 'all') EVS.whole = x; if (TAB === 'in') { inRender(); document.getElementById('inscope').focus({ preventScroll: true }); } }).catch(function () { s.disabled = false; }); };
+  pgEach('[data-insx]', function (b) { b.onclick = function () { var k = b.getAttribute('data-insx'); INSX[k] = !INSX[k]; inRender(); }; });
+  if (EVS.qr) evQrBind(EVS.qr); fdBind(r); scoBind();
+  var c = document.getElementById('incopy'); if (c) c.onclick = function () { try { navigator.clipboard.writeText(r.impact.line).then(function () { c.textContent = 'Copied'; setTimeout(function () { c.textContent = 'Copy Line'; }, 1600); }); } catch (e) { prompt('Copy this line', r.impact.line); } };
 }
 
 /* ---------- Labs 2.3 and 2.4: view a man's lab, take the points back, restore them ---------- */
@@ -358,58 +365,48 @@ function evSigBind(r) {
   [].forEach.call(app.querySelectorAll('[data-sigsend]'), function (b) { b.onclick = function () { var s = r.sigs[+b.getAttribute('data-sigsend')]; b.disabled = true; b.textContent = 'Sending...'; ppCall('aSigSend', [K, s.email]).then(function () { b.textContent = 'Sent'; }).catch(function (e) { b.disabled = false; b.textContent = 'Try again'; b.title = e.message; }); }; });
 }
 
-/* ---------- Funder report: fill in the details before opening it (Dec 20, 2026) ---------- */
+/* ---------- Funder report: fill in the details before opening it ---------- */
 function fdKeep(t) { t = String(t || '').trim(); return t.length >= 12 && !/^(n\/?a|none|nothing|not sure|no|great|good|we.?re good|everything)\b/i.test(t) && !/^(nothing|not sure|n\/a)/i.test(t); }
-var FDASK = false;
 function fdSaved() { try { return JSON.parse(ppStore(ppCoKey('bmaiFunderEdits')) || '{}'); } catch (e) { return {}; } }
 function fdStatus() {
   var el = document.getElementById('fdstat'); if (!el) return;
   var s = fdSaved(), need = ['words', 'funder', 'dates', 'seats', 'email'].filter(function (k) { return !s[k] || /^\[/.test(s[k]); });
-  el.textContent = need.length ? !fdWords() ? 'Before it opens, add two sentences on what the numbers mean.' : 'Finish Fill in details so the report opens complete.' : 'Details saved for ' + (s.funder || 'this report') + '. Open the report to save it as a PDF.';
+  el.textContent = !fdWords() ? 'Before it opens, add two sentences on what the numbers mean.' : need.length ? 'A few details are still blank.' : 'Details are saved for ' + s.funder + '.';
 }
 /* The report opens once "What the numbers mean" is written. The form comes up first when it is blank. */
 function fdWords() { var w = String(fdSaved().words || '').trim(); return w.length >= 12 && !/^\[/.test(w); }
-function fdBind() {
-  var b = document.getElementById('fdfill'); if (!b) return; fdStatus();
-  var op = document.getElementById('fdopen'); if (op) op.onclick = function (e) { if (fdWords()) return; e.preventDefault(); FDASK = true; b.click(); };
-  b.onclick = function () {
-    b.disabled = true; b.textContent = 'Loading...';
-    ppCall('aInsights', [K, 'all']).then(function (r) { b.disabled = false; b.textContent = 'Fill in details'; fdForm(r); })
-      .catch(function (e) { b.disabled = false; b.textContent = 'Fill in details'; alert(e.message); });
-  };
-}
+var FDK = ['words', 'more', 'funder', 'by', 'nextwhen', 'dates', 'seats', 'contact', 'email'];
 function fdForm(r) {
-  var ask = FDASK; FDASK = false;
-  var s = fdSaved(), who = WHO || {}, chg = (r.changes || []).filter(function (x) { return fdKeep(x.t); }).slice(0, 2);
-  var v = function (k, d) { var x = s[k]; return ppEsc(x && !/^\[/.test(x) ? x : (d || '')); };
-  var f = function (id, label, val, ph, hint) { return '<div><label for="fd_' + id + '">' + label + '</label><input id="fd_' + id + '" type="text" value="' + val + '" placeholder="' + ph + '"' + (hint ? ' aria-describedby="fdh_' + id + '"' : '') + '>' + (hint ? '<div class="muted" id="fdh_' + id + '" style="font-size:12px;margin-top:4px">' + hint + '</div>' : '') + '</div>'; };
-  var h = '<div class="modal" id="fdbg"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fdh" style="max-width:620px"><div class="banner" style="background:#14110f"><div class="k">Funder report</div><h2 id="fdh">Fill in the details</h2><p>These fill the highlighted spots, so the report opens complete. You can still change anything on the report itself.</p><button class="x" id="fdx" aria-label="Close">&times;</button></div>' +
-    '<form id="fdf" style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:14px">' +
-    f('funder', 'Funder name', v('funder'), 'For example, IAAQLI', 'Shows in the header and the Prepared for line.') +
-    f('by', 'Prepared by', v('by', (who.first || '') + ' ' + (who.last || '') + (who.role === 'lead' ? ', lead facilitator' : '')), 'Your name and role, or the program team', '') +
-    '<div style="order:-1' + (ask ? ';background:#fff3cc;border-left:5px solid #ffbb00;border-radius:8px;padding:12px 14px' : '') + '"><label for="fd_words">What the numbers mean</label>' + (ask ? '<p style="margin:0 0 8px;font-size:14px" id="fdwhy">Start here. The funder sees this right beside the scorecard, so the report waits for it.</p>' : '') + '<textarea id="fd_words" rows="3" maxlength="420" placeholder="Two sentences: what the results tell us, and what changes next" style="min-height:84px">' + v('words') + '</textarea></div>' +
-    (chg.length ? '<fieldset style="border:1px solid #e3ded5;border-radius:10px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:12px"><legend style="font-weight:700;padding:0 6px">What we heard, and what we are changing</legend>' + chg.map(function (x, i) {
-      return '<div><label for="fd_chg' + i + '">They said: <span style="font-weight:400">' + ppEsc(x.t.slice(0, 140)) + '</span></label><input id="fd_chg' + i + '" type="text" value="' + v('chg' + i) + '" placeholder="One line on what changes for the next cohort"></div>';
-    }).join('') + '</fieldset>' : '') +
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">' + f('nextwhen', 'Next cohort (month)', v('nextwhen', 'January 2027'), 'January 2027', '') + f('seats', 'Open seats', v('seats'), 'For example, 20', '') + '</div>' +
-    f('dates', 'Next cohort dates', v('dates'), 'For example, Jan 16 to 17 and Jan 23 to 24', '') +
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">' + f('contact', 'Questions go to', v('contact', 'Mumineen CDC'), 'Name or organization', '') + f('email', 'Contact email', v('email', 'connect@mumineencdc.org'), 'name@example.org', '') + '</div>' +
-    '<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn gold" type="submit">Save and open the report</button><button class="btn line" type="button" id="fdsave">Save only</button>' + (ask ? '<button class="btn line" type="button" id="fdany">Open Anyway</button>' : '') + '<span id="fdm" class="muted" style="font-size:13px"></span></div></form></div></div>';
-  var M = document.createElement('div'); M.id = 'fdwrap'; M.innerHTML = h; document.body.appendChild(M);
-  var close = function () { M.remove(); fdStatus(); var b = document.getElementById('fdfill'); if (b) b.focus(); };
-  document.getElementById('fdx').onclick = close;
-  document.getElementById('fdbg').onclick = function (e) { if (e.target.id === 'fdbg') close(); };
-  M.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-  document.getElementById(fdWords() ? 'fd_funder' : 'fd_words').focus();
+  var s = fdSaved(), who = WHO || {}, e = ppEsc, C = coNow(), chg = ((EVS.whole || r).changes || []).filter(function (x) { return fdKeep(x.t); }).slice(0, 2);
+  var v = function (k, d) { var x = s[k]; return e(x && !/^\[/.test(x) ? x : (d || '')); };
+  var f = function (id, label, val, ph, cls) { return '<div class="' + (cls || '') + '"><label for="fd_' + id + '">' + label + '</label><input id="fd_' + id + '" type="' + (id === 'email' ? 'email' : 'text') + '" value="' + val + '" placeholder="' + ph + '"></div>'; };
+  return '<div class="fdtwo"><form id="fdf" class="pgcard" novalidate><div><h2>Add to the funder report</h2><p>These fill the report before it opens. You can still type over anything on the report itself.</p></div>' +
+    '<div' + (FDASK ? ' class="notice"' : '') + '><label for="fd_words" class="pgl">What the numbers mean</label><textarea id="fd_words" class="pgta" rows="4" maxlength="420" aria-describedby="fdleft" placeholder="Two sentences: what the results tell us, and what changes next">' + v('words') + '</textarea><small id="fdleft"></small></div>' +
+    (chg.length ? '<fieldset><legend>What we heard, and what we are changing</legend>' + chg.map(function (x, i) { return '<div><label for="fd_chg' + i + '">They said: \u201c' + e(fdCut(x.t)) + '\u201d</label><input id="fd_chg' + i + '" type="text" maxlength="140" value="' + v('chg' + i) + '" placeholder="One line on what changes for the next cohort"></div>'; }).join('') + '</fieldset>' : '') +
+    '<div><label for="fd_more" class="pgl">Anything else to include</label><textarea id="fd_more" class="pgta" rows="2" maxlength="280" aria-describedby="fdmleft" placeholder="Optional: a win, a partner to thank, or a need">' + v('more') + '</textarea><small id="fdmleft"></small></div>' +
+    '<div class="fdg">' + f('funder', 'Funder name', v('funder'), 'For example, IAAQLI') + f('by', 'Prepared by', v('by', (who.first || '') + ' ' + (who.last || '') + (who.role === 'lead' ? ', lead facilitator' : '')), 'Your name and role') + '</div><div class="fdg three">' + f('nextwhen', 'Next cohort', v('nextwhen', PP_CO === 'c1' || !PP_CO ? 'January 2027' : ''), 'Month and year') + f('dates', 'Next cohort dates', v('dates'), 'For example, Jan 16 to 17 and Jan 23 to 24', 'wide') + f('seats', 'Open seats', v('seats'), '15') + '</div><div class="fdg">' + f('contact', 'Questions go to', v('contact', 'Mumineen CDC'), 'Name or organization') + f('email', 'Contact email', v('email', 'connect@mumineencdc.org'), 'name@example.org') + '</div></form>' +
+    '<aside class="pgcard fdprev" aria-label="How it prints"><h2>How it prints</h2><div id="fdprev" aria-live="polite"></div><div class="pgacts">' + pgBtn('Open Report', 'id="fdgo"', 'gold') + pgBtn('Save Only', 'id="fdsave"') + (FDASK ? pgBtn('Open Anyway', 'id="fdany"') : '') + '</div><p id="fdm" role="status" class="pgn"></p></aside></div>';
+}
+function fdBind(r) {
+  fdStatus();
+  pgEach('[data-fdform]', function (b) { b.onclick = function () { INF = true; inRender(); scrollTo(0, 0); var w = document.getElementById(fdWords() ? 'fd_funder' : 'fd_words'); if (w) w.focus({ preventScroll: true }); }; });
+  var $ = function (i) { return document.getElementById(i); }, F = $('fdf');
   var save = function () {
-    var o = fdSaved();
-    ['funder', 'by', 'words', 'nextwhen', 'seats', 'dates', 'contact', 'email'].forEach(function (k) { var el = document.getElementById('fd_' + k); if (el) { var t = el.value.trim(); if (t) o[k] = t; else delete o[k]; } });
-    chg.forEach(function (x, i) { var t = document.getElementById('fd_chg' + i).value.trim(); if (t) o['chg' + i] = t; else delete o['chg' + i]; });
-    if (o.funder) o.funder2 = o.funder; else delete o.funder2;
-    try { ppStore(ppCoKey('bmaiFunderEdits'), JSON.stringify(o)); } catch (e) {}
-    return o;
+    var o = fdSaved(); FDK.concat(['chg0', 'chg1']).forEach(function (k) { var el = $('fd_' + k); if (el) { var t = el.value.trim(); if (t) o[k] = t; else delete o[k]; } });
+    if (o.funder) o.funder2 = o.funder; else delete o.funder2; try { ppStore(ppCoKey('bmaiFunderEdits'), JSON.stringify(o)); } catch (e) {} return o;
   };
-  document.getElementById('fdsave').onclick = function () { save(); document.getElementById('fdm').textContent = 'Saved.'; };
-  document.getElementById('fdf').onsubmit = function (e) { e.preventDefault(); save(); if (!fdWords()) { var m = document.getElementById('fdm'), w = document.getElementById('fd_words'); m.style.color = '#9c2b2b'; m.textContent = 'Saved. Add what the numbers mean, and the report opens.'; w.focus(); return; } window.open('funder.html?v=2', '_blank', 'noopener'); close(); };
-  var any = document.getElementById('fdany'); if (any) any.onclick = function () { save(); window.open('funder.html?v=2', '_blank', 'noopener'); close(); };
+  var open = function () { window.open('funder.html?v=3', '_blank', 'noopener'); };
+  pgEach('[data-fdopen]', function (a) { a.onclick = function (ev) { if (F) save(); if (fdWords()) return; ev.preventDefault(); FDASK = true; INF = true; inRender(); scrollTo(0, 0); $('fd_words').focus({ preventScroll: true }); $('fdm').textContent = 'Start with what the numbers mean. The funder reads it right beside the scorecard, so the report waits for it.'; }; });
+  if (!F) return;
+  var val = function (k) { var el = $('fd_' + k); return el ? ppEsc(el.value.trim()) : ''; }, paint = function () {
+    var w = val('words'), chg = [0, 1].filter(function (i) { return $('fd_chg' + i); });
+    $('fdleft').textContent = 420 - $('fd_words').value.length + ' characters left. Needed before the report opens.'; $('fdmleft').textContent = 280 - $('fd_more').value.length + ' characters left. The report stays at two pages.';
+    $('fdprev').innerHTML = '<div class="' + (w ? '' : 'blank') + '"><b>What the numbers mean:</b> ' + (w || 'Still blank. Add two sentences.') + '</div>' + (val('more') ? '<div><b>Also:</b> ' + val('more') + '</div>' : '') + (chg.length ? '<div><b>What we heard</b>' + chg.map(function (i) { return '<p>' + ppEsc(document.querySelector('label[for=fd_chg' + i + ']').textContent.replace(/^They said: /, '')) + '<br><b class="' + (val('chg' + i) ? 'g' : 'y') + '">' + (val('chg' + i) || 'Add what changes.') + '</b></p>'; }).join('') + '</div>' : '') +
+      '<div class="next"><b>Next cohort:</b> ' + (val('nextwhen') || 'Add a month') + '<br>' + (val('dates') || 'Add dates') + ', ' + (val('seats') || 'add') + ' open seats<br>' + val('contact') + (val('email') ? ', ' + val('email') : '') + '</div>';
+  };
+  F.oninput = paint; paint(); F.onsubmit = function (e) { e.preventDefault(); };
+  $('fdback').onclick = function () { save(); INF = false; FDASK = false; inRender(); };
+  $('fdsave').onclick = function () { save(); $('fdm').textContent = 'Saved on this computer.'; };
+  $('fdgo').onclick = function () { save(); if (!fdWords()) { $('fdm').innerHTML = '<span class="pgbad">Saved. Add what the numbers mean, and the report opens.</span>'; $('fd_words').focus(); return; } open(); };
+  if ($('fdany')) $('fdany').onclick = function () { save(); open(); };
 }

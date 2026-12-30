@@ -16,17 +16,9 @@ function scoRows(s, i) {
     { t: 'Promoted or took on more', m: 'Asked 12 months after graduation', v: 'Due ' + s.promoDue, bar: 0, goal: g.promo, gt: g.promo + '%', s: ['Too early', 'n'], later: 1 }
   ];
 }
-function scoCard() {
-  if (SCO === null) return '<section class="dbcard"><div class="center"><span class="spin"></span> Loading the scorecard...</div></section>';
-  if (!SCO || !EVS.whole) return '';
-  var C = coNow();
-  return '<section class="dbcard sco"><div class="scoh"><div><h2 class="roh" style="font-size:28px;line-height:34px">Program scorecard</h2><div>' + (C ? ppEsc(C.name) + '. ' : '') + 'Counted against all ' + SCO.enrolled + ' men enrolled, including any who left.</div></div>' + (roLead() ? '<button class="btn line" type="button" id="scoed">Edit Goals</button>' : '') + '</div>' +
-    '<div class="scog" role="table" aria-label="Program scorecard"><div class="scor scot" role="row">' + ['Measure', 'Result', 'Against the goal', 'Goal', 'Status'].map(function (x) { return '<span role="columnheader">' + x + '</span>'; }).join('') + '</div>' +
-    scoRows(SCO, EVS.whole).map(function (r) {
-      return '<div class="scor" role="row"><span role="cell"><b>' + r.t + '</b><small>' + r.m + '</small></span><span role="cell" class="scov' + (/^(Not|Due)/.test(r.v) ? ' wait' : '') + '">' + r.v + '</span><span role="cell" class="scob"><i style="width:' + Math.min(100, r.bar) + '%' + (r.s[1] === 'y' ? ';background:#b88700' : '') + '"></i>' + (r.goal == null ? '' : '<em style="left:' + r.goal + '%" title="Goal ' + r.gt + '"></em>') + '</span><span role="cell"><span class="scol">Goal </span>' + r.gt + '</span><span role="cell">' + roPill(r.s[0], r.s[1]) + '</span></div>';
-    }).join('') + '</div></section>';
-}
-function scoLoad() { SCO = null; ppCall('aScore', [K]).then(function (s) { SCO = s; }, function (e) { console.error(e); SCO = false; }).then(function () { if (TAB === 'in' && EVS.ins) inRender(); }); }
+/* Shorten a man's words at the end of a word, for the funder report and its form. */
+function fdCut(t) { t = String(t || '').trim(); return t.length <= 140 ? t : t.slice(0, 137).replace(/[\s,.;:]+\S*$/, '') + '...'; }
+function scoLoad() { SCO = null; ppCall('aScore', [K]).then(function (s) { SCO = s; }, function (e) { console.error(e); SCO = false; }).then(function () { if (TAB === 'in' && EVS.ins && !INF) inRender(); }); }
 function scoBind() {
   var b = document.getElementById('scoed'); if (!b) return;
   b.onclick = function () {

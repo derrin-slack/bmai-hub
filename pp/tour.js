@@ -5,17 +5,17 @@ var TOUR = [], TI = -1;
 function tourSteps() {
   var lead = roLead(), ph = navPhone(), go = function (k) { return '#rail [data-nav="' + k + '"]'; };
   return [
-    { t: ph ? '#navbtn' : '#rail', h: 'Your new menu', p: (ph ? 'Tap Menu to see every page, sorted into six groups.' : 'Every page lives here, in six groups. Point at a group, or tap it, to see its pages.') + ' A gold number means something is waiting for you.' },
+    { t: ph ? '#navbtn' : '#rail', h: 'Your new menu', p: (ph ? 'Tap Menu to see every page, sorted into six groups.' : 'Every page lives here, in six groups. Point at a group, or tap it, to see its pages.') + ' A gold number means something is waiting for you. Cards at the bottom of each page take you back to the dashboard or on to the rest of that group.' },
     { t: '.cohsw', h: 'Check the cohort first', p: 'Everything on the page follows the cohort picked here. Make sure it is right before you approve, score or take attendance.' },
     { t: '#dcneeds', h: 'Start with what is waiting', p: 'Gold boxes need you. Tap one to go straight to that work. White boxes are caught up.' },
     { t: '#dcroom', h: 'In the room', p: 'On a program day, the tools you need in the room move to the top.' },
     { t: '#dcmen', h: 'Your men at a glance', p: 'See each man\u2019s days, Proof Packet and labs, or switch to the Leaderboard.' + (lead ? ' See All opens every column, with the certificate buttons.' : ' See All opens every column.') },
     { t: '#dcwatch', h: 'Who needs a call', p: 'Men who missed a day, went quiet or asked for help show up here. Text, Call and Email start a message for you.' },
     { t: '#dcscreens', h: lead ? 'Your presenter screens' : 'Session tools', p: lead ? 'One card for each day, always the newest version. The next session is marked.' : 'Your Release Notes and the review code for the men.' },
-    { t: go('at'), h: 'Take attendance early', p: 'Mark everyone within the first 15 minutes, so someone can reach out to a man who is missing the same day.' },
-    { t: go('pp'), h: 'Review Proof Packets daily', p: 'Approve a piece, or ask for one change with a short note. The credential depends on all eight, so try to clear these before 8 PM.' },
-    { t: go('su'), h: 'Answer questions', p: 'Every Get Help question lands here. Try to answer within 24 hours. Your reply goes to his email and shows in his hub.' },
-    { t: go('rn'), h: 'Learn from every session', p: 'File your Release Notes within two days. Insights, just above, shows them beside what the men said.' },
+    { t: go('at'), h: 'Take attendance early', p: 'All four days are in one view. Mark everyone within the first 15 minutes, so someone can reach out to a man who is missing the same day.' },
+    { t: go('pp'), h: 'Review Proof Packets daily', p: 'The oldest piece opens first. Approve it, or request a change with a short note, and the next one opens. The credential depends on all eight, so try to clear these before 8 PM.' },
+    { t: go('su'), h: 'Answer questions', p: 'Every Get Help question lands here. Try to answer within 24 hours. Start from an answer you have sent before. Your reply goes to his email and shows in his hub.' },
+    { t: go('rn'), h: 'Learn from every session', p: 'File your Release Notes within two days. Insights, just above, shows them beside what the men said. Show All puts it on one page.' },
     { t: go('mg'), h: 'See every email', p: 'Messages shows what the hub sends, who gets it and when. Edit, pause or write a new one here. Certificate signatures are in this group too.' },
     { t: go('lib:fac'), h: 'Find any file', p: 'The Library holds the workbooks, slides and print files, always the current version. Files open right here, with no Google account.' }
   ].filter(function (s) { return document.querySelector(s.t); }).map(function (s, i, all) { if (i === all.length - 1) s.x = 'Want this again? Tap <b>Take the tour</b> at the bottom of any page.'; return s; });
