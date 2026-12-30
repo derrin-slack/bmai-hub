@@ -42,7 +42,7 @@ function mgTopBind() { var b = document.getElementById('mgnew'); if (b) b.onclic
 
 /* ---------- Schedule ---------- */
 function mgListDraw() {
-  var c = MG.co, R = MG.rows.filter(function (r) { return mgKeep(r.men); }), next = MG.rows.filter(function (r) { return r.next && !r.off; }).sort(function (a, b) { return a.next - b.next; })[0], G = ['Didn\u2019t go out', 'Before Day One', 'During the program', 'After graduation'];
+  var c = MG.co, R = MG.rows.filter(function (r) { return mgKeep(r.men); }), next = MG.rows.filter(function (r) { return r.next && !r.off && r.warn !== 'Needs a name'; }).sort(function (a, b) { return a.next - b.next; })[0], G = ['Didn\u2019t go out', 'Before Day One', 'During the program', 'After graduation'];
   var h = mgTop('Every dated email for ' + ppEsc(c.name) + ': what it says, who gets it and when.', true) + mgSay() +
     (c.status === 'draft' ? '<div class="mgnote" role="status"><b>' + ppEsc(c.name) + ' is still a draft, so nothing goes to the men yet.</b> These start when you open the cohort. Edit anything before then.</div>' : c.status === 'closed' ? '<div class="mgnote" role="status"><b>' + ppEsc(c.name) + ' is closed.</b> Nothing on this page goes out.</div>' : '') +
     '<div class="mgcard" style="flex-flow:row wrap;justify-content:space-between;align-items:center"><div style="flex:1 1 320px"><b style="color:#0b4f41">' + (c.status === 'open' ? 'Next up' : 'First one after you open it') + '</b>' + (next ? '<h2>' + mgWhen(next.next) + '</h2><p>\u201c' + ppEsc(next.name) + '\u201d | ' + ppEsc(next.who) + '</p>' : '<h2>Nothing is scheduled</h2>') + '</div>' + mgFil() + '</div>';
@@ -55,7 +55,7 @@ function mgListDraw() {
     }).join('') + '</div></section>';
   });
   if (!R.length) h += '<div class="mgcard"><p>Nothing here. Choose All to see the rest.</p></div>';
-  h += '<section class="mgcard"><h2>Good to know</h2><p>The lead facilitator and the program director can change messages. Nobody else sees this page.</p><p>Emails leave within 30 minutes of the time shown. Daily emails can take up to an hour.</p><p>Emails you or Claude send from Gmail are not listed here.</p></section>';
+  h += '<section class="mgcard"><h2>Good to know</h2><p>The lead facilitator and the program director can change messages. Nobody else sees this page.</p><p>Emails leave within 30 minutes of the time shown. Daily emails can take up to an hour.</p>' + (MG.rows.some(function (r) { return r.warn === 'Needs a name'; }) ? '<p>\u201cNeeds a name\u201d means nobody has that role in the Launch Wizard. The email goes to the coordinator or the lead instead, and it doesn\u2019t go at all until at least one role has a name and email.</p>' : '') + '<p>Emails you or Claude send from Gmail are not listed here.</p></section>';
   mgFrame(h); mgTopBind(); mgFilBind(); mgRowBind();
 }
 function mgRowBind() {
