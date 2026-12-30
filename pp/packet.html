@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My BMAI Hub | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="pp.css?v=10">
+<link rel="stylesheet" href="pp.css?v=11">
 <script src="pp-common.js?v=11"></script>
 <script src="help.js?v=2"></script>
 <script src="inroom.js?v=1"></script>
+<script src="libart.js?v=1"></script>
+<script src="learn.js?v=1"></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -24,7 +26,7 @@
 var T = null, ME = null, HUB = null, SC = null, CUR = 'build', BUSY = false, VIEW = 'db';
 var app = document.getElementById('app');
 var ROADMAP = '/pp/BMAI-Credential-Road-Map.pdf', CHECKLIST = '/pp/BMAI-Credential-Checklist.pdf', GUIDE = '/pp/BMAI-Where-Do-I-Go-Learner-Guide.pdf';
-var VIEWS = { pressure: 'pt', pt: 'pt', build: 'bb', bb: 'bb', db: 'db', dashboard: 'db', home: 'db', challenge: 'ch', ch: 'ch', checkin: 'ck', ck: 'ck', labs: 'lb', lb: 'lb', self: 'sc', sc: 'sc', pp: 'pp', proof: 'pp', my: 'my', lab23: 'lab23', lab24: 'lab24', lab32: 'lab32', lab33: 'lab33', lab34: 'lab34', lab36: 'lab36', bonus: 'lab36', dir: 'dir', directory: 'dir', cohort: 'dir', help: 'help', requests: 'help' };
+var VIEWS = { pressure: 'pt', pt: 'pt', build: 'bb', bb: 'bb', db: 'db', dashboard: 'db', home: 'db', challenge: 'ch', ch: 'ch', checkin: 'ck', ck: 'ck', labs: 'lb', lb: 'lb', self: 'sc', sc: 'sc', pp: 'pp', proof: 'pp', my: 'my', lab23: 'lab23', lab24: 'lab24', lab32: 'lab32', lab33: 'lab33', lab34: 'lab34', lab36: 'lab36', bonus: 'lab36', dir: 'dir', directory: 'dir', cohort: 'dir', help: 'help', requests: 'help', library: 'lib', lib: 'lib' };
 var ACADEMY = 'https://www.knowmoretraining.com/program/bmai-career-advance';
 var REVEAL = Date.UTC(2026, 11, 20, 15, 30); /* Round 1 Top 3 revealed in the room; board, ranks and points hidden until 10:30 AM Indianapolis */
 var CW = null; /* words and dates for this cohort; empty for Cohort 1, which keeps the words written below */
@@ -79,7 +81,7 @@ function start() {
   if (!T) return signInView();
   load();
 }
-function setUrl() { var v = { db: '', ch: 'challenge', ck: 'checkin', lb: 'labs', sc: 'self', pp: 'pp', my: 'my', lab23: 'lab23', lab24: 'lab24', lab32: 'lab32', lab33: 'lab33', lab34: 'lab34', lab36: 'lab36', dir: 'directory', help: 'help', pt: 'pressure', bb: 'build' }[VIEW]; history.replaceState(null, '', location.pathname + (v ? '?v=' + v : '')); }
+function setUrl() { var v = { db: '', ch: 'challenge', ck: 'checkin', lb: 'labs', sc: 'self', pp: 'pp', my: 'my', lab23: 'lab23', lab24: 'lab24', lab32: 'lab32', lab33: 'lab33', lab34: 'lab34', lab36: 'lab36', dir: 'directory', help: 'help', pt: 'pressure', bb: 'build', lib: 'library' }[VIEW]; history.replaceState(null, '', location.pathname + (v ? '?v=' + v : '')); }
 function go(v, k) { if (v === 'db' || v === 'ch' || v === 'ck' || v === 'lb') HUB = null; VIEW = v; if (k) CUR = k; setUrl(); render(); window.scrollTo({ top: 0 }); }
 function load() {
   ppCall('me', [T]).then(function (m) { ME = m; calSet(m); render(); }).catch(function (e) { ppStore('ppT', null); T = null; signInView(e.message); });
@@ -112,12 +114,13 @@ function render() {
   document.getElementById('meta').innerHTML = '<span class="mn">' + ppEsc(ME.first + ' ' + ME.last) + '</span>' +
     (VIEW === 'pp' ? '<span class="mp"><span class="bar"><span style="width:' + (n / 8 * 100) + '%"></span></span> ' + n + ' of 8 approved</span><span class="due">' + W('due', 'Due Sun, Dec 20') + '</span>' : '') +
     (ppStore('ppK') ? ' <a href="/pp/review.html" style="color:#ffbb00;font-size:13px;font-weight:700">Facilitator Hub</a>' : '') +
-    ' <a href="#" id="so" style="color:#c9c2b6;font-size:13px">Sign out</a>';
+    ' <a href="#" id="so" style="color:#c9c2b6;font-size:13px">Sign out</a>' + mnMeta();
   document.getElementById('so').onclick = function (e) { e.preventDefault(); ppStore('ppT', null); location.reload(); };
-  var f = { db: dbView, ch: chView, ck: ckView, lb: lbView, sc: scView, pp: ppView, my: myView, lab23: function () { labView('23'); }, lab24: function () { labView('24'); }, lab32: function () { labView('32'); }, lab33: function () { labView('33'); }, lab34: function () { labView('34'); }, lab36: function () { labView('36'); }, dir: dirView, help: helpView, pt: ptView, bb: bbView }[VIEW];
+  var f = { db: dbView, ch: chView, ck: ckView, lb: lbView, sc: scView, pp: ppView, my: myView, lab23: function () { labView('23'); }, lab24: function () { labView('24'); }, lab32: function () { labView('32'); }, lab33: function () { labView('33'); }, lab34: function () { labView('34'); }, lab36: function () { labView('36'); }, dir: dirView, help: helpView, pt: ptView, bb: bbView, lib: libMine }[VIEW];
   f();
 }
 function tabbar() {
+  if (CW) return mnTabs(); /* Cohort 2 onward: six tabs (learn.js) */
   var locked = !ME.built && counts() < 8;
   var t = [['db', 'Dashboard'], ['ch', 'Study Challenge'], ['ck', 'Daily Check-In'], ['lb', 'Labs'], ['sc', 'Self-Check'], ['pp', 'Proof Packet'], ['my', 'Make It Yours'], ['dir', 'Cohort']];
   var cur = VIEW.indexOf('lab') === 0 || VIEW === 'pt' || VIEW === 'bb' ? 'lb' : VIEW;
@@ -151,23 +154,25 @@ function tourNew() {
   var c = CW.c, went = c.enrollDay && ppToday() > c.enrollDay;
   return [
     { t: '#dbHero', h: 'Welcome to your hub', p: 'This is home base for all four days and the week between. Not sure what to do? Your next move is always right here at the top.' },
+    { t: '#tabs [data-tab="ck"]', h: 'Check in every day', p: 'Two minutes: what you finished, one photo or link, and one thing you learned. Check in by 8 PM to count that day. Your points and the leaderboard are here too, under Study Challenge.' },
     { t: '#tabs [data-tab="lb"]', h: 'Your labs', p: 'Each lab you finish adds 40 points, and your answers save as you type. What we do in class, like the build challenge, is here too and opens that day.' },
-    { t: '#tabs [data-tab="pp"]', h: 'Your Proof Packet', p: 'Eight pieces that show what you can do. Send each one to a facilitator for approval.' + (c.four ? ' Four are due ' + c.four + ', so start there.' : '') },
-    { t: '#tabs [data-tab="ck"]', h: 'Check in every day', p: 'Two minutes: what you finished, one photo or link, and one thing you learned. Check in by 8 PM to count that day.' },
+    { t: '#tabs [data-tab="pp"]', h: 'Your Proof Packet', p: 'Eight pieces that show what you can do. Send each one to a facilitator for approval.' + (c.four ? ' Four are due ' + c.four + ', so start there.' : '') + ' Your Self-Check and Make It Yours are inside this tab.' },
+    { t: '#tabs [data-tab="dir"]', h: 'Your cohort', p: 'See the men you are doing this with. Add your photo and LinkedIn so they can find you after Day ' + c.lastN + '.' },
+    { t: '#tabs [data-tab="lib"]', h: 'Your files', p: 'Your workbook, Road Map, Checklist and guides, always the latest version.' },
     { t: '#dbSearch', h: 'Search the hub', p: 'Type what you need, like Lab 2.4 or Coursera, and go straight to it. Nothing found? One tap sends it to a facilitator.' },
     { t: '#dbCreds', h: 'What you are working toward', p: 'Gold is your BMAI credential, and the goal is to earn it by Day ' + c.lastN + '. Teal is your Google certificate, due ' + c.finish + '. Striped means a facilitator has it. Solid means approved.' },
     { t: 'RES', h: 'Help is one tap away', p: 'Stuck on anything? Tap Get Help and a facilitator answers, usually the same day.', x: 'Want this again? Tap <b>Start the tour</b> on your dashboard.' }
   ].filter(function (s) { return s.t === 'RES' || document.querySelector(s.t); });
 }
 var TI = -1;
-function tourKey() { return (CW ? 'bmaiTour:' + CW.c.name + ':' : 'bmaiTour2:') + (ME ? (ME.first + ME.last) : ''); }
+function tourKey() { return (CW ? 'bmaiTour3:' + CW.c.name + ':' : 'bmaiTour2:') + (ME ? (ME.first + ME.last) : ''); }
 function tourMaybe() { if (TI < 0 && !ppStore(tourKey())) setTimeout(function () { if (VIEW === 'db' && TI < 0) tourStart(); }, 500); }
 function tourStart() { if (VIEW !== 'db' || !document.getElementById('dbHero')) { if (VIEW !== 'db') go('db'); setTimeout(tourStart, 700); return; } window.scrollTo({ top: 0 }); if (CW) TOUR = tourNew(); TI = 0; tourShow(); window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace, { passive: true }); document.addEventListener('keydown', tourKeys); }
 function tourEnd() { ppStore(tourKey(), String(Date.now())); TI = -1; var o = document.getElementById('tour'); if (o) o.remove(); window.removeEventListener('resize', tourPlace); window.removeEventListener('scroll', tourPlace); document.removeEventListener('keydown', tourKeys); }
 function tourKeys(e) { if (e.key === 'Escape') tourEnd(); }
 function tourEl(s) {
   if (s.t !== 'RES') { var el = document.querySelector(s.t); if (el && el.closest('#tabs')) { var tb = document.getElementById('tabs'); if (tb && el !== tb) tb.scrollLeft = Math.max(0, el.offsetLeft - 20); } return el; }
-  var r = [].filter.call(document.querySelectorAll('.res'), function (x) { return x.offsetWidth > 0; }); return r[0];
+  var r = [].filter.call(document.querySelectorAll('.res,.mhelp'), function (x) { return x.offsetWidth > 0; }); return r[0];
 }
 function tourShow() {
   var s = TOUR[TI], n = TI + 1, last = n === TOUR.length;
@@ -187,7 +192,7 @@ function tourPlace() {
   if (TI < 0) return; var el = tourEl(TOUR[TI]), sp = document.getElementById('tspot'), c = document.getElementById('tcard'), ca = document.getElementById('tcaret'); if (!el || !sp) return;
   var r = el.getBoundingClientRect(), pad = 6, W = window.innerWidth, phone = W < 640;
   sp.style.left = (r.left - pad) + 'px'; sp.style.top = (r.top - pad) + 'px'; sp.style.width = (r.width + 2 * pad) + 'px'; sp.style.height = (r.height + 2 * pad) + 'px';
-  c.classList.toggle('sheet', phone);
+  c.classList.toggle('sheet', phone); c.classList.toggle('attop', phone && !!CW && !!el.closest('#tabs')); /* the tabs are at the bottom on a phone */
   if (phone) { c.style.left = ''; c.style.top = ''; ca.style.display = 'none'; return; }
   var cw = Math.min(360, W - 28), right = TOUR[TI].t === 'RES', x = right ? r.right + pad - cw : r.left - pad;
   x = Math.max(14, Math.min(x, W - cw - 14)); c.style.width = cw + 'px'; c.style.left = x + 'px'; var ty = r.bottom + pad + 18, Hh = window.innerHeight, chh = c.offsetHeight || 240, inside = ty + chh > Hh - 10; if (inside) ty = Math.max(14, Math.min(r.top + 24, Hh - chh - 14)); c.style.top = ty + 'px';
@@ -452,6 +457,7 @@ function dbIndex() {
   add('CRAFT', 'craft prompt prompting framework context role ask format tone', 'The prompting framework: Context, Role, Ask, Format, Tone.', CW ? { go: 'lab23' } : { url: ROADMAP });
   add('VERIFY', 'verify check output evaluate framework facts', 'The framework for checking AI output before you act on it.', CW ? { go: 'lab24' } : { url: ROADMAP });
   add('ETHICS', 'ethics responsible bias privacy disclosure', 'Responsible use: bias, privacy and disclosure.', CW ? { go: 'pp', k: 'rules' } : { url: ROADMAP });
+  if (CW) { add('Library', 'library files download workbook pdf guide', 'Your workbook, Road Map, Checklist and guides.', { go: 'lib' }); add('Participant Workbook', 'workbook book pages pdf print', 'Your pages for all four days. You can type in it.', { go: 'lib' }); }
   add('Road Map (download)', 'road map roadmap download pdf plan', 'Your path to both credentials on one page.', { url: ROADMAP });
   add('Credential Checklist (download)', 'checklist download pdf print paper', 'The printable checklist. This dashboard checks the same boxes for you.', { url: CHECKLIST });
   add('Where Do I Go? guide', 'where do i go guide hub coursera workbook' + (CW ? '' : ' know more academy learnworlds'), W('gd1', 'What the Hub, Coursera and Know More Academy are each for.'), { url: GUIDE });

@@ -1,0 +1,31 @@
+/* Library illustrations, shared by the facilitator and learner Libraries. [background, picture] */
+var LBA = (function () {
+  var K = 'stroke="#14110f" stroke-width="2.5"', L = 'stroke="#c3bcb1" stroke-width="4"', v = function (bg, x) { return [bg, '<svg width="190" height="104" viewBox="0 0 220 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x + '</svg>']; };
+  return {
+    book: v('#fff4d6', '<path d="M110 26C92 14 66 12 42 18v76c24-6 50-4 68 8 18-12 44-14 68-8V18c-24-6-50-4-68 8z" fill="#fff" ' + K + '/><path d="M110 26v76" ' + K + '/><path d="M56 36c14-3 28-2 40 3M56 52c14-3 28-2 40 3M56 68c10-2 20-2 28 0" ' + L + '/><path d="M124 40c12-5 26-6 40-3v26c-14-3-28-2-40 3z" fill="#0f6b58" ' + K + '/><path d="M124 80c12-5 26-6 40-3" ' + L + '/>'),
+    notes: v('#e0f4ef', '<rect x="30" y="16" width="76" height="90" rx="5" fill="#fff" ' + K + '/><rect x="114" y="16" width="76" height="90" rx="5" fill="#ffbb00" ' + K + '/><path d="M42 34h52M42 50h52M42 66h34" ' + L + '/><path d="M126 34h52M126 50h40M126 66h52M126 82h28" stroke="#14110f" stroke-width="4"/>'),
+    screen: v('#f6e7e8', '<path d="M110 86v18M86 108h48" stroke="#14110f" stroke-width="3"/><rect x="46" y="10" width="128" height="76" rx="6" fill="#fff" ' + K + '/><path d="M96 32l36 16-36 16z" fill="#ffbb00" ' + K + '/><path d="M60 74h100" ' + L + '/><path d="M60 74h44" stroke="#0f6b58" stroke-width="4"/>'),
+    slides: v('#fff4d6', '<rect x="66" y="14" width="114" height="70" rx="5" fill="#45c4a8" ' + K + '/><rect x="53" y="24" width="114" height="70" rx="5" fill="#ffbb00" ' + K + '/><rect x="40" y="34" width="114" height="70" rx="5" fill="#fff" ' + K + '/><path d="M54 50h48M54 64h34" ' + L + '/><path d="M112 90V72M126 90V60M140 90V50" stroke="#0f6b58" stroke-width="8"/>'),
+    tools: v('#e9e5de', '<rect x="38" y="46" width="144" height="58" rx="6" fill="#0f6b58" ' + K + '/><path d="M84 46V32a8 8 0 0 1 8-8h36a8 8 0 0 1 8 8v14M38 70h144" ' + K + '/><rect x="98" y="62" width="24" height="17" rx="3" fill="#ffbb00" ' + K + '/>'),
+    print: v('#e0f4ef', '<rect x="72" y="10" width="76" height="36" rx="3" fill="#fff" ' + K + '/><rect x="40" y="42" width="140" height="44" rx="7" fill="#ffbb00" ' + K + '/><rect x="66" y="68" width="88" height="40" rx="3" fill="#fff" ' + K + '/><path d="M80 82h60M80 95h40" ' + L + '/><circle cx="162" cy="55" r="4" fill="#0f6b58"/>'),
+    cards: v('#f6e7e8', '<g ' + K + '><rect x="48" y="26" width="52" height="72" rx="6" fill="#45c4a8" transform="rotate(-12 74 62)"/><rect x="84" y="20" width="52" height="72" rx="6" fill="#fff"/><rect x="122" y="26" width="52" height="72" rx="6" fill="#ffbb00" transform="rotate(12 148 62)"/></g><path d="M96 40h28M96 54h28M96 68h18" ' + L + '/>'),
+    grad: v('#fff4d6', '<path d="M110 22L34 52l76 30 76-30z" fill="#14110f"/><path d="M66 66v22c12 14 76 14 88 0V66" fill="#0f6b58" ' + K + '/><path d="M186 52v32" stroke="#ffbb00" stroke-width="4"/><circle cx="186" cy="90" r="7" fill="#ffbb00" ' + K + '/>'),
+    map: v('#e9e5de', '<path d="M44 24l44-10 44 10 44-10v82l-44 10-44-10-44 10z" fill="#fff" ' + K + '/><path d="M88 14v82M132 24v82" stroke="#c3bcb1" stroke-width="2.5"/><path d="M62 84c18 0 14-26 40-26s22-16 44-18" stroke="#14110f" stroke-width="3" stroke-dasharray="2 8"/><circle cx="62" cy="84" r="7" fill="#0f6b58"/><circle cx="104" cy="58" r="7" fill="#0f6b58"/><circle cx="152" cy="40" r="12" fill="#ffbb00" ' + K + '/>'),
+    list: v('#e0f4ef', '<rect x="66" y="18" width="88" height="92" rx="7" fill="#fff" ' + K + '/><rect x="92" y="9" width="36" height="18" rx="5" fill="#ffbb00" ' + K + '/><path d="M80 44l6 6 11-12M80 66l6 6 11-12" stroke="#0f6b58" stroke-width="4"/><rect x="80" y="83" width="14" height="14" rx="3" ' + K + '/><path d="M108 46h32M108 68h32M108 90h24" ' + L + '/>'),
+    road: v('#fff4d6', '<path d="M40 104C96 104 60 66 110 66S128 30 172 30" stroke="#14110f" stroke-width="20"/><path d="M40 104C96 104 60 66 110 66S128 30 172 30" stroke="#ffbb00" stroke-width="3" stroke-dasharray="9 11"/><path d="M172 30V6" stroke="#14110f" stroke-width="3"/><path d="M172 7l22 7-22 8z" fill="#0f6b58" ' + K + '/><circle cx="72" cy="40" r="9" fill="#45c4a8" ' + K + '/><circle cx="146" cy="88" r="9" fill="#45c4a8" ' + K + '/>'),
+    cast: v('#f6e7e8', '<g ' + K + '><circle cx="62" cy="42" r="21" fill="#ffbb00"/><circle cx="110" cy="42" r="21" fill="#45c4a8"/><circle cx="158" cy="42" r="21" fill="#fff"/><path d="M55 40v.1M69 40v.1M103 40v.1M117 40v.1M151 40v.1M165 40v.1" stroke-width="5"/><path d="M54 50c5 5 11 5 16 0M103 52h14M150 50c5 5 11 5 16 0"/></g><path d="M42 84h136M42 100h96" ' + L + '/>'),
+    cert: v('#e9e5de', '<rect x="40" y="16" width="140" height="84" rx="6" fill="#fff" ' + K + '/><path d="M58 38h64M58 54h50M58 70h40" ' + L + '/><path d="M141 74l-7 26 14-7 14 7-7-26" fill="#0f6b58" ' + K + '/><circle cx="148" cy="58" r="19" fill="#ffbb00" ' + K + '/><path d="M139 58l7 7 12-14" stroke="#14110f" stroke-width="3.5"/>')
+  };
+})();
+/* Opens a file the server hands back: PDFs in a new tab, slides as a download. */
+function libOpen(b, fn, args, down) {
+  var was = b.textContent, w = down ? null : window.open('', '_blank'), m = document.getElementById('lbm'); m.innerHTML = '';
+  if (w) { w.document.title = 'Opening your file'; w.document.body.innerHTML = '<p style="font:18px Arial,sans-serif;padding:32px">Opening your file. This takes a few seconds.</p>'; }
+  b.disabled = true; b.textContent = 'Opening...';
+  return ppCall(fn, args).then(function (r) {
+    var s = atob(r.b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([u], { type: r.mime }));
+    if (w && !w.closed) w.location.href = url; else { var a = document.createElement('a'); a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove(); m.innerHTML = '<div class="ok" style="margin:0">' + ppEsc(r.name) + ' is in your downloads.</div>'; }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 6e5);
+  }).catch(function (e) { if (w) w.close(); m.innerHTML = '<div class="err" style="margin:0">' + ppEsc(e.message) + '</div>'; }).then(function () { b.disabled = false; b.textContent = was; });
+}

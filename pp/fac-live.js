@@ -1,9 +1,8 @@
 /* BMAI Hub, facilitator side: Insights pages (Release Notes, AI Tools, Change Log) and Roster > Ready for Day One and Build Boards.
    Uses globals from review.html, fac-eval.js, roster.js and team.js. */
 var CLG = null, RDY = null, RDMSG = '', BBF = null;
-function inNav(on) {
-  return '<nav class="subnav" aria-label="More in Insights">' + [['in', 'Overview'], ['rn', 'Release Notes'], ['cl', 'Change Log'], ['tl', 'AI Tools']].map(function (x) { return '<button type="button" data-rt="' + x[0] + '"' + (x[0] === on ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</button>'; }).join('') + '</nav>';
-}
+/* The Insights pages are listed in the side menu (menu.js), under Reports. */
+function inNav() { return ''; }
 function lvErr(e) { return '<div class="err" role="alert">' + ppEsc(e.message || e) + '</div>'; }
 
 /* ---------- change log ---------- */

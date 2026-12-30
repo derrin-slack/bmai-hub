@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex">
 <title>Facilitator Hub | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="pp.css?v=10">
+<link rel="stylesheet" href="pp.css?v=11">
 <script src="pp-common.js?v=11"></script>
 <script src="qrcode.js"></script>
-<script src="fac-eval.js?v=22"></script>
+<script src="fac-eval.js?v=23"></script>
 <script src="support.js?v=2"></script>
-<script src="roster.js?v=4"></script>
+<script src="roster.js?v=5"></script>
 <script src="team.js?v=1"></script>
-<script src="fac-live.js?v=2"></script>
+<script src="fac-live.js?v=3"></script>
 <script src="messages.js?v=2"></script>
 <style>
 .chips .chip{border:0;cursor:default;background:none}
@@ -111,6 +111,34 @@
 .pdtop,.pdbar,.pdmsg,.pdh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.pdbar .atdays{margin:0}.pdmode{display:flex;border:2px solid #14110f;border-radius:8px;overflow:hidden}.pdmode button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 18px;border:0;background:#fff;color:#14110f;cursor:pointer}.pdmode button[aria-pressed=true]{background:#14110f;color:#ffbb00}.pdmsg{background:#d8efe8;color:#0b4f41;border-radius:12px;padding:10px 18px;min-height:64px;box-sizing:border-box;font-size:16px}.pdmsg.y{background:#fff3cc;color:#5c4300}
 .pdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}.pdg.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.pdc{background:#fff;border:1px solid #d2cabd;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:9px}.pdh h2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:20px;line-height:26px}.pdh span{font-size:14px;color:#45413c}.pdm{font:inherit;font-size:16px;text-align:left;min-height:48px;border-radius:8px;border:2px solid #d2cabd;background:#fff;color:#14110f;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.pdm span{font-size:14px;color:#45413c;white-space:nowrap}.pdm[aria-pressed=true]{border-color:#14110f;background:#fff3cc}.pdm.out{background:#eeeae3}.pdm.out b{font-weight:400;text-decoration:line-through}.lwnote{margin:0;background:#f4f1ec;border-radius:8px;padding:12px 14px;font-size:15px;line-height:22px}
 .pdm:focus-visible,.pdmode button:focus-visible{outline:3px solid #0f6b58;outline-offset:2px}.tkl{list-style:none;margin:0;padding:0}.tkl li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0;border-top:1px solid #e3ddd3}.tkl li:first-child{border-top:0}.tkl li>div{flex:1 1 260px}.tkl li>div span{display:block;font-size:14px;line-height:20px;color:#545455}
+/* side menu, signatures, library */
+#shell{display:flex;align-items:stretch;min-height:calc(100vh - var(--hh,62px))}#smain{flex:1 1 auto;min-width:0}#rail,#railbg,#navbtn{display:none}
+.hasrail #rail{display:block;flex:0 0 88px;width:88px;box-sizing:border-box;background:#14110f;position:sticky;top:var(--hh,62px);height:calc(100vh - var(--hh,62px));z-index:40}
+.hasrail .hdr .in{max-width:none;padding-left:24px;padding-right:24px}
+.rlhead,.rlfoot{display:none}.rlg{position:relative;height:100%;box-sizing:border-box;padding:12px 8px;display:flex;flex-direction:column;gap:6px}
+.rlt{font:700 13px/16px 'Public Sans',Arial,sans-serif;color:#f7f5f1;background:transparent;border:0;border-radius:10px;min-height:66px;padding:7px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;text-align:center}.rlt svg{flex:none}.rlt.mine{color:#ffbb00}.rlt.open,.rlt:hover{background:#2b2622}
+.rlb{display:inline-block;box-sizing:border-box;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#ffbb00;color:#14110f;font:800 12px/21px 'Public Sans',Arial,sans-serif;text-align:center;flex:none}.rlt .rlb{position:absolute;top:3px;right:9px;box-shadow:0 0 0 2px #14110f}
+.rlp{position:absolute;left:88px;top:0;bottom:0;width:232px;box-sizing:border-box;background:#2b2622;padding:14px 12px;display:flex;flex-direction:column;gap:3px;box-shadow:10px 0 24px rgba(20,17,15,.3)}.rlp[hidden]{display:none}.rlh{font:800 18px/24px Archivo,Arial,sans-serif;color:#f7f5f1;padding:4px 12px 8px}
+.rli{font:600 16px/22px 'Public Sans',Arial,sans-serif;color:#f1ece3;background:transparent;border:0;border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;text-decoration:none;box-sizing:border-box}.rli:hover{background:#423b35;color:#fff}.rli.on{background:#ffbb00;color:#14110f;font-weight:700}.rli.on .rlb{background:#14110f;color:#ffbb00}
+#rail button:focus-visible,#rail a:focus-visible,#navbtn:focus-visible{outline:3px solid #ffbb00;outline-offset:2px}.rli.on:focus-visible{outline-color:#fff!important}
+@media (max-height:560px) and (min-width:761px){.rlt{min-height:50px;padding:3px 2px;gap:2px}.rlg{gap:2px;padding:6px 8px}}
+@media (max-width:760px){
+#navbtn{font:700 15px/1 'Public Sans',Arial,sans-serif;align-items:center;gap:8px;min-height:44px;padding:0 13px 0 10px;border:0;border-radius:8px;background:#ffbb00;color:#14110f;cursor:pointer;flex:none}.hasrail #navbtn{display:inline-flex}
+.hasrail .hdr .in{padding:9px 14px;flex-wrap:nowrap}.hasrail .hdr #meta,.hasrail .hdr .brand b{display:none}.hasrail #coslot{margin:0!important}.hasrail .cohsw select{min-height:44px;max-width:150px}
+.hasrail #rail{display:none}.railopen{overflow:hidden}
+.railopen #rail{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:320px;max-width:90vw;height:auto;z-index:58}.railopen #railbg{display:block;position:fixed;inset:0;z-index:57;background:rgba(20,17,15,.6)}
+.rlhead{display:flex;flex:none;justify-content:space-between;align-items:center;padding:9px 12px 9px 18px;border-bottom:1px solid #3a342f}.rlhead img{height:20px;width:auto}.rlhead button{font:700 15px/1 'Public Sans',Arial,sans-serif;min-height:44px;padding:0 14px;border:2px solid #c9c2b6;border-radius:8px;background:transparent;color:#f7f5f1;cursor:pointer}
+.rlg{flex:1 1 auto;min-height:0;height:auto;width:92px;padding:10px 6px;border-right:1px solid #3a342f;overflow:visible}.rlt{min-height:64px}.rlp{left:92px;bottom:0;width:calc(min(320px,90vw) - 92px);background:#14110f;box-shadow:none;padding:12px 10px;overflow-y:auto}.rli{min-height:48px}
+.rlfoot{display:flex;flex:none;justify-content:space-between;border-top:1px solid #3a342f;padding:4px 18px}.rlfoot a{padding:12px 0;font-weight:700;color:#ffbb00}.rlfoot a+a{color:#e9e4da;font-weight:400}}
+@media print{#rail,#railbg,#navbtn{display:none!important}}
+/* dashboard */
+.dcact{display:flex;flex-wrap:wrap;gap:10px}.dbhero .dbgo.ghost{border-color:#8d867b;color:#f7f5f1}.dcns{display:flex;flex-wrap:wrap;gap:12px}.dcn{font:inherit;text-align:left;flex:1 1 190px;min-height:76px;background:#fff;border:1px solid #d2cabd;border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;color:#14110f}.dcn.on{background:#fff3cc;border-color:#e6cf85}.dcn:hover{border-color:#14110f}.dcn>b{font:800 32px/36px Archivo,Arial,sans-serif}.dcn span{display:flex;flex-direction:column;font-size:16px;line-height:20px}.dcn small{font-size:14px;line-height:18px;color:#45413c}
+.dcs{display:flex;flex-direction:column;gap:12px}.dcg{display:flex;flex-wrap:wrap;gap:14px}.dcc{font:inherit;text-align:left;text-decoration:none;flex:1 1 176px;max-width:420px;padding:0;overflow:hidden;background:#fff;color:#14110f;border:1px solid #d2cabd;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;box-sizing:border-box}.dcc:hover{border-color:#14110f;box-shadow:0 4px 14px rgba(20,17,15,.12)}.dcc.hot{border:2px solid #14110f}.dca{width:100%;box-sizing:border-box;padding:8px 0;display:flex;justify-content:center}.dca svg{max-width:100%}.dct{padding:12px 16px 16px;display:flex;flex-direction:column;gap:2px;width:100%;box-sizing:border-box}.dcl{display:flex;justify-content:space-between;align-items:center;gap:8px}.dcl b{font:800 18px/24px Archivo,Arial,sans-serif}.dcl i{font-style:normal;background:#14110f;color:#ffbb00;border-radius:12px;padding:1px 10px;font-size:14px;line-height:21px;font-weight:700}.dct small{font-size:15px;line-height:21px;color:#45413c}.dct em{font-style:normal;margin-top:6px;font-weight:700;color:#0f6b58;font-size:16px}.dcc.dark{background:#4a2023;border-color:#4a2023;color:#fff}.dcc.dark small{color:#f0dfe0}.dcc.dark em{color:#ffbb00}
+.dcn:focus-visible,.dcc:focus-visible,.dcsw button:focus-visible{outline:3px solid #0f6b58;outline-offset:2px}
+.dctwo{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.dcmen{flex:999 1 520px;min-width:0;box-sizing:border-box}.dcside{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px}.dcside.row{flex-direction:row;flex-wrap:wrap}.dcside.row>*{flex:1 1 320px}.dch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}.dcrate{font:800 24px/28px Archivo,Arial,sans-serif}.dcbar{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;font-size:16px}.dcbar .tr{height:12px;border-radius:4px;background:#e3ddd3}.dcbar .tr i{display:block;height:12px;border-radius:4px;background:#0f6b58}.dcbar b{text-align:right}
+.dcsw{display:flex;border:2px solid #14110f;border-radius:8px;overflow:hidden}.dcsw button{font:700 15px/1 'Public Sans',Arial,sans-serif;min-height:44px;padding:0 16px;border:0;background:#fff;color:#14110f;cursor:pointer}.dcsw button[aria-pressed=true]{background:#14110f;color:#ffbb00}
+.dcscroll{overflow-x:auto}.dctb{width:100%;border-collapse:collapse;font-size:16px}.dctb th,.dctb td{text-align:left;padding:11px 8px;border-bottom:1px solid #e3ddd3;white-space:nowrap}.dctb thead th{font-size:14px;color:#545455;border-bottom:2px solid #d2cabd;padding:6px 8px}.dctb tbody th{font-weight:700}.dcfoot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}.dcsig{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff3cc;border:1px solid #e6cf85;border-radius:10px}
+@media (max-width:620px){.dcns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dcn{min-width:0;padding:10px 12px;gap:10px}.dcn>b{font-size:28px}.dcg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dct{padding:10px 12px 14px}.dcact .dbgo{padding:13px 16px}.dbw{padding:14px 14px 40px}.dctb th,.dctb td{padding:10px 6px;font-size:15px}.dctb.c th:nth-child(4),.dctb.c td:nth-child(4),.dctb.b th:nth-child(4),.dctb.b td:nth-child(4),.dctb.b th:nth-child(6),.dctb.b td:nth-child(6){display:none}.dctb td,.dctb th{white-space:normal}.dcsw button{padding:0 12px}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -118,13 +146,21 @@
 </head>
 <body>
 <header class="hdr"><div class="in">
+<button type="button" id="navbtn" aria-expanded="false" aria-controls="rail"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>Menu</button>
 <div class="brand"><img src="bmai-logo-cream.png?v=tm1" alt="BMAI"><b>Facilitator Hub</b></div>
 <div id="coslot"></div>
 <div class="meta" id="meta">Facilitators only</div>
 </div></header>
 <div id="cobar" role="status" style="display:none"></div>
+<div id="railbg"></div>
+<div id="shell"><nav id="rail" aria-label="Facilitator Hub pages"></nav><div id="smain">
 <div id="app"><div class="center"><span class="spin"></span> Loading...</div></div>
-<footer id="tfoot" style="display:none;max-width:1140px;margin:28px auto 40px;padding:0 20px;font-size:14px;color:#545455"><a href="#" data-tour="1" style="font-weight:700;color:#0f6b58">Take the tour</a> | a one-minute look at the review page</footer>
+<footer id="tfoot" style="display:none;max-width:1140px;margin:28px auto 40px;padding:0 20px;font-size:14px;color:#545455"><a href="#" data-tour="1" style="font-weight:700;color:#0f6b58">Take the tour</a> | a two-minute look at the Facilitator Hub</footer>
+</div></div>
+<script src="libart.js?v=1"></script>
+<script src="menu.js?v=1"></script>
+<script src="dash.js?v=1"></script>
+<script src="tour.js?v=1"></script>
 <script>
 var K = null, LIST = [], SEL = null, MAN = null, DIRTY = {}, TAB = 'db', ATD = null, ATR = null, QUEUE = [], WHO = null, SCL = [], SCS = null, SCM = null;
 function flush(id, beacon) {
@@ -145,7 +181,7 @@ var STD = {
   cast: ['All four roles have a tool', 'Each "why" is his own reason']
 };
 function start() {
-  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') TAB = 'tl'; if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'log') TAB = 'cl'; if (q.get('tab') === 'messages') TAB = 'mg'; if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
+  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') TAB = 'tl'; if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'log') TAB = 'cl'; if (q.get('tab') === 'messages') TAB = 'mg'; if (q.get('tab') === 'signatures') TAB = 'sg'; if (q.get('tab') === 'library') { TAB = 'lib'; if (q.get('sub') === 'men') LIBS = 'men'; } if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
   K = ppStore('ppK');
   if (!K) return keyView();
   loadList();
@@ -177,17 +213,19 @@ function coBind() {
 /* Pages opened from this tab (directory, funder report, room screen) follow the cohort shown here. */
 window.addEventListener('focus', function () { if (COS.length > 1 && PP_CO) ppStore('ppCo', PP_CO); });
 function chip(n, st) { var s = PP_STATUS[st]; return n ? '<span class="chip" style="background:' + s[1] + ';color:' + s[2] + '">' + n + ' ' + s[0].toLowerCase() + '</span>' : ''; }
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-signout],[data-lview]'); if (!a) return; e.preventDefault();
+  if (a.hasAttribute('data-signout')) { ppStore('ppK', null); location.reload(); return; }
+  var w = window.open('', '_blank'); a.style.opacity = '.6';
+  ppCall('aLearner', [K]).then(function (r) { a.style.opacity = ''; var u = r.url + (PP_CO && PP_CO !== 'c1' ? '&co=' + PP_CO : ''); if (w) w.location.href = u; else location.href = u; })
+    .catch(function (er) { a.style.opacity = ''; if (w) w.close(); a.textContent = 'Learner view did not open. Try again'; });
+});
 function render() {
-  var waiting = LIST.reduce(function (a, m) { return a + m.counts.submitted; }, 0);
-  document.getElementById('meta').innerHTML = (WHO ? '<span class="mhide">Signed in as ' + ppEsc(WHO.first) + (WHO.role === 'lead' ? ' (lead facilitator)' : '') + (WHO.personal ? '' : ' (shared key)') + '</span>' : '') + '<span class="mhide">' + waiting + (waiting === 1 ? ' piece' : ' pieces') + ' waiting</span> ' + '<a href="#" id="lview" style="color:#ffbb00;font-size:13px;font-weight:700"><span class="mhide">Switch to learner view</span><span class="mshow">Learner view</span></a> ' + (WHO && WHO.personal ? '<a href="/pp/packet.html?v=directory&f=1' + (PP_CO ? '&co=' + PP_CO : '') + '" target="_blank" rel="noopener" style="color:#ffbb00;font-size:13px;font-weight:700">Cohort Directory</a> ' : '') + (WHO && WHO.role === 'lead' ? '<a href="/pp/launch.html" style="color:#ffbb00;font-size:13px;font-weight:700">Launch Wizard</a> ' : '') + '<a href="#" id="so" style="color:#c9c2b6;font-size:13px">Sign out</a>';
+  document.getElementById('meta').innerHTML = (WHO ? '<span class="mhide">Signed in as ' + ppEsc(WHO.first) + (WHO.role === 'lead' ? ' (lead facilitator)' : '') + (WHO.personal ? '' : ' (shared key)') + '</span>' : '') + '<a href="#" data-lview="1" style="color:#ffbb00;font-size:13px;font-weight:700"><span class="mhide">Switch to learner view</span><span class="mshow">Learner view</span></a> ' + '<a href="#" data-signout="1" style="color:#c9c2b6;font-size:13px">Sign out</a>';
   document.getElementById('coslot').innerHTML = coPick(); coBind(); if (COS.length > 1) ppStore('ppCo', PP_CO);
-  document.getElementById('so').onclick = function (e) { e.preventDefault(); ppStore('ppK', null); location.reload(); };
-  document.getElementById('lview').onclick = function (e) {
-    e.preventDefault(); var w = window.open('', '_blank'), a = this; a.style.opacity = '.6';
-    ppCall('aLearner', [K]).then(function (r) { a.style.opacity = ''; var u = r.url + (PP_CO && PP_CO !== 'c1' ? '&co=' + PP_CO : ''); if (w) w.location.href = u; else location.href = u; })
-      .catch(function (er) { a.style.opacity = ''; if (w) w.close(); a.textContent = 'Learner view did not open. Try again'; });
-  };
   document.getElementById('tfoot').style.display = ''; tourMaybe();
+  if (TAB === 'sg') { sgView(); return; }
+  if (TAB === 'lib') { libView(); return; }
   if (TAB === 'su') { suView(); return; }
   if (TAB === 'db') { dbView(); return; }
   if (TAB === 'at') { atView(); return; }
@@ -257,20 +295,9 @@ function manView() {
 }
 function refreshCounts() { ppCall('aList', [K]).then(function (l) { LIST = l; var keep = SEL; var p = document.getElementById('panel').innerHTML; render(); SEL = keep; }); }
 
-function rtabs() {
-  var waiting = (LIST || []).reduce(function (a, m) { return a + ((m.counts && m.counts.submitted) || 0); }, 0);
-  var groups = [
-    [['db', 'Dashboard'], ['at', 'Attendance'], ['ch', 'Check-Ins'], ['pp', 'Proof Packets', waiting], ['su', 'Support', supNew()]],
-    [['sc', 'Scorecards'], ['in', 'Insights'], ['rs', 'Roster']].concat(mgOk() ? [['mg', 'Messages']] : [])
-  ];
-  return '<div class="tabwrap" id="tabwrap"><div class="tabbar rtabbar"><nav class="tabs" aria-label="Facilitator Hub sections">' + groups.map(function (g) {
-    return g.map(function (x) {
-      var cur = TAB === x[0] || (x[0] === 'in' && ['rn', 'tl', 'cl'].indexOf(TAB) >= 0);
-      return '<button class="tab' + (cur ? ' on' : '') + '" data-rt="' + x[0] + '"' + (cur ? ' aria-current="page"' : '') + '>' + x[1] + (x[2] ? '<span class="tbadge">' + x[2] + '</span>' : '') + '</button>';
-    }).join('');
-  }).join('<span class="tsep" aria-hidden="true"></span>') + '</nav></div></div>';
-}
-function bindRtabs() { setHH(); [].forEach.call(document.querySelectorAll('[data-rt]'), function (b) { b.onclick = function () { TAB = b.getAttribute('data-rt'); render(); }; }); }
+/* The page menu lives in menu.js. rtabs() stays because every page starts with it. */
+function rtabs() { return ''; }
+function bindRtabs() { setHH(); railDraw(); [].forEach.call(document.querySelectorAll('[data-rt]'), function (b) { b.onclick = function () { TAB = b.getAttribute('data-rt'); render(); }; }); }
 function qView() {
   app.innerHTML = rtabs() + '<main><section class="panel" style="flex:1 1 100%"><span class="spin"></span> Loading check-ins...</section></main>'; bindRtabs();
   ppCall('aQueue', [K]).then(function (q) { QUEUE = q; qRender(); }).catch(function (e) { app.querySelector('.panel').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
@@ -510,55 +537,9 @@ function rmEdit(x) {
 /* ================= dashboard ================= */
 var DB = null, DBF = 'all';
 var ST = { ready: ['Credential ready', '#e0f4ef', '#0f6b58'], track: ['On track', '#e9e5de', '#14110f'], risk: ['At risk', '#fbeceb', '#9c2b2b'], missed: ['Missed too many days', '#9c2b2b', '#ffffff'] };
-var DB_TAIL = "<section style=\"display: flex; flex-direction: column; gap: 18px\"><a href=\"https://www.knowmoretraining.com/path-player?courseid=bmai-facilitator-toolkit-track-b&amp;unit=6b1c92a3e6682e8722093ce9Unit\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration: none; color: #f7f5f1; background: #0f6b58; border-radius: 12px; padding: 22px 24px; display: flex; gap: 18px; align-items: center\"><svg width=\"44\" height=\"44\" viewBox=\"0 0 36 36\" aria-hidden=\"true\" fill=\"none\" stroke=\"#ffbb00\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"flex: none\"><rect x=\"5\" y=\"9\" width=\"26\" height=\"20\" rx=\"3\"/><path d=\"M13 9V6h10v3\"/><path d=\"M5 17h26\"/><path d=\"M16 17v3h4v-3\"/></svg><span style=\"display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 22px\">Facilitator Toolkit</b><span style=\"font-size: 14px; color: #d9efe9\">Run of show, facilitator guide, slides and session materials for Track B, in Know More Academy.</span></span><span style=\"font-weight: 800; font-size: 14px; background: #ffbb00; color: #14110f; padding: 12px 16px; border-radius: 8px; white-space: nowrap\">Open Toolkit</span></a><div style=\"display: flex; flex-direction: column; gap: 12px\"><h2 style=\"margin: 0; font-family: Archivo, Arial, sans-serif; font-size: 22px\">Quick links</h2><div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px\"><a href=\"BMAI-Credential-Road-Map.pdf\" target=\"_blank\" rel=\"noopener\" download style=\"text-decoration: none; color: #14110f; background: #ffffff; border: 1px solid #e3ded5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column\"><span style=\"background: #fff4d6; height: 120px; display: flex; align-items: center; justify-content: center\"><svg width=\"220\" height=\"120\" viewBox=\"0 0 220 120\" aria-hidden=\"true\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 96 C 64 96, 54 58, 100 58 S 146 30, 182 32\" stroke=\"#14110f\" stroke-width=\"3\" stroke-dasharray=\"2 9\"/><circle cx=\"24\" cy=\"96\" r=\"8\" fill=\"#0f6b58\"/><circle cx=\"100\" cy=\"58\" r=\"8\" fill=\"#0f6b58\"/><circle cx=\"184\" cy=\"32\" r=\"15\" fill=\"#ffbb00\" stroke=\"#14110f\" stroke-width=\"2.5\"/><path d=\"M177 32 l5 5 9-10\" stroke=\"#14110f\" stroke-width=\"3\"/></svg></span><span style=\"padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 17px\">Credential Road Map</b><span style=\"font-size: 13px; color: #545455\">Every step from Day 1 to the BMAI credential.</span><span style=\"margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: #0f6b58\">Download PDF</span></span></a><a href=\"BMAI-Credential-Checklist.pdf\" target=\"_blank\" rel=\"noopener\" download style=\"text-decoration: none; color: #14110f; background: #ffffff; border: 1px solid #e3ded5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column\"><span style=\"background: #e0f4ef; height: 120px; display: flex; align-items: center; justify-content: center\"><svg width=\"220\" height=\"120\" viewBox=\"0 0 220 120\" aria-hidden=\"true\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"70\" y=\"14\" width=\"80\" height=\"96\" rx=\"6\" fill=\"#ffffff\" stroke=\"#14110f\" stroke-width=\"2.5\"/><rect x=\"92\" y=\"8\" width=\"36\" height=\"14\" rx=\"4\" fill=\"#0f6b58\"/><rect x=\"82\" y=\"33\" width=\"14\" height=\"14\" rx=\"3\" stroke=\"#14110f\" stroke-width=\"2\"/><path d=\"M85 40 l3.5 3.5 6-7\" stroke=\"#0f6b58\" stroke-width=\"2.5\"/><path d=\"M104 40 h34\" stroke=\"#c3bcb1\" stroke-width=\"4\"/><rect x=\"82\" y=\"57\" width=\"14\" height=\"14\" rx=\"3\" stroke=\"#14110f\" stroke-width=\"2\"/><path d=\"M85 64 l3.5 3.5 6-7\" stroke=\"#0f6b58\" stroke-width=\"2.5\"/><path d=\"M104 64 h28\" stroke=\"#c3bcb1\" stroke-width=\"4\"/><rect x=\"82\" y=\"81\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#ffbb00\" stroke=\"#14110f\" stroke-width=\"2\"/><path d=\"M104 88 h34\" stroke=\"#c3bcb1\" stroke-width=\"4\"/></svg></span><span style=\"padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 17px\">Credential Checklist</b><span style=\"font-size: 13px; color: #545455\">Each credential requirement, ready to tick off.</span><span style=\"margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: #0f6b58\">Download PDF</span></span></a><a href=\"BMAI-Where-Do-I-Go-Learner-Guide.pdf\" target=\"_blank\" rel=\"noopener\" download style=\"text-decoration: none; color: #14110f; background: #ffffff; border: 1px solid #e3ded5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column\"><span style=\"background: #e9e5de; height: 120px; display: flex; align-items: center; justify-content: center\"><svg width=\"220\" height=\"120\" viewBox=\"0 0 220 120\" aria-hidden=\"true\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M62 110 h96\" stroke=\"#c3bcb1\" stroke-width=\"4\"/><rect x=\"106\" y=\"18\" width=\"8\" height=\"92\" rx=\"2\" fill=\"#14110f\"/><path d=\"M114 26 h60 l12 11 -12 11 h-60 z\" fill=\"#ffbb00\" stroke=\"#14110f\" stroke-width=\"2.5\"/><path d=\"M126 37 h34\" stroke=\"#14110f\" stroke-width=\"3\"/><path d=\"M106 58 h-60 l-12 11 12 11 h60 z\" fill=\"#0f6b58\" stroke=\"#14110f\" stroke-width=\"2.5\"/><path d=\"M60 69 h34\" stroke=\"#ffffff\" stroke-width=\"3\"/></svg></span><span style=\"padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 17px\">Learner Quick Guide</b><span style=\"font-size: 13px; color: #545455\">Where do I go? The hub and Know More Academy, for the men.</span><span style=\"margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: #0f6b58\">Download PDF</span></span></a><a href=\"#\" data-tour=\"1\" style=\"text-decoration: none; color: #14110f; background: #ffffff; border: 1px solid #e3ded5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column\"><span style=\"background: #14110f; height: 120px; display: flex; align-items: center; justify-content: center\"><svg width=\"220\" height=\"120\" viewBox=\"0 0 220 120\" aria-hidden=\"true\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"40\" y=\"16\" width=\"140\" height=\"88\" rx=\"6\" fill=\"#221f1b\" stroke=\"#423d36\" stroke-width=\"2\"/><rect x=\"52\" y=\"28\" width=\"60\" height=\"8\" rx=\"2\" fill=\"#423d36\"/><rect x=\"52\" y=\"44\" width=\"96\" height=\"6\" rx=\"2\" fill=\"#2d2924\"/><rect x=\"52\" y=\"56\" width=\"70\" height=\"6\" rx=\"2\" fill=\"#2d2924\"/><circle cx=\"132\" cy=\"74\" r=\"22\" stroke=\"#ffbb00\" stroke-width=\"2\" opacity=\".35\"/><circle cx=\"132\" cy=\"74\" r=\"13\" stroke=\"#ffbb00\" stroke-width=\"2\" opacity=\".7\"/><circle cx=\"132\" cy=\"74\" r=\"6\" fill=\"#ffbb00\"/><path d=\"M138 80 v22 l6 -6 5 10 4 -2 -5 -10 h8 z\" fill=\"#f7f5f1\" stroke=\"#14110f\" stroke-width=\"1.5\"/></svg></span><span style=\"padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1\"><b style=\"font-family: Archivo, Arial, sans-serif; font-size: 17px\">Take the tour</b><span style=\"font-size: 13px; color: #545455\">A click-through of the hub for first-time facilitators.</span><span style=\"margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: #0f6b58\">Start the tour</span></span></a></div></div></section>";
 function dbView() {
   app.innerHTML = rtabs() + '<div class="dbw"><div class="center"><span class="spin"></span> Loading your dashboard...</div></div>'; bindRtabs();
   ppCall('aDash', [K]).then(function (r) { DB = r; dbRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
-}
-function dbRender() {
-  var r = DB, h = '';
-  if (r.next) h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">' + ppEsc((coNow() || {}).track || 'Track B') + ' | ' + ppEsc(ppCoText(coNow()).cohort) + ' | ' + (r.next.today ? 'Today' : 'Next session') + '</div><h1>' + ppEsc(r.next.label.replace(' | ', ': ')) + ', ' + ppEsc(r.next.time) + '</h1><div class="s">' + ppEsc(r.next.place) + (r.next.note ? ' | ' + ppEsc(r.next.note) : '') + '</div></div><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="dbgo" data-rt="at">Take attendance</button><button class="dbgo ghost" data-rt="rn">Release Notes</button></div></section>';
-  else h += '<section class="dbhero"><div><div class="k">Track B | December cohort</div><h1>All four days are complete</h1><div class="s">Finish attendance and scorecards so every man\'s credential status is final.</div></div><button class="dbgo" data-rt="at">Attendance</button></section>';
-  h += evDbTop(r);
-  var n = r.needs;
-  h += '<section style="display:flex;flex-direction:column;gap:10px"><h2 class="dbh2">Needs you now</h2><div class="dbneeds">' +
-    dbNeed(n.waiting, 'Pieces to review', 'Proof Packets tab', 'pp', '#ffbb00') +
-    dbNeed(n.checks, 'Check-ins to verify', 'Before the 8 PM board update', 'ch', '#45c4a8') +
-    dbNeed(n.scoreOpen ? n.toScore : 0, 'Scorecards to finish', n.scoreOpen ? 'Scorecards tab' : 'Opening soon', 'sc', '#c3bcb1') +
-    dbNeed(n.never, 'Not signed in yet', 'Roster tab', 'rs', '#9c2b2b') + '</div></section>';
-  var a = r.attendance;
-  h += '<div class="dbtwo"><section class="dbcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="dbh2">Attendance</h2><a href="#" data-rt="at" style="font-size:14px;font-weight:700">Open Attendance</a></div>' +
-    '<div style="display:flex;gap:28px;flex-wrap:wrap"><div><b style="font-family:Archivo,Arial,sans-serif;font-size:40px">' + (a.rate == null ? 'Not yet' : a.rate + '%') + '</b><div class="muted" style="font-size:13px">Cohort attendance so far</div></div><div><b style="font-family:Archivo,Arial,sans-serif;font-size:40px">' + a.onPace + ' of ' + a.total + '</b><div class="muted" style="font-size:13px">Can still reach ' + r.need + ' of 4 days</div></div></div><div style="display:flex;flex-direction:column;gap:10px">' +
-    a.perDay.map(function (d) { return '<div class="dbbar"' + (d.marked ? '' : ' style="color:#7a746b"') + '><span>' + ppEsc(d.label) + '</span><div class="tr">' + (d.marked ? '<span style="width:' + d.pct + '%"></span>' : '') + '</div>' + (d.marked ? '<b>' + d.pct + '%</b>' : '<span>' + (d.upcoming ? 'Upcoming' : 'Not entered') + '</span>') + '</div>'; }).join('') +
-    '</div><p class="muted" style="margin:0;font-size:13px">Late and Left early count as attended. Absent does not. The BMAI credential needs ' + r.need + ' of 4 days.</p></section>' +
-    '<section class="dbcard dbwatch"><h2 class="dbh2">Watch list</h2>' + (r.watch.length ? '<p style="margin:0;font-size:13px;color:#3a3530">Men to nudge or support.</p><div style="display:flex;flex-direction:column;gap:8px">' + (DBW ? r.watch : r.watch.slice(0, 3)).map(dbWatchRow).join('') + '</div>' + (r.watch.length > 3 ? '<button class="dbmore" id="dbwm">' + (DBW ? 'Show less' : 'See ' + (r.watch.length - 3) + ' more') + '</button>' : '') : '<p style="margin:0">No one needs a nudge right now.</p>') + '</section></div>';
-  var cnt = { all: r.rows.length, risk: r.rows.filter(function (x) { return x.status === 'risk' || x.status === 'missed'; }).length, ready: r.rows.filter(function (x) { return x.status === 'ready'; }).length };
-  var rows = r.rows.filter(function (x) { return DBF === 'all' || (DBF === 'risk' ? (x.status === 'risk' || x.status === 'missed') : x.status === 'ready'); });
-  var B = r.board || [];
-  h += '<section class="dbcard"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="dbh2">Leaderboard</h2><span class="muted" style="font-size:13px">Live | ' + (Date.now() >= ppCoText(coNow()).r1End ? 'Round 2 runs to ' + ppCoText(coNow()).closes + ', 9:30 AM' : 'Round 1 Top 3 named ' + ppCoText(coNow()).r1 + ', 9:30 AM') + '</span></div>' +
-    '<p class="muted" style="margin:0;font-size:13px">Verified points, plus 5 for every check-in. Pending points count once you verify the proof. The men see first name and last initial only.</p>' +
-    (B.length ? '<div style="overflow-x:auto"><table class="dbtbl" style="min-width:620px"><thead><tr><th style="width:70px">Rank</th><th>Participant</th><th>Points</th><th>Pending</th><th>Streak</th><th>Google courses</th></tr></thead><tbody>' +
-    (DBL ? B : B.slice(0, 5)).map(function (x) {
-      var medal = x.rank <= 3 && x.points > 0;
-      return '<tr><td><span class="lbrank' + (medal ? ' top' : '') + '">' + x.rank + '</span></td><td style="font-weight:700">' + ppEsc(x.name) + '</td><td style="font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:17px">' + x.points + '</td><td class="muted">' + (x.pending ? '+' + x.pending : '0') + '</td><td>' + (x.streak ? x.streak + (x.streak === 1 ? ' day' : ' days') : '<span class="muted">0</span>') + '</td><td>' + x.courses + ' of ' + r.courseTotal + '</td></tr>';
-    }).join('') + '</tbody></table></div>' + (B.length > 5 ? '<button class="dbmore" id="dblm">' + (DBL ? 'Show less' : 'See all ' + B.length) + '</button>' : '') : '<p style="margin:0">No points yet.</p>') + '</section>';
-  h += evSigCard(r);
-  h += '<section class="dbcard"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="dbh2">Credential tracker</h2><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-    [['all', 'All ' + cnt.all], ['risk', 'At risk ' + cnt.risk], ['ready', 'Credential ready ' + cnt.ready]].map(function (f) { return '<button class="dbf' + (DBF === f[0] ? ' on' : '') + '" data-dbf="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>' +
-    '<p class="muted" style="margin:0;font-size:13px">BMAI credential: ' + r.need + ' of 4 days, all ' + r.proofTotal + ' Proof Packet pieces approved and a released scorecard. The Google AI Professional Certificate is tracked alongside it: courses from verified check-ins, then his certificate link from Proof Packet piece 7.</p>' +
-    (r.me && r.me.canIssue && !r.me.certifier ? '<p style="margin:0;font-size:13px;color:#8a6100;font-weight:600">Certifier is not connected yet, so the Issue credential buttons stay off. Steps are on your task list.</p>' : '') +
-    (r.me && r.me.canIssue ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f4f1ec;border-radius:4px;padding:10px 14px"><span style="flex:1 1 300px;font-size:13px;line-height:19px"><b>Certificate of Completion:</b> for every man with at least ' + r.need + ' of 4 days, credential or not. ' + r.rows.filter(function (x) { return x.comp && x.comp.ok; }).length + ' qualify right now.</span><a class="evb" style="text-decoration:none" href="certprint.html" target="_blank" rel="noopener">Print All</a></div>' : '') +
-    '<div style="overflow-x:auto"><table class="dbtbl dbcred"><thead><tr><th>Participant</th><th>Days</th><th>Google certificate</th><th>Labs</th><th>Proof Packet</th><th>Self-check</th><th>Scorecard</th><th>Pitch</th><th>Status</th><th>Certificates</th></tr></thead><tbody>' +
-    (rows.length ? (DBX ? rows : rows.slice(0, 5)).map(function (x) { var s = ST[x.status], pct = Math.round(x.courses / r.courseTotal * 100); return '<tr><td style="font-weight:700">' + ppEsc(x.name) + '</td><td>' + x.days + ' of ' + x.held + '</td><td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px"><div style="width:52px;height:8px;background:#ece7df;border-radius:4px"><div style="width:' + pct + '%;height:8px;background:#45c4a8;border-radius:4px"></div></div><span>' + (x.gLink ? '<a href="' + ppEsc(x.gLink) + '" target="_blank" rel="noopener">Earned</a>' : x.gDone ? 'Earned' : x.courses + ' of ' + r.courseTotal) + '</span></div></td><td>' + evLabCell(x) + '</td><td>' + x.proof + ' of ' + r.proofTotal + '</td><td' + (x.self ? '>Submitted' : ' class="muted">Not yet') + '</td><td class="muted">' + ppEsc(x.score) + '</td><td class="muted">' + ppEsc(x.pitch) + '</td><td><span class="dbpill" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span></td><td>' + evIssueCell(r, x) + '</td></tr>'; }).join('') : '<tr><td colspan="10" class="muted">No one here yet.</td></tr>') +
-    '</tbody></table></div>' + (rows.length > 5 ? '<button class="dbmore" id="dbxm">' + (DBX ? 'Show less' : 'See all ' + rows.length) + '</button>' : '') + '</section>';
-  h += !PP_CO || PP_CO === 'c1' ? DB_TAIL : DB_TAIL.replace('BMAI-Credential-Road-Map.pdf', 'BMAI-Road-Map-Track-B.pdf').replace('BMAI-Credential-Checklist.pdf', 'BMAI-Checklist-Track-B.pdf').replace('BMAI-Where-Do-I-Go-Learner-Guide.pdf', 'BMAI-Where-Do-I-Go-Track-B.pdf').replace('The hub and Know More Academy, for the men.', 'The workbook, the hub and Coursera, for the men.');
-  app.querySelector('.dbw').innerHTML = h; bindRtabs(); evDbBind(r);
-  [].forEach.call(app.querySelectorAll('[data-dbf]'), function (b) { b.onclick = function () { DBF = b.getAttribute('data-dbf'); DBX = false; dbRender(); }; });
-  var lm = document.getElementById('dblm'); if (lm) lm.onclick = function () { var y = scrollY; DBL = !DBL; dbRender(); scrollTo(0, y); };
-  var wm = document.getElementById('dbwm'); if (wm) wm.onclick = function () { DBW = !DBW; dbRender(); };
-  dbReachBind();
-  var xm = document.getElementById('dbxm'); if (xm) xm.onclick = function () { var y = scrollY; DBX = !DBX; dbRender(); scrollTo(0, y); };
-  [].forEach.call(app.querySelectorAll('a[data-rt]'), function (b) { b.addEventListener('click', function (e) { e.preventDefault(); }); });
 }
 /* Watch list outreach: Text, Call and Email with a starter message, plus a shared "reached out" note. */
 var WICO = { text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
@@ -611,7 +592,6 @@ function dbReachBind() {
   });
 }
 var DBW = false, DBX = false, DBL = false;
-function dbNeed(n, t, m, tab, c) { return '<button class="dbneed" data-rt="' + tab + '" style="border-top:4px solid ' + c + '"><b class="n"' + (n ? '' : ' style="color:#7a746b"') + '>' + n + '</b><span class="t">' + t + '</span><span class="m">' + m + '</span></button>'; }
 
 /* ================= attendance ================= */
 var AT_LBL = { P: ['Present', '#0f6b58'], L: ['Late', '#8a6100'], E: ['Left early', '#545455'], A: ['Absent', '#9c2b2b'] };
@@ -646,59 +626,6 @@ function atRender(msg) {
   });
 }
 
-/* ================= facilitator tour ================= */
-var TOUR = [
-  { t: '#meta span', r: 1, h: 'Welcome, facilitator', p: 'You are signed in with your personal key. Every approval, verification and score is saved under your name, so always use your own link.' },
-  { t: '[data-rt="db"]', h: 'Start on your dashboard', p: 'Everything that needs you is here: the next session, what is waiting for review, attendance, the watch list and each man\'s credential progress. It opens first every time you sign in.' },
-  { t: '[data-rt="pp"]', h: 'Review Proof Packets', p: 'Men with pieces waiting are listed first. Open a piece, check it against the standards, then Approve or Request Changes with a short note. He gets an email either way.' },
-  { t: '[data-rt="ch"]', h: 'Verify daily check-ins', p: 'Check each man\'s proof, then verify it or send it back with a note. Only verified points count on the leaderboard, which updates nightly at 8 PM.' },
-  { t: '[data-rt="at"]', h: 'Take attendance', p: 'Pick the day, tap Mark all present, then change anyone who was late, left early or absent. It saves as you tap, under your name. The BMAI credential needs 3 of 4 days.' },
-  { t: '[data-rt="in"]', h: 'See what the men are telling us', p: 'User Reviews and Release Notes side by side, with the scorecard and the funder report. Inside you will also find Release Notes, the Change Log for next-cohort ideas, and the AI Tools the men build with.', x: 'File your Release Notes here within two days of each session. It takes about 4 minutes, and drafts save as you go.' },
-  { t: '[data-rt="sc"]', h: 'Score the six competencies', p: 'Score each man against the proof he named. Your scores average with the other facilitators\', and the pitch judges score the elevator pitch.', x: 'When the scores are in, Release sends him his results by email.' },
-  { t: '[data-rt="rs"]', h: 'Know who needs a nudge', p: 'See who has signed in, who has never signed in and who has gone quiet. The lead facilitator can add or remove men and email sign-in links.', x: 'You also get a "Who may need a nudge" list in the 8 PM digest. Replay this tour anytime from <b>Take the tour</b> at the bottom of the page.' }
-];
-/* Cohort 2 onward: the facilitator tour covers what is new, in the order of a program day. */
-var TOUR1 = TOUR, TOURN = [
-  { t: '.cohsw', h: 'Check the cohort first', p: 'Everything on the page follows the cohort picked here. Make sure it is right before you approve, score or take attendance.' },
-  { t: '[data-rt="db"]', h: 'Start on your dashboard', p: 'Everything that needs you is here: the next session, what is waiting for review, attendance and each man\'s credential progress. Your work saves under your name, so always use your own link.' },
-  { t: '[data-rt="at"]', h: 'Take attendance early', p: 'Mark everyone within the first 15 minutes. The hub uses it to tell the team who is missing, so someone can reach out right away.' },
-  { t: '[data-rt="ch"]', h: 'Verify daily check-ins', p: 'Check each man\'s proof, then verify it or send it back with a note. Points count on the leaderboard after you verify them.' },
-  { t: '[data-rt="pp"]', h: 'Review Proof Packets daily', p: 'Men with pieces waiting are listed first. Check a piece against the standards, then Approve or Request Changes with a short note. The credential depends on all eight, so clear these before 8 PM.' },
-  { t: '[data-rt="su"]', h: 'Answer questions', p: 'Every Get Help question lands here. Try to answer within 24 hours. Your reply goes to his email and shows in his hub.' },
-  { t: '[data-rt="sc"]', h: 'Score the six competencies', p: 'Score each man against the proof he named. When the scores are in, Release emails him his results.' },
-  { t: '[data-rt="in"]', h: 'Learn from every session', p: 'Show the User Reviews QR code from here at the end of each day, then file your Release Notes within two days. Put ideas for the next cohort in the Change Log.' },
-  { t: '[data-rt="rs"]', h: 'Know your men', p: 'See who is ready for Day One, balance the pods, and follow each pod\'s build board.', x: 'Want this again? Tap <b>Take the tour</b> at the bottom of the page.' }
-];
-function tourPick() { TOUR = PP_CO && PP_CO !== 'c1' ? TOURN.filter(function (s) { return document.querySelector(s.t); }) : TOUR1; }
-var TI = -1;
-function tourKey() { return (PP_CO && PP_CO !== 'c1' ? 'bmaiFacTour:' + PP_CO + ':' : 'bmaiFacTour3:') + (WHO ? (WHO.first + WHO.last) : ''); }
-function tourMaybe() { if (TI < 0 && WHO && !ppStore(tourKey())) setTimeout(function () { if (TI < 0 && !ppStore(tourKey())) tourStart(); }, 600); }
-function tourStart() { if (TI >= 0) return; window.scrollTo({ top: 0 }); tourPick(); TI = 0; tourShow(); window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace); document.addEventListener('keydown', tourKeys); }
-function tourEnd() { ppStore(tourKey(), String(Date.now())); TI = -1; var o = document.getElementById('tour'); if (o) o.remove(); window.removeEventListener('resize', tourPlace); window.removeEventListener('scroll', tourPlace); document.removeEventListener('keydown', tourKeys); }
-function tourKeys(e) { if (e.key === 'Escape') tourEnd(); }
-function tourShow() {
-  var s = TOUR[TI], n = TI + 1, last = n === TOUR.length;
-  var o = document.getElementById('tour'); if (!o) { o = document.createElement('div'); o.id = 'tour'; document.body.appendChild(o); }
-  var dots = TOUR.map(function (_, i) { return '<span class="' + (i === TI ? 'on' : '') + '"></span>'; }).join('');
-  o.innerHTML = '<div class="tspot" id="tspot"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true" aria-labelledby="tth" aria-describedby="ttp"><div class="tcaret" id="tcaret"></div>' +
-    '<div class="thead"><span class="tk" style="color:#0f6b58">Facilitator tour | ' + n + ' of ' + TOUR.length + '</span><span class="tdots">' + dots + '</span></div>' +
-    '<h2 id="tth">' + s.h + '</h2><p id="ttp">' + s.p + '</p>' + (s.x ? '<p class="tx">' + s.x + '</p>' : '') +
-    '<div class="tbtns">' + (last ? '<span></span>' : '<button type="button" class="tskip" id="tskip">Skip tour</button>') + '<div class="tr">' + (TI > 0 ? '<button type="button" class="tback" id="tback">Back</button>' : '') + '<button type="button" class="tnext" id="tnext">' + (last ? 'Finish tour' : 'Next') + '</button></div></div></div>';
-  document.getElementById('tnext').onclick = function () { if (last) tourEnd(); else { TI++; tourShow(); } };
-  var bk = document.getElementById('tback'); if (bk) bk.onclick = function () { TI--; tourShow(); };
-  var sk = document.getElementById('tskip'); if (sk) sk.onclick = tourEnd;
-  tourPlace(); document.getElementById('tnext').focus();
-}
-function tourPlace() {
-  if (TI < 0) return; var el = document.querySelector(TOUR[TI].t), sp = document.getElementById('tspot'), c = document.getElementById('tcard'), ca = document.getElementById('tcaret'); if (!el || !sp) return;
-  var r = el.getBoundingClientRect(), pad = 6, W = window.innerWidth, phone = W < 640;
-  sp.style.left = (r.left - pad) + 'px'; sp.style.top = (r.top - pad) + 'px'; sp.style.width = (r.width + 2 * pad) + 'px'; sp.style.height = (r.height + 2 * pad) + 'px';
-  c.classList.toggle('sheet', phone);
-  if (phone) { c.style.left = ''; c.style.top = ''; ca.style.display = 'none'; return; }
-  var cw = Math.min(380, W - 28), right = !!TOUR[TI].r, x = right ? r.right + pad - cw : r.left - pad;
-  x = Math.max(14, Math.min(x, W - cw - 14)); c.style.width = cw + 'px'; c.style.left = x + 'px'; c.style.top = (r.bottom + pad + 18) + 'px';
-  ca.style.display = ''; ca.style.left = (right ? (r.right - x - 34) : Math.max(18, r.left - x + 18)) + 'px';
-}
 document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-tour]'); if (a) { e.preventDefault(); tourStart(); } });
 function setHH() { var h = document.querySelector('.hdr'), w = document.getElementById('tabwrap'); if (!h) return; document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); document.documentElement.style.setProperty('--sh', (h.offsetHeight + (w ? w.offsetHeight : 0) + 12) + 'px'); }
 window.addEventListener('resize', setHH);

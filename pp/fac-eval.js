@@ -1,6 +1,6 @@
 /* Facilitator Hub: User Reviews QR codes, Release Notes, Insights and credential issuing.
    Loaded by review.html after its own script; uses its globals (app, K, WHO, DB, TAB, rtabs, bindRtabs). */
-function evErr(e) { return /unknown/i.test(e.message) ? '<div class="dbcard"><h2 class="dbh2">Almost ready</h2><p style="margin:0">This tab switches on as soon as the one-time Google permission for the hub is finished. Everything else in the hub works as usual.</p></div>' : '<div class="err">' + ppEsc(e.message) + '</div>'; }
+function evErr(e) { return /unknown/i.test(e.message) ? '<div class="dbcard"><h2 class="dbh2">Almost ready</h2><p style="margin:0">This page switches on as soon as the one-time Google permission for the hub is finished. Everything else in the hub works as usual.</p></div>' : '<div class="err">' + ppEsc(e.message) + '</div>'; }
 var EVS = { rn: null, rnn: null, rnroom: null, rnd: null, rnTimer: null, ins: null, scope: 'all' };
 
 function evQrSvg(url, px) {
@@ -19,35 +19,6 @@ function evModal(inner, wide) {
 }
 
 /* ---------- dashboard pieces ---------- */
-function evDbTop(r) {
-  var ev = r.ev || {}, due = ev.rnDue || [], lead = typeof WHO !== 'undefined' && WHO && (WHO.role === 'lead' || WHO.role === 'pitch');
-  var art = {
-    rn: '<svg viewBox="0 0 160 96" width="100%" height="96" aria-hidden="true"><rect x="46" y="12" width="58" height="74" rx="6" fill="#fff" stroke="#8a6100" stroke-width="3"/><path d="M58 32h34M58 44h34M58 56h22" stroke="#8a6100" stroke-width="3" stroke-linecap="round"/><path d="M98 70l26-26 8 8-26 26-11 3z" fill="#ffbb00" stroke="#14110f" stroke-width="2.5" stroke-linejoin="round"/></svg>',
-    qr: '<svg viewBox="0 0 160 96" width="100%" height="96" aria-hidden="true"><rect x="54" y="8" width="52" height="82" rx="9" fill="#14110f"/><rect x="60" y="18" width="40" height="58" rx="3" fill="#fff"/><g fill="#0f6b58"><rect x="64" y="22" width="12" height="12"/><rect x="84" y="22" width="12" height="12"/><rect x="64" y="42" width="12" height="12"/><rect x="82" y="42" width="5" height="5"/><rect x="90" y="48" width="6" height="6"/><rect x="82" y="56" width="6" height="6"/><rect x="64" y="60" width="32" height="5"/></g></svg>',
-    pr: '<svg viewBox="0 0 160 96" width="100%" height="96" aria-hidden="true"><rect x="30" y="12" width="100" height="58" rx="5" fill="#f5f3ef"/><rect x="40" y="22" width="44" height="8" rx="2" fill="#14110f"/><rect x="40" y="38" width="24" height="22" rx="3" fill="#0f6b58"/><rect x="68" y="38" width="24" height="22" rx="3" fill="#ffbb00"/><rect x="96" y="38" width="24" height="22" rx="3" fill="#8c2f36"/><path d="M80 70v10M62 88l18-10 18 10" stroke="#ffbb00" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    sc: '<svg viewBox="0 0 160 96" width="100%" height="96" aria-hidden="true"><path d="M80 4 L40 88 H120 Z" fill="#ffbb00" opacity=".25"/><rect x="34" y="14" width="92" height="52" rx="5" fill="#14110f" stroke="#ffbb00" stroke-width="3"/><path d="M48 54l16-16 12 10 18-20 18 14" fill="none" stroke="#45c4a8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="84" r="8" fill="#ffbb00"/><path d="M68 92c2-6 22-6 24 0" stroke="#ffbb00" stroke-width="3" fill="none"/></svg>'
-  };
-  var card = function (bg, ink, artHtml, kicker, title, text, btn, dark) {
-    return '<section class="dbcard" style="padding:0;overflow:hidden;gap:0;' + (dark ? 'background:#4a2023;border-color:#4a2023;color:#fff' : '') + '"><div style="background:' + bg + ';padding:10px 16px 6px">' + artHtml + '</div><div style="padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:' + ink + '">' + kicker + '</div><h2 class="dbh2" style="margin:0' + (dark ? ';color:#fff' : '') + '">' + title + '</h2><div style="font-size:14px;line-height:1.4;flex:1;color:' + (dark ? '#f0dfe0' : '#545455') + '">' + text + '</div><div>' + btn + '</div></div></section>';
-  };
-  var h = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">';
-  h += card('#fff3cc', '#8a6100', art.rn, due.length ? due.length + ' due' : 'All caught up', 'Release Notes', due.length ? due.map(function (x) { return ppEsc(x.label) + (x.late ? ' (past the two-day window)' : ''); }).join(' | ') : 'Every session has its Release Notes filed.', '<button class="dbgo" data-rt="rn" style="border-color:#14110f">' + (due.length ? 'File them now' : 'Open notes') + '</button>');
-  h += card('#e7f4f0', '#0f6b58', art.qr, 'For the men', 'User Reviews QR codes', 'Show the QR for today\'s room, next to what the men are telling us.', '<button class="dbgo" data-rt="in" style="border-color:#14110f">Open QR codes</button>');
-  if (lead) h += card('#2d1517', '#ffbb00', art.sc, 'Day 4 | Leaders only', 'Build Showcase', 'Each man\'s pitch, then his Lab 3.2 build, one per screen with a timer.', '<a class="dbgo" href="showcase.html" target="_blank" rel="noopener" style="background:#ffbb00;border-color:#ffbb00;color:#14110f;text-decoration:none;display:inline-block">Open showcase</a>', true);
-  if (typeof WHO !== 'undefined' && WHO && WHO.role === 'lead' && WHO.personal) {
-    /* one wide card under the others, so the row above stays at three */
-    setTimeout(evPrDates, 0);
-    return h + '</div><section class="dbcard evwide"><div class="evwa">' + art.pr + '</div><div class="evwt"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#4a2023">Lead facilitator only</div><h2 class="dbh2" style="margin:0">Presenter screens</h2><div id="evprd" style="font-size:14px;line-height:1.4;color:#545455">Track B, for the big screen. These buttons always open the newest version.</div></div><div class="evwb">' + [1, 2, 3, 4].map(function (n) { return '<a class="dbgo" href="present.html?day=' + n + '" target="_blank" rel="noopener" style="border-color:#14110f">Day ' + n + '</a>'; }).join('') + '</div></section>' +
-      '<style>.evwide{padding:0!important;gap:0!important;overflow:hidden;flex-direction:row!important;flex-wrap:wrap;align-items:stretch}.evwa{background:#4a2023;flex:0 0 200px;display:flex;align-items:center;padding:12px 16px}.evwt{flex:1 1 300px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:18px 22px}.evwb{flex:0 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:18px 22px 18px 0}@media(max-width:860px){.evwa{flex:1 1 100%;justify-content:center}.evwb{padding:0 18px 18px;flex:1 1 100%}.evwb .dbgo{flex:1 1 40%;text-align:center}}</style>';
-  }
-  return h + '</div>';
-}
-/* the date the newest presenter was saved, so the lead knows which version he is opening */
-var EV_PR = null;
-function evPrDates() {
-  var put = function () { var e = document.getElementById('evprd'), at = EV_PR ? Math.max.apply(null, EV_PR.map(function (x) { return x.at; })) : 0; if (e && at) e.textContent = 'Track B, for the big screen. These buttons always open the newest version. Last updated ' + new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '.'; };
-  if (EV_PR) return put(); ppCall('aPrList', [ppStore('ppK')]).then(function (r) { EV_PR = r; put(); }).catch(function () {});
-}
 function evQrSection(ev) {
   var h = '<section style="display:flex;flex-direction:column;gap:10px"><h2 class="dbh2">User Reviews QR codes for ' + ppEsc((ev.qrDay || '').split(' | ')[0] || 'the next session') + '</h2>';
   if (!ev.setup) h += '<div class="dbcard"><p style="margin:0">The QR codes appear here once the one-time User Reviews setup is done.</p></div>';
@@ -153,14 +124,14 @@ function rnOne(key, opts, cur) { return '<div class="rnchips">' + opts.map(funct
 function rnRender(msg) {
   var L = EVS.rn, g = EVS.rng, d = EVS.rnd, n = g.notes || {}, h = '';
   var STC = { filed: ['Filed', '#0f6b58', '#e0f4ef'], draft: ['Draft saved', '#8a6100', '#fff4d6'], due: ['Due', '#9c2b2b', '#fbeceb'], late: ['Past two days', '#9c2b2b', '#fbeceb'], upcoming: ['Upcoming', '#545455', '#ece7df'], optional: ['Optional', '#545455', '#ece7df'] };
-  h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">Release Notes | about 4 minutes | due within 2 days of the session</div><h1>How did your room go?</h1><div class="s">Your read sits next to the men\'s User Reviews on the Insights tab, statement by statement. Co-facilitators each file their own.</div></div></section>';
+  h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">Release Notes | about 4 minutes | due within 2 days of the session</div><h1>How did your room go?</h1><div class="s">Your read sits next to the men\'s User Reviews in Insights, statement by statement. Co-facilitators each file their own.</div></div></section>';
   h += '<div class="atdays" role="tablist" aria-label="Sessions">' + L.days.map(function (x) { var s = STC[x.status]; return '<button class="atday' + (x.n === g.n ? ' on' : '') + '" data-rnn="' + x.n + '">' + ppEsc(x.label) + '<small style="color:' + (x.n === g.n ? '#ffbb00' : s[1]) + '">' + s[0] + '</small></button>'; }).join('') + '</div>';
   if (msg) h += msg;
   if (WHO && !WHO.personal) h += '<div class="err">Filing Release Notes needs your personal facilitator key.</div>';
   var sec = function (t, inner, sub) { return '<section class="dbcard"><h2 class="dbh2">' + t + '</h2>' + (sub ? '<p class="muted" style="margin:0;font-size:13px">' + sub + '</p>' : '') + inner + '</section>'; };
   h += sec('Session', '<div class="rngrid"><div><div class="rnl">Your room</div>' + rnOne('room', L.rooms.map(function (r) { return r.name; }), (L.rooms.filter(function (r) { return r.c === g.room; })[0] || {}).name) + '</div>' +
     '<div><div class="rnl">Facilitator</div><div>' + ppEsc(L.me.first + ' ' + L.me.last) + ' (from your key) | ' + (L.me.role === 'lead' ? 'Lead' : 'Co-facilitator') + '</div></div>' +
-    '<div><div class="rnl">Attendance</div><div>' + (g.att.marked ? g.att.attended + ' of ' + g.att.registered + ' attended, ' + g.att.stayed + ' stayed the whole day (whole cohort, from the Attendance tab)' : 'Not entered on the Attendance tab yet') + '</div></div></div>' +
+    '<div><div class="rnl">Attendance</div><div>' + (g.att.marked ? g.att.attended + ' of ' + g.att.registered + ' attended, ' + g.att.stayed + ' stayed the whole day (whole cohort, from Attendance)' : 'Not entered in Attendance yet') + '</div></div></div>' +
     '<div class="rngrid"><div><label class="rnl" for="rnatt">Attended ' + (g.room === 'ALL' ? '' : 'in your room') + '</label><input id="rnatt" class="rni" inputmode="numeric" data-txt="attended" value="' + ppEsc(d.attended) + '"></div><div><label class="rnl" for="rnst">Stayed the whole session</label><input id="rnst" class="rni" inputmode="numeric" data-txt="stayed" value="' + ppEsc(d.stayed) + '"></div><div><label class="rnl" for="rnh">Delivery hours</label><input id="rnh" class="rni" inputmode="decimal" data-txt="hours" placeholder="' + g.hours + ' (standard day)" value="' + ppEsc(d.hours) + '"></div></div>' +
     '<div><div class="rnl">Timing</div>' + rnOne('timing', L.lists.timing, d.timing) + '</div>' + (g.others.length ? '<p class="muted" style="margin:0;font-size:13px">Also filed for this session: ' + g.others.map(ppEsc).join(', ') + '</p>' : ''));
   h += sec('Your read', L.dims.map(function (x) { return '<div class="rnrow"><div style="flex:1 1 300px"><b>' + ppEsc(x.fac) + '</b><div style="font-size:13px;color:#0f6b58;margin-top:2px">User Reviews: ' + ppEsc(x.men) + '</div></div>' + rnScale('s.' + x.k, 1, 5, d.s[x.k], x.label) + '</div>'; }).join(''), '1 = strongly disagree, 5 = strongly agree. Each statement is matched to one the men answer.') ;
@@ -183,7 +154,7 @@ function rnRender(msg) {
     s.textContent = file ? 'Filing...' : 'Saving...';
     return ppCall('aRnSave', [K, g.n, g.room, EVS.rnd, !!file]).then(function (r) {
       g.notes = g.notes || {}; if (r.filedAt) g.notes.filedAt = r.filedAt;
-      s.textContent = file ? 'Filed. Thank you. It is on the Insights tab now.' : 'Draft saved ' + new Date(r.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.';
+      s.textContent = file ? 'Filed. Thank you. It is in Insights now.' : 'Draft saved ' + new Date(r.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.';
       if (file) { document.getElementById('rnfile').textContent = 'Update filed notes'; var day = EVS.rn.days.filter(function (x) { return x.n === g.n; })[0]; if (day) day.status = 'filed'; }
     }).catch(function (e) { s.innerHTML = '<span style="color:#9c2b2b;font-weight:600">' + ppEsc(e.message) + '</span>'; });
   };
@@ -251,8 +222,8 @@ function inRender() {
   h += '<section class="dbhero"><div style="flex:1 1 380px"><div class="k">Insights | User Reviews and Release Notes</div><h1>What the men are telling us</h1><div class="s">' + r.n + ' User Reviews' + (r.rate != null ? ' (' + r.rate + '% of attendance)' : '') + ' | ' + r.rn + ' Release Notes | ' + (r.setup ? 'Days 1 and 2 come from the Daily Evaluation' : 'User Reviews setup is not finished yet') + '</div></div></section>';
   /* For funders, first so program leads see the headline and the report link right away */
   h += inGroup('For funders', '');
-  h += '<div class="ineq"><section class="dbcard" style="background:#14110f;color:#f7f5f1;border-color:#14110f"><h2 class="dbh2" style="color:#f7f5f1">Funder impact line</h2><p style="margin:0;font-size:17px;line-height:26px" id="inline">' + ppEsc(r.impact.line) + '</p>' + (r.impact.attendanceIn ? '' : '<p style="margin:0;font-size:13px;color:#d8d2c8">Enter attendance on the Attendance tab and the numbers fill in.</p>') + '<div><button class="dbgo" id="incopy">Copy line</button></div></section>' +
-    '<section class="dbcard"><h2 class="dbh2">Funder report</h2><p style="margin:0">Two pages: the impact line, the scorecard, attendance, the men\'s ratings, quotes and credential progress. Write what the numbers mean first, then add the funder\'s name and next-cohort details. Save the report as a PDF once it is open.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="dbgo" id="fdfill" style="border-color:#14110f;background:#ffbb00">Fill in details</button><a class="dbgo" id="fdopen" href="funder.html?v=2" target="_blank" rel="noopener" style="border-color:#14110f;background:#ffffff">Open the report</a></div><p class="muted" style="margin:0;font-size:13px" id="fdstat"></p></section></div>';
+  h += '<div class="ineq"><section class="dbcard" style="background:#14110f;color:#f7f5f1;border-color:#14110f"><h2 class="dbh2" style="color:#f7f5f1">Funder impact line</h2><p style="margin:0;font-size:17px;line-height:26px" id="inline">' + ppEsc(r.impact.line) + '</p>' + (r.impact.attendanceIn ? '' : '<p style="margin:0;font-size:13px;color:#d8d2c8">Enter attendance in Attendance and the numbers fill in.</p>') + '<div><button class="dbgo" id="incopy">Copy line</button></div></section>' +
+    '<section class="dbcard" id="fdcard"><h2 class="dbh2">Funder report</h2><p style="margin:0">Two pages: the impact line, the scorecard, attendance, the men\'s ratings, quotes and credential progress. Write what the numbers mean first, then add the funder\'s name and next-cohort details. Save the report as a PDF once it is open.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="dbgo" id="fdfill" style="border-color:#14110f;background:#ffbb00">Fill in details</button><a class="dbgo" id="fdopen" href="funder.html?v=2" target="_blank" rel="noopener" style="border-color:#14110f;background:#ffffff">Open the report</a></div><p class="muted" style="margin:0;font-size:13px" id="fdstat"></p></section></div>';
   h += EVS.qr ? evQrSection(EVS.qr) : '<section class="dbcard"><div class="center"><span class="spin"></span> Loading QR codes...</div></section>';
   h += '<div class="dbfrow">' + scopes.map(function (s) { return '<button class="dbf' + (r.scope === s[0] ? ' on' : '') + '" data-scope="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>';
   var tile = function (v, t, s) { return '<div class="dbneed" style="cursor:default;border-top:4px solid #ffbb00"><b class="n">' + v + '</b><span class="t">' + t + '</span><span class="m">' + s + '</span></div>'; };
@@ -289,6 +260,7 @@ function inRender() {
   [].forEach.call(app.querySelectorAll('[data-scope]'), function (b) { b.onclick = function () { EVS.scope = b.getAttribute('data-scope'); INSX = {}; inView(); }; });
   [].forEach.call(app.querySelectorAll('[data-insx]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-insx'), y = scrollY; INSX[k] = !INSX[k]; inRender(); scrollTo(0, y); }; });
   fdBind(); scoBind();
+  if (INJUMP) { INJUMP = false; var fc = document.getElementById('fdcard'); fc.scrollIntoView({ block: 'center' }); fc.style.outline = '4px solid #ffbb00'; }
   document.getElementById('incopy').onclick = function () { var b = this; try { navigator.clipboard.writeText(r.impact.line).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy line'; }, 1600); }); } catch (e) { prompt('Copy this line', r.impact.line); } };
 }
 

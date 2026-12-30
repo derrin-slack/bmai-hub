@@ -17,7 +17,7 @@ function hdCard(x) {
     '<div style="background:#f4f1ec;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px;white-space:pre-wrap"><b>You:</b> ' + ppEsc(x.msg) + '</div>' + th + '</article>';
 }
 function helpView() {
-  var page = { db: 'Dashboard', ch: 'Study Challenge', ck: 'Daily Check-In', lb: 'Labs', sc: 'Self-Check', pp: 'Proof Packet', my: 'Make It Yours', dir: 'Cohort Directory' }[hdFrom] || 'Get Help';
+  var page = { db: 'Dashboard', ch: 'Study Challenge', ck: 'Daily Check-In', lb: 'Labs', sc: 'Self-Check', pp: 'Proof Packet', my: 'Make It Yours', dir: 'Cohort Directory', lib: 'Library' }[hdFrom] || 'Get Help';
   var form = '<section class="box" style="flex:1 1 320px;align-self:flex-start"><div class="eyebrow">Get Help</div><h1 style="font-size:28px;margin-top:4px">Ask a facilitator</h1><p class="sub">Your question goes to your BMAI facilitators. Someone answers, usually the same day, by email and right here.</p>' +
     '<form id="sf" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><div><label for="stp">What is it about?</label><select id="stp">' + HD_TOPICS.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></div>' +
     '<div><label for="smg">Your question</label><textarea id="smg" required placeholder="Tell us what is going on, and what you have tried.">' + ppEsc(HELPQ) + '</textarea></div>' +

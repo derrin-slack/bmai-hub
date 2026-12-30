@@ -2,11 +2,8 @@
    Uses globals from review.html: app, K, WHO, COS, PP_CO, coNow, rtabs, bindRtabs, rosterView, ppCall, ppEsc. */
 var RSUB = 'all', UP = null, CM = null;
 function roLead() { return WHO && WHO.role === 'lead' && WHO.personal; }
-function roNav(on) {
-  RSUB = on; if (!WHO) return '';
-  return '<nav class="subnav" aria-label="More in Roster">' + (roLead() ? [['all', 'All Men'], ['ready', 'Ready for Day One'], ['pods', 'Pods'], ['boards', 'Build Boards'], ['up', 'Upload Roster'], ['many', 'Change Many'], ['tasks', 'Team Tasks']] : [['all', 'All Men'], ['ready', 'Ready for Day One'], ['pods', 'Pods'], ['boards', 'Build Boards']]).map(function (x) {
-    return '<button type="button" data-rsub="' + x[0] + '"' + (x[0] === on ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</button>'; }).join('') + '</nav>';
-}
+/* The Roster pages are listed in the side menu (menu.js). This keeps track of which one is open. */
+function roNav(on) { RSUB = on; return ''; }
 function roGo(v) { if (v === 'up') upView(); else if (v === 'many') manyView(); else if (v === 'pods') pdView(); else if (v === 'tasks') tkView(); else if (v === 'ready') rdView(); else if (v === 'boards') bfView(); else rosterView(); }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-rsub]'); if (b && !b.closest('.busy')) { UP = null; CM = null; roGo(b.getAttribute('data-rsub')); } });
 window.addEventListener('beforeunload', function (e) { if (document.querySelector('.robusy')) { e.preventDefault(); e.returnValue = ''; } });
@@ -132,10 +129,10 @@ function upShow(msg) {
 /* Runs one step per man, in order, and shows how far along it is. */
 function roRun(title, men, step, then) {
   app.innerHTML = rtabs() + roNav(RSUB) + '<div class="row0 robusy"><section class="rocard"><h2 id="rrt" role="status">' + ppEsc(title) + ': 0 of ' + men.length + '</h2><p>Keep this page open until it finishes.</p><ul class="rolist">' + men.map(function (m, i) { return '<li><b>' + ppEsc(m.name) + '</b><span id="rr' + i + '">Waiting</span></li>'; }).join('') + '</ul></section></div>'; bindRtabs();
-  [].forEach.call(document.querySelectorAll('.tabwrap button,.subnav button'), function (b) { b.disabled = true; }); var cs = document.getElementById('cosel'); if (cs) cs.disabled = true;
+  document.getElementById('rail').inert = true; var cs = document.getElementById('cosel'); if (cs) cs.disabled = true;
   var ok = [], bad = [], i = 0;
   (function next() {
-    if (i >= men.length) { if (cs) cs.disabled = false; document.querySelector('.robusy').classList.remove('robusy'); return then(ok, bad); }
+    if (i >= men.length) { if (cs) cs.disabled = false; document.querySelector('.robusy').classList.remove('robusy'); document.getElementById('rail').inert = false; return then(ok, bad); }
     var m = men[i], s = document.getElementById('rr' + i); s.innerHTML = '<span class="spin"></span>';
     step(m).then(function (t) { ok.push(m); s.innerHTML = roPill(t || 'Done', 'g'); }, function (e) { m.err = e.message; bad.push(m); s.innerHTML = roPill('Not done', 'r') + '<small>' + ppEsc(e.message) + '</small>'; }).then(function () { i++; document.getElementById('rrt').textContent = title + ': ' + i + ' of ' + men.length; next(); });
   })();
