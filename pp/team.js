@@ -16,10 +16,32 @@ function scoRows(s, i) {
     { t: 'Promoted or took on more', m: 'Asked 12 months after graduation', v: 'Due ' + s.promoDue, bar: 0, goal: g.promo, gt: g.promo + '%', s: ['Too early', 'n'], later: 1 }
   ];
 }
+/* GRANT_OK: turn to true only when the funder approves in writing: the BMAI credential toward the 75%, promotions and added duties, and a count in place of 25% growth.
+   Until then both reports use the application's own measures (Julius, Dec 31, 2026). */
+var GRANT_OK = false;
+/* Home counties a partner gave us for a cohort that was never asked on the hub. */
+var FD_HOME = { c1: { marion: 17, other: 0, out: 1, by: 'Mumineen CDC' } };
+function fdHome(id, b) { var h = FD_HOME[id]; if (b && !b.known && h) { b.county = { marion: h.marion, other: h.other, out: h.out }; b.known = h.marion + h.other + h.out; b.home = h.by; } return b; }
+function fdGrantNote(b) {
+  return 'the ' + b.grant.name + '. ' + (GRANT_OK ? 'The funder approved counting the BMAI and Google AI Professional credentials, promotions and added duties.' : 'The industry credential is the Google AI Professional Certificate. The BMAI credential does not count toward the 75% unless the funder approves it.');
+}
 /* Grant rows for both funder reports. b: aBook, i: aInsights, s: aScore. Insights keeps the program's own goals (scoRows). */
 function grantRows(b, i, s) {
   var g = b.grant, any = s.held > 0, NT = 'Not tracked yet', P = function (x, y) { return y ? Math.round(x / y * 100) : null; }, st = function (v, t) { return v == null ? NT : v >= t ? 'Met target' : s.over ? 'Below target' : 'So far'; };
   var seen = any && (s.over || s.done > 0), d = seen ? P(s.done, s.enrolled) : null, h = seen && b.fin ? P(b.held, b.fin) : null, all = seen && b.fin ? P(b.held, s.enrolled) : null, c = b.known ? P(b.county.marion, b.known) : null, pc = function (v, x, y) { return v == null ? null : v + '% (' + x + ' of ' + y + ')'; };
+  if (!GRANT_OK) {
+    var q = seen && b.fin && b.ind != null ? P(b.ind, b.fin) : null, w = seen && b.fin && b.bmai != null ? P(b.bmai, b.fin) : null;
+    return [
+      { k: 'men', t: 'Men enrolled, all cohorts', v: String(b.enrolled), gt: String(g.men), s: b.enrolled >= g.men ? 'Met target' : 'So far' },
+      { k: 'fin', t: 'Finished the program', v: pc(d, s.done, s.enrolled), gt: g.done + '%', s: st(d, g.done) },
+      { k: 'ind', t: 'Industry credential, of finishers', v: pc(q, b.ind, b.fin), gt: g.cred + '%', s: st(q, g.cred) },
+      { k: 'cred', t: 'BMAI credential, of finishers', v: pc(w, b.bmai, b.fin), gt: 'None', s: 'Approval requested' },
+      { k: 'county', t: 'Live in Marion County', v: pc(c, b.county.marion, b.known), gt: g.county + '%', s: st(c, g.county) },
+      { k: 'grow', ask: 1, t: 'Growth in local Black men in AI and STEM', v: null, gt: '25%', s: 'Change requested' },
+      { k: 'later', m: 1, t: 'Working, or using AI at work', v: null, gt: g.work + '%', s: NT },
+      { k: 'later', m: 1, t: 'Employed men with a wage increase', v: null, gt: g.rise + '%', s: NT }
+    ];
+  }
   return [
     { k: 'men', t: 'Men enrolled, all cohorts', v: String(b.enrolled), gt: String(g.men), s: b.enrolled >= g.men ? 'Met target' : 'So far' },
     { k: 'fin', t: 'Finished the program', v: pc(d, s.done, s.enrolled), gt: g.done + '%', s: st(d, g.done) },

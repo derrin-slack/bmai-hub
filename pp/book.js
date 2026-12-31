@@ -9,7 +9,7 @@
   Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aCoList', [K]), ppCall('aScore', [K]).catch(function () { return null; }), ppCall('aTools', [K]).catch(function () { return null; }), ppCall('aBook', [K]).catch(function () { return null; })]).then(function (res) { paint(res[0], res[1], res[2], res[3], res[4]); }).catch(function (x) { out.innerHTML = '<div class="err">' + e(x.message) + '</div>'; });
 
   function paint(r, cl, S, T, B) {
-    var co = cl.list.filter(function (c) { return c.id === (PP_CO || cl.current); })[0], ct = ppCoText(co), D = saved(), val = function (k) { var x = String(D[k] || '').trim(); return x && !/^\[/.test(x) ? x : ''; };
+    var co = cl.list.filter(function (c) { return c.id === (PP_CO || cl.current); })[0], ct = (fdHome((co || {}).id, B), ppCoText(co)), D = saved(), val = function (k) { var x = String(D[k] || '').trim(); return x && !/^\[/.test(x) ? x : ''; };
     var c = r.cred || {}, days = (c.attendance || {}).perDay || [], held = days.filter(function (d) { return d.marked; }), any = held.length > 0, men = S ? S.enrolled : c.men, im = r.impact || {}, open = !any || !S || !S.over;
     var need = S ? S.need : 3, tot = S ? S.days : 4, short = function (l) { return String(l).split(' | ')[0]; }, date = function (l) { return String(l).split(' | ')[1] || ''; };
     var today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), rev = r.n > 0, left = [];
@@ -24,14 +24,15 @@
       conf: ['Confidence.', 'Same reviews. Each man rated himself, before and now. It is not a skills test.'],
       labs: ['Lab builds.', 'Labs finished on the BMAI Hub.'],
       pp: ['Proof Packets.', 'Pieces a facilitator approved, out of 8 a man.'],
-      goog: ['Google certificate.', 'Google AI Professional, reported by the men.'],
+      goog: ['Google certificate.', 'Google AI Professional, with a certificate link or an approved check-in.'],
       tools: ['Projects and tools.', 'What each man saved in his Proof Packet. One project can use several tools; a facilitator named the themes.'],
       quote: ['Quotes.', 'User Reviews, only where a man said yes to sharing.'],
       later: ['Work outcomes.', 'Men report these at 3, 6 and 12 months' + (B ? '; the first check-in is due ' + e(B.first) : '') + '.'],
       men: ['Enrolled.', 'Everyone on the hub roster for each open or finished cohort, by ' + e(B ? B.grant.by : '') + '.'],
       held: ['Counted credentials.', 'BMAI and Google AI Professional. AWS, Microsoft and Google AI Essentials count too, but the hub does not record them yet.'],
-      county: ['Where men live.', 'What each man gave in his profile. ZIP codes with one or two men show no count. Map: U.S. Census Bureau.'],
-      grant: ['Grant targets.', B ? 'From the ' + e(B.grant.name) + ', for the whole grant through ' + e(B.grant.by) + '. This report also counts the BMAI and Google AI Professional credentials and added duties at work, which the application did not list.' : ''],
+      ind: ['Industry credential.', 'Google AI Professional. The hub does not record AWS, Microsoft or Google AI Essentials yet.'],
+      county: ['Where men live.', B && B.home ? 'Home counties reported by ' + e(B.home) + '.' : 'What each man gave in his profile. ZIP codes with one or two men show no count. Map: U.S. Census Bureau.'],
+      grant: ['Grant targets.', B ? 'For the whole grant through ' + e(B.grant.by) + ', from ' + e(fdGrantNote(B)) : ''],
       built: ['Builds.', 'Described only where a man said yes.']
     }, used = [], n = function (k) { var i = used.indexOf(k); if (i < 0) i = used.push(k) - 1; return '<sup><a href="#s' + (i + 1) + '" data-src="' + (i + 1) + '" aria-label="Source note ' + (i + 1) + '">' + (i + 1) + '</a></sup>'; };
     var foot = function (p, by) { return '<div class="ft">' + (by ? '<span class="by">Powered by <img src="../knowmark-lockup.png?v=2" alt="knowmark by Know More"></span>' : '<span>Black Men in AI | ' + e(ct.full) + '</span>') + '<b>' + p + '</b></div>'; };
@@ -53,12 +54,13 @@
     if (!any) h2 = 'Results fill in once the first session is held.';
     else if (done && S.over) h2 = S.done + ' of ' + men + ' men finished, and ' + (c.earned || 0) + ' earned the BMAI credential.';
     else h2 = pl(im.trained, 'man has', 'men have') + ' trained so far, across ' + pl(held.length, 'session', 'sessions') + '.';
-    var geo = B && B.known, cty = geo ? B.county : {}, WHERE = function () { return ''; }, cs = geo ? Math.round(cty.marion / B.known * 100) : 0;
+    var geo = B && B.known && !B.home, cty = geo ? B.county : {}, WHERE = function () { return ''; }, cs = geo ? Math.round(cty.marion / B.known * 100) : 0;
     if (geo) {
       var ZN = {}; B.zips.forEach(function (z) { ZN[z.z] = z.n || 1; }); var tone = function (v) { return !v ? '#f1ede5' : v < 3 ? '#bfe6dc' : v < 5 ? '#45c4a8' : '#0f6b58'; }, off = B.zips.filter(function (z) { return !ZMAP.z[z.z]; }).length, big = B.zips.filter(function (z) { return z.n; }), on = B.zips.length - off;
       WHERE = function () { return '<div class="geo"><svg viewBox="-2 -2 ' + (ZMAP.w + 4) + ' ' + (ZMAP.h + 4) + '" role="img" aria-label="Map of Marion County by ZIP code. ' + e(big.length ? big.map(function (z) { return z.z + ': ' + z.n + ' men'; }).join(', ') : 'No ZIP code has three or more men') + '">' + Object.keys(ZMAP.z).map(function (z) { return '<path d="' + ZMAP.z[z][2] + '" fill="' + tone(ZN[z]) + '" stroke="#8d857a" stroke-width=".8" stroke-linejoin="round"/>'; }).join('') + big.filter(function (z) { return ZMAP.z[z.z]; }).map(function (z) { var m = ZMAP.z[z.z]; return '<text x="' + m[0] + '" y="' + (m[1] + 6) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + (z.n > 4 ? '#fff' : '#14110f') + '">' + z.n + '</text>'; }).join('') + '</svg>' +
         '<div><h3>Where the men live</h3><p><b class="bigp">' + cs + '%' + n('county') + '</b> live in Marion County (' + cty.marion + ' of ' + (B.known < B.men ? 'the ' : '') + pl(B.known, 'man', 'men') + (B.known < B.men ? ' who told us' : '') + '). <b>Grant target: ' + B.grant.county + '%</b></p>' + (fdFrom(B) ? '<p>' + e(fdFrom(B)) + '</p>' : on ? '<p class="mut">They come from ' + pl(on, 'ZIP code', 'ZIP codes') + ' on this map.</p>' : '') + '<ul class="key"><li><i style="background:' + tone(1) + '"></i>1 or 2 men</li>' + (big.length ? '<li><i style="background:' + tone(3) + '"></i>3 or 4</li><li><i style="background:' + tone(5) + '"></i>5 or more</li>' : '') + '</ul></div></div>'; };
-    } else if (B) WHERE = function () { return '<p class="mut"><b>Where the men live:</b> ' + NT + '. ' + ((co || {}).id === 'c1' ? 'Men give their city, state, county and ZIP code at sign-up starting with the next cohort.' : 'It fills in as men set up their profiles.') + '</p>'; };
+    } else if (B && B.home) WHERE = function () { return '<p class="mut"><b>Where the men live:</b> ' + Math.round(B.county.marion / B.known * 100) + '%' + n('county') + ' live in Marion County (' + B.county.marion + ' of ' + B.known + '). Grant target: ' + B.grant.county + '%.</p>'; };
+    else if (B) WHERE = function () { return '<p class="mut"><b>Where the men live:</b> ' + NT + '. ' + ((co || {}).id === 'c1' ? 'Men give their city, state, county and ZIP code at sign-up starting with the next cohort.' : 'It fills in as men set up their profiles.') + '</p>'; };
     var p3 = '<section class="pg' + (geo ? ' hasgeo' : '') + '"><span class="k">At a glance</span><h2>' + h2 + '</h2><div class="four">' +
       stat(done && (S.over || S.done > 0), fin + '%', 'fin', 'finished the program' + (done ? ' (' + S.done + ' of ' + men + ')' : '') + ', at least ' + need + ' of ' + tot + ' days' + (B ? '. <b>Grant target: ' + B.grant.done + '%</b>' : '')) +
       stat(cp.rate != null, cp.rate + '%', 'att', 'average attendance across ' + (any ? pl(held.length, 'session', 'sessions') : 'all sessions')) +
@@ -72,7 +74,7 @@
       '<h3 style="margin-top:12px">' + ch + (both ? n('conf') : '') + '</h3>' + (both ? '<div class="hb">' + hb('Before', cf.before, 'bf') + hb('Right now', cf.now, '') + '</div><p class="mut">The question: “How confident are you using AI tools for real work?” Averages from ' + pl(r.n, 'User Review', 'User Reviews') + '.</p>' : '<p class="nt">' + NT + '. It comes from the User Reviews.</p>') + foot(4) + '</section>';
 
     /* 3. proof of progress */
-    var g3 = [[c.labs > 0, c.labs, 'labs', 'lab builds finished'], [c.proof > 0, c.proof + '<small> of ' + c.proofTotal + '</small>', 'pp', 'Proof Packet pieces approved'], [c.cert > 0, c.cert, 'goog', 'Google AI certificates earned']], bl = B ? B.builds : [];
+    var g3 = [[c.labs > 0, c.labs, 'labs', 'lab builds finished'], [c.proof > 0, c.proof + '<small> of ' + c.proofTotal + '</small>', 'pp', 'Proof Packet pieces approved'], [c.cert > 0, c.cert, 'goog', 'Google AI ' + (c.cert === 1 ? 'certificate' : 'certificates') + ' earned']], bl = B ? B.builds : [];
     var rows = B && S ? grantRows(B, r, S) : [], p5 = '<section class="pg"><span class="k">Practice and proof</span><h2>' + (c.proof > 0 ? 'They built it, and a facilitator signed off.' : 'What the men build and earn') + '</h2><div class="three">' + g3.map(function (x) { return '<div>' + (x[0] ? '<b>' + x[1] + n(x[2]) + '</b>' : '<b class="nt">' + NT + '</b>') + '<span>' + x[3] + '</span></div>'; }).join('') + '</div>' +
       (rows.length ? '<table><thead><tr><th scope="col">Grant outcome</th><th scope="col">Result</th><th scope="col">Target' + n('grant') + '</th></tr></thead><tbody>' + rows.map(function (x, i) { return (x.m && !rows[i - 1].m ? '<tr class="grp"><th colspan="3" scope="colgroup">Within 12 months of graduation</th></tr>' : '') + '<tr><th scope="row">' + x.t + (x.v || x.k === 'later' ? n(x.k) : '') + '</th><td' + (x.v ? '' : ' class="nt"') + '>' + (x.v ? x.v.replace(/ (\(.*)/, ' <small>$1</small>') : NT) + '</td><td class="tg">' + x.gt + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
       '<h3>What they built' + (bl.length ? '' : ' with') + '</h3>' + (bl.length ? '<ul class="blt">' + bl.slice(0, 2).map(function (x) { return '<li><b>' + e(x.n) + '.</b> ' + e(fdCut(x.w)) + n('built') + '</li>'; }).join('') + '</ul>' : '') + (T && T.builds ? '<p class="tl">' + e(fdBuilt(T, bl.length ? '' : fdThemes((co || {}).id, D.themes))) + n('tools') + ' Tools used most: ' + T.tools.slice(0, 5).map(function (x) { return '<b>' + e(x.tool) + '</b>&nbsp;' + x.n; }).join(', ') + '.</p>' : '<p class="nt">' + NT + '. This fills in as the men save their builds.</p>') + foot(5) + '</section>';
