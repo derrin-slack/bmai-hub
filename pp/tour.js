@@ -8,6 +8,7 @@ function tourSteps() {
     { t: ph ? '#navbtn' : '#rail', h: 'Your new menu', p: (ph ? 'Tap Menu to see every page, sorted into six groups.' : 'Every page lives here, in six groups. Point at a group, or tap it, to see its pages.') + ' A gold number means something is waiting for you. Cards at the bottom of each page take you back to the dashboard or on to the rest of that group.' },
     { t: '.cohsw', h: 'Check the cohort first', p: 'Everything on the page follows the cohort picked here. Make sure it is right before you approve, score or take attendance.' },
     { t: '#dcneeds', h: 'Start with what is waiting', p: 'Gold boxes need you. Tap one to go straight to that work. White boxes are caught up.' },
+    { t: '#lgcard .lgh', h: 'Who, what, when and where', p: 'The next session\u2019s times, the place and who to call. See All opens the full sheet. It fills itself in from the Launch Wizard.' },
     { t: '#dcroom', h: 'In the room', p: 'On a program day, the tools you need in the room move to the top.' },
     { t: '#dcmen', h: 'Your men at a glance', p: 'See each man\u2019s days, Proof Packet and labs, or switch to the Leaderboard.' + (lead ? ' See All opens every column, with the certificate buttons.' : ' See All opens every column.') },
     { t: '#dcwatch', h: 'Who needs a call', p: 'Men who missed a day, went quiet or asked for help show up here. Text, Call and Email start a message for you.' },
@@ -22,7 +23,7 @@ function tourSteps() {
 }
 function tourKey() { return 'bmaiFacTour4:' + (PP_CO || 'c1') + ':' + (WHO ? (WHO.first + WHO.last) : ''); }
 /* The dashboard loads in a moment, so wait for it, then start. Gives up quietly after about 20 seconds. */
-function tourWhen(force, n) { if (TI >= 0 || TAB !== 'db' || (!force && ppStore(tourKey()))) return; if (document.getElementById('dcneeds')) return tourGo(); if (n < 40) setTimeout(function () { tourWhen(force, n + 1); }, 500); }
+function tourWhen(force, n) { if (TI >= 0 || TAB !== 'db' || (!force && ppStore(tourKey()))) return; if (document.getElementById('dcneeds') && (!PP_CO || PP_CO === 'c1' || document.getElementById('lgcard') || n > 12)) return tourGo(); if (n < 40) setTimeout(function () { tourWhen(force, n + 1); }, 500); }
 function tourMaybe() { if (TI < 0 && WHO && TAB === 'db' && !ppStore(tourKey())) setTimeout(function () { tourWhen(false, 0); }, 600); }
 function tourStart() { if (TI >= 0) return; if (TAB !== 'db') { TAB = 'db'; render(); } tourWhen(true, 0); }
 function tourGo() { TOUR = tourSteps(); TI = 0; tourShow(); window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace, { passive: true }); document.addEventListener('keydown', tourKeys); }

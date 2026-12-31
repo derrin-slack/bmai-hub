@@ -35,6 +35,7 @@ function dbRender() {
     room = '<section class="dcs" id="dcroom"><h2 class="dbh2">In the room</h2><div class="dcg">' + (lead ? dcCard('d' + day, 'Day ' + day + ' Screens', 'For the big screen', 'present.html?day=' + day, '', 'hot') : '') + dcCard('qr', 'Review QR', 'Today\u2019s code for the men', 'nav:in:qr', '', lead ? '' : 'hot') + dcCard('pods', 'Pods', 'Who sits and works together', 'nav:rs:pods', '', '') +
       (day === 4 && show ? dcCard('show', 'Build Showcase', 'Every man\u2019s pitch and build', 'showcase.html', '', 'dark') : day === 3 ? dcCard('map', 'Lab Map', 'The room\u2019s map for Lab 3.3', 'room.html', '', '') : dcCard('bb', 'Build Boards', 'Each pod\u2019s board, live', 'nav:rs:boards', '', '')) + '</div></section>';
   }
+  h += '<div id="dclg" hidden></div>'; /* logistics, heads up, before Day One: logi.js */
   h += room;
   /* 4. the men, with the watch list and attendance beside them */
   var B = r.board || [], full = DBX && DBM === 'cred';
@@ -51,7 +52,7 @@ function dbRender() {
     if (show) c += dcCard('show', 'Build Showcase', 'Day 4, leaders only', 'showcase.html', 'Open Showcase', 'dark');
     h += '<section class="dcs" id="dcscreens"><h2 class="dbh2">' + (lead ? 'Presenter screens' : 'Session tools') + '</h2><div class="dcg">' + c + '</div></section>';
   }
-  app.querySelector('.dbw').innerHTML = h; bindRtabs(); evDbBind(r); dbReachBind();
+  app.querySelector('.dbw').innerHTML = h; bindRtabs(); lgFill(); evDbBind(r); dbReachBind();
   var keep = function (fn) { return function () { var y = scrollY; fn(); dbRender(); scrollTo(0, y); }; }, on = function (sel, fn) { [].forEach.call(app.querySelectorAll(sel), function (b) { b.onclick = keep(function () { fn(b); }); }); };
   on('[data-dcm]', function (b) { DBM = b.getAttribute('data-dcm'); DBX = false; });
   on('[data-dbf]', function (b) { DBF = b.getAttribute('data-dbf'); });
