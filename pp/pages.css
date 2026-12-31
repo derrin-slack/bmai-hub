@@ -90,3 +90,6 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.dcatt{container-type:inline-size}.dcatt .dch{flex-wrap:nowrap}.dcatt h2,.dcatt .dcrate,.dcatt .dcbar,.dcatt .dcan,.one1{white-space:nowrap}.dcatt .dcbar{grid-template-columns:max-content minmax(20px,1fr) minmax(64px,max-content)}.dcatt .dcan{margin:0;font-size:min(14px,5.4cqi)}
 /* very narrow phones: one card per row, so no name breaks inside a word */
 @media (max-width:350px){.qlg{grid-template-columns:1fr}}
+
+/* two funder reports to choose from */
+.fdway{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}.fdway a{display:flex;flex-direction:column;gap:4px;border:2px solid #d2cabd;border-radius:10px;padding:14px 16px;color:#14110f;text-decoration:none;min-height:44px}.fdway a:hover{border-color:#14110f}.fdway a:focus-visible{outline:3px solid #0f6b58;outline-offset:2px}.fdway b{font:800 18px/24px Archivo,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}.fdway span{font-size:15px;line-height:21px;color:#45413c}

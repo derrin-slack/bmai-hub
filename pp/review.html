@@ -9,13 +9,13 @@
 <link rel="stylesheet" href="pp.css?v=11">
 <script src="pp-common.js?v=11"></script>
 <script src="qrcode.js"></script>
-<script src="fac-eval.js?v=25"></script>
+<script src="fac-eval.js?v=26"></script>
 <script src="support.js?v=3"></script>
 <script src="roster.js?v=5"></script>
 <script src="team.js?v=2"></script>
 <script src="fac-live.js?v=4"></script>
 <script src="messages.js?v=2"></script>
-<link rel="stylesheet" href="pages.css?v=5">
+<link rel="stylesheet" href="pages.css?v=6">
 <style>
 .chips .chip{border:0;cursor:default;background:none}
 .qrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
@@ -187,7 +187,7 @@ var STD = {
   cast: ['All four roles have a tool', 'Each "why" is his own reason']
 };
 function start() {
-  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') { TAB = 'in'; INV = 'tools'; } if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'log') TAB = 'cl'; if (q.get('tab') === 'messages') TAB = 'mg'; if (q.get('tab') === 'signatures') TAB = 'sg'; if (q.get('tab') === 'plan') TAB = 'dp'; if (q.get('tab') === 'library') { TAB = 'lib'; if (q.get('sub') === 'men') LIBS = 'men'; } if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
+  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') { TAB = 'in'; INV = 'tools'; } if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'report') { TAB = 'in'; INF = true; } if (q.get('tab') === 'log') TAB = 'cl'; if (q.get('tab') === 'messages') TAB = 'mg'; if (q.get('tab') === 'signatures') TAB = 'sg'; if (q.get('tab') === 'plan') TAB = 'dp'; if (q.get('tab') === 'library') { TAB = 'lib'; if (q.get('sub') === 'men') LIBS = 'men'; } if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
   K = ppStore('ppK');
   if (!K) return keyView();
   loadList();

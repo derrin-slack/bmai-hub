@@ -213,10 +213,13 @@ function inTools() {
   var t = EVS.tools; if (!t) return '<section class="pgcard"><div><span class="spin"></span> Loading AI Tools...</div></section>'; var max = t.tools.length ? t.tools[0].n : 1;
   return inCard('Builds with each tool', t.tools.length ? '<p class="pgn">' + t.builds + (t.builds === 1 ? ' build' : ' builds') + ' from ' + roMen(t.men) + '. One build can use several tools. It counts what each man picked for \u201cWhich AI tool did you use?\u201d in Proof Packet piece 5.</p><div class="inbars">' + t.tools.map(function (x) { return '<div><span>' + ppEsc(x.tool) + '</span><i><u style="width:' + (x.n / max * 100) + '%"></u></i><b>' + x.n + '</b></div>'; }).join('') + '</div>' : '<p>No builds saved yet. This fills in as the men save Proof Packet piece 5.</p>');
 }
+/* the two funder reports: same records, same saved details */
+var FDW = { pdf: ['PDF Report', 'funder.html?v=3'], book: ['Designed Report', 'book.html?v=1'] }, FDPICK = 'pdf';
+function fdWay(k, t) { return '<a data-fdopen="' + k + '" href="' + FDW[k][1] + '" target="_blank" rel="noopener"><b>' + FDW[k][0] + '</b><span>' + t + '</span></a>'; }
 function inFund(r) {
   var im = r.impact;
   return inCols('<section class="pgcard indark"><h3>Funder impact line</h3><p>' + ppEsc(im.line) + '</p>' + (im.attendanceIn ? '' : '<small>Enter attendance and the numbers fill in.</small>') + '<div class="pgacts">' + pgBtn('Copy Line', 'id="incopy"', 'gold') + '</div></section>',
-    '<section class="pgcard" id="fdcard"><h3>Two-page report</h3><p>Attendance, ratings, quotes and credential progress. Add what the numbers mean first, then open it and save it as a PDF.</p><p class="pgn" id="fdstat"></p><div class="pgacts">' + pgBtn('Add Report Details', 'data-fdform="1"', 'gold') + '<a class="pgb" data-fdopen="1" href="funder.html?v=3" target="_blank" rel="noopener">Open Report</a></div></section>');
+    '<section class="pgcard" id="fdcard"><h3>Two ways to send it</h3><p>Both use the same numbers and the same details. Add what the numbers mean first, then pick one and save it as a PDF.</p><div class="fdway">' + fdWay('pdf', 'Two pages. Quick to read and print.') + fdWay('book', 'Eight pages, laid out like a book, with a source note for each number.') + '</div><p class="pgn" id="fdstat"></p><div class="pgacts">' + pgBtn('Add Report Details', 'data-fdform="1"', 'gold') + '</div></section>');
 }
 function inQr() {
   var ev = EVS.qr; if (!ev) return '<section class="pgcard"><div><span class="spin"></span> Loading the codes...</div></section>';
@@ -251,7 +254,7 @@ function inFollow(w) {
 }
 function inRender() {
   var r = EVS.ins, v = INV, has = function (k) { return v === 'all' || v === k; }, scopes = [['all', 'Whole program'], ['d1', 'Day 1'], ['d2', 'Day 2'], ['d3', 'Day 3'], ['d4', 'Day 4']].concat(inRooms() ? [['R1', 'Room 1'], ['R2', 'Room 2']] : []);
-  var h = pgHead('chart', 'Insights', 'What the men said, and what the numbers show.', [[r.n, r.n === 1 ? 'review' : 'reviews'], [r.rn, 'Release Notes']], '<a class="pgb gold" data-fdopen="1" href="funder.html?v=3" target="_blank" rel="noopener">Open Report</a>' + (INF ? pgBtn('Back to Results', 'id="fdback"') : pgBtn('Add Report Details', 'data-fdform="1"')));
+  var h = pgHead('chart', 'Insights', 'What the men said, and what the numbers show.', [[r.n, r.n === 1 ? 'review' : 'reviews'], [r.rn, 'Release Notes']], '<a class="pgb gold" data-fdopen="pdf" href="' + FDW.pdf[1] + '" target="_blank" rel="noopener">PDF Report</a><a class="pgb" data-fdopen="book" href="' + FDW.book[1] + '" target="_blank" rel="noopener">Designed Report</a>' + (INF ? pgBtn('Back to Results', 'id="fdback"') : pgBtn('Add Report Details', 'data-fdform="1"')));
   h += '<nav class="intabs" aria-label="Choose what to show">' + INVS.map(function (x) { var on = !INF && v === x[0]; return '<button type="button" data-inv="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') + '</nav>';
   if (INF) h += fdForm(r); else {
     if (v === 'all' || v === 'over' || v === 'said') h += '<label class="inpick">Reviews from<select id="inscope">' + scopes.map(function (s) { return '<option value="' + s[0] + '"' + (r.scope === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>';
@@ -385,7 +388,7 @@ function fdForm(r) {
     (chg.length ? '<fieldset><legend>What we heard, and what we are changing</legend>' + chg.map(function (x, i) { return '<div><label for="fd_chg' + i + '">They said: \u201c' + e(fdCut(x.t)) + '\u201d</label><input id="fd_chg' + i + '" type="text" maxlength="140" value="' + v('chg' + i) + '" placeholder="One line on what changes for the next cohort"></div>'; }).join('') + '</fieldset>' : '') +
     '<div><label for="fd_more" class="pgl">Anything else to include</label><textarea id="fd_more" class="pgta" rows="2" maxlength="280" aria-describedby="fdmleft" placeholder="Optional: a win, a partner to thank, or a need">' + v('more') + '</textarea><small id="fdmleft"></small></div>' +
     '<div class="fdg">' + f('funder', 'Funder name', v('funder'), 'For example, IAAQLI') + f('by', 'Prepared by', v('by', (who.first || '') + ' ' + (who.last || '') + (who.role === 'lead' ? ', lead facilitator' : '')), 'Your name and role') + '</div><div class="fdg three">' + f('nextwhen', 'Next cohort', v('nextwhen', PP_CO === 'c1' || !PP_CO ? 'January 2027' : ''), 'Month and year') + f('dates', 'Next cohort dates', v('dates'), 'For example, Jan 16 to 17 and Jan 23 to 24', 'wide') + f('seats', 'Open seats', v('seats'), '15') + '</div><div class="fdg">' + f('contact', 'Questions go to', v('contact', 'Mumineen CDC'), 'Name or organization') + f('email', 'Contact email', v('email', 'connect@mumineencdc.org'), 'name@example.org') + '</div></form>' +
-    '<aside class="pgcard fdprev" aria-label="How it prints"><h2>How it prints</h2><div id="fdprev" aria-live="polite"></div><div class="pgacts">' + pgBtn('Open Report', 'id="fdgo"', 'gold') + pgBtn('Save Only', 'id="fdsave"') + (FDASK ? pgBtn('Open Anyway', 'id="fdany"') : '') + '</div><p id="fdm" role="status" class="pgn"></p></aside></div>';
+    '<aside class="pgcard fdprev" aria-label="How it prints"><h2>How it prints</h2><div id="fdprev" aria-live="polite"></div><div class="pgacts">' + pgBtn('PDF Report', 'data-fdgo="pdf"', 'gold') + pgBtn('Designed Report', 'data-fdgo="book"') + pgBtn('Save Only', 'id="fdsave"') + (FDASK ? pgBtn('Open Anyway', 'id="fdany"') : '') + '</div><p id="fdm" role="status" class="pgn"></p></aside></div>';
 }
 function fdBind(r) {
   fdStatus();
@@ -395,18 +398,18 @@ function fdBind(r) {
     var o = fdSaved(); FDK.concat(['chg0', 'chg1']).forEach(function (k) { var el = $('fd_' + k); if (el) { var t = el.value.trim(); if (t) o[k] = t; else delete o[k]; } });
     if (o.funder) o.funder2 = o.funder; else delete o.funder2; try { ppStore(ppCoKey('bmaiFunderEdits'), JSON.stringify(o)); } catch (e) {} return o;
   };
-  var open = function () { window.open('funder.html?v=3', '_blank', 'noopener'); };
-  pgEach('[data-fdopen]', function (a) { a.onclick = function (ev) { if (F) save(); if (fdWords()) return; ev.preventDefault(); FDASK = true; INF = true; inRender(); scrollTo(0, 0); $('fd_words').focus({ preventScroll: true }); $('fdm').textContent = 'Start with what the numbers mean. The funder reads it right beside the scorecard, so the report waits for it.'; }; });
+  var open = function () { window.open(FDW[FDPICK][1], '_blank', 'noopener'); };
+  pgEach('[data-fdopen]', function (a) { a.onclick = function (ev) { FDPICK = a.getAttribute('data-fdopen'); if (F) save(); if (fdWords()) return; ev.preventDefault(); FDASK = true; INF = true; inRender(); scrollTo(0, 0); $('fd_words').focus({ preventScroll: true }); $('fdm').textContent = 'Start with what the numbers mean. The funder reads it right beside the scorecard, so the report waits for it.'; }; });
   if (!F) return;
   var val = function (k) { var el = $('fd_' + k); return el ? ppEsc(el.value.trim()) : ''; }, paint = function () {
     var w = val('words'), chg = [0, 1].filter(function (i) { return $('fd_chg' + i); });
-    $('fdleft').textContent = 420 - $('fd_words').value.length + ' characters left. Needed before the report opens.'; $('fdmleft').textContent = 280 - $('fd_more').value.length + ' characters left. The report stays at two pages.';
+    $('fdleft').textContent = 420 - $('fd_words').value.length + ' characters left. Needed before the report opens.'; $('fdmleft').textContent = 280 - $('fd_more').value.length + ' characters left. The PDF report stays at two pages.';
     $('fdprev').innerHTML = '<div class="' + (w ? '' : 'blank') + '"><b>What the numbers mean:</b> ' + (w || 'Still blank. Add two sentences.') + '</div>' + (val('more') ? '<div><b>Also:</b> ' + val('more') + '</div>' : '') + (chg.length ? '<div><b>What we heard</b>' + chg.map(function (i) { return '<p>' + ppEsc(document.querySelector('label[for=fd_chg' + i + ']').textContent.replace(/^They said: /, '')) + '<br><b class="' + (val('chg' + i) ? 'g' : 'y') + '">' + (val('chg' + i) || 'Add what changes.') + '</b></p>'; }).join('') + '</div>' : '') +
       '<div class="next"><b>Next cohort:</b> ' + (val('nextwhen') || 'Add a month') + '<br>' + (val('dates') || 'Add dates') + ', ' + (val('seats') || 'add') + ' open seats<br>' + val('contact') + (val('email') ? ', ' + val('email') : '') + '</div>';
   };
   F.oninput = paint; paint(); F.onsubmit = function (e) { e.preventDefault(); };
   $('fdback').onclick = function () { save(); INF = false; FDASK = false; inRender(); };
   $('fdsave').onclick = function () { save(); $('fdm').textContent = 'Saved on this computer.'; };
-  $('fdgo').onclick = function () { save(); if (!fdWords()) { $('fdm').innerHTML = '<span class="pgbad">Saved. Add what the numbers mean, and the report opens.</span>'; $('fd_words').focus(); return; } open(); };
+  pgEach('[data-fdgo]', function (b) { b.onclick = function () { FDPICK = b.getAttribute('data-fdgo'); save(); if (!fdWords()) { $('fdm').innerHTML = '<span class="pgbad">Saved. Add what the numbers mean, and the report opens.</span>'; $('fd_words').focus(); return; } open(); }; });
   if ($('fdany')) $('fdany').onclick = function () { save(); open(); };
 }
