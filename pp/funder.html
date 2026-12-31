@@ -7,7 +7,7 @@
 <title>Cohort impact report | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;600;700;800&display=swap">
 <script src="pp-common.js?v=11"></script>
-<script src="team.js?v=2"></script>
+<script src="team.js?v=3"></script>
 <style>
 @page{size:letter;margin:0}
 *{box-sizing:border-box}
@@ -34,8 +34,9 @@ h2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:20px}
 .row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:14px}
 .tr{height:12px;background:#ece7df;border-radius:6px}.tr i{display:block;height:12px;background:#0f6b58;border-radius:6px}
 .five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seven{grid-template-columns:repeat(4,minmax(0,1fr))}
 .sc{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}.sc th{text-align:left;font-size:12px;color:#545455;padding:0 10px 4px 0}.sc td{border-top:1px solid #e3ded5;padding:5px 10px 5px 0;white-space:nowrap}.sc td:first-child{font-weight:700}.sc td:last-child,.sc th:last-child{padding-right:0}.sc b{font-family:Archivo,Arial,sans-serif;font-size:15px}
-.duo{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px}.duo section{display:flex;flex-direction:column;gap:10px}.duo .row{grid-template-columns:42px minmax(0,1fr) auto;font-size:13px}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.days .row{grid-template-columns:42px minmax(0,1fr) auto;font-size:13px}
 .note{margin:0;font-size:13px;color:#545455}
 p.body{margin:0;font-size:14px;line-height:22px}
 .dim{display:grid;grid-template-columns:minmax(0,1fr) 200px 40px;gap:12px;align-items:center;font-size:14px}
@@ -51,7 +52,7 @@ footer{margin-top:auto;margin-bottom:24px;padding:14px 48px 0;border-top:1px sol
 footer .km{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7a746b;white-space:nowrap}footer .km img{height:15px;width:auto;display:block}
 /* Two pages, always: a full report tightens its spacing before anything can be cut off. */
 main.tight{gap:12px;padding-top:18px}main.tight .line{padding:12px 20px;font-size:16px;line-height:23px}main.tight p.body{line-height:20px}main.tight .tile{padding:8px 12px}main.tight .quote{padding:7px 12px}main.tight .chg div{padding:2px 0}
-main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighter h2{font-size:18px}main.tighter p.body,main.tighter .quote,main.tighter .chg,main.tighter .dim{font-size:13px;line-height:18px}main.tighter .tile b{font-size:24px}main.tighter .next{padding:9px 20px;font-size:14px;line-height:20px}
+main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighter h2{font-size:18px}main.tighter p.body,main.tighter .quote,main.tighter .chg,main.tighter .dim{font-size:13px;line-height:18px}main.tighter .tile b{font-size:24px}main.tighter .sc td{padding:3px 10px 3px 0}main.tighter .tile,.p2 main.tighter .tile{padding:6px 12px}main.tighter .quote,.p2 main.tighter .quote{padding:6px 12px}main.tighter .note{font-size:12px;line-height:16px}main.tighter .next{padding:9px 20px;font-size:14px;line-height:20px}
 [contenteditable]{outline:none;border-bottom:2px dashed #ffbb00;background:#fffbea;padding:0 2px}
 [contenteditable]:focus{background:#fff4d6}
 .next [contenteditable]{color:#fff;background:rgba(255,255,255,.16)}
@@ -73,10 +74,10 @@ main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighte
   if (!K) { out.innerHTML = '<div class="err">Sign in to the Facilitator Hub first, then open the report from the Insights tab.</div>'; return; }
   var E = function (k, t) { return '<span contenteditable="true" spellcheck="true" data-ed="' + k + '">' + ppEsc(t) + '</span>'; };
   var sg = function (v) { return v == null ? 'n/a' : (v > 0 ? '+' + v : String(v)); };
-  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aWho', [K]), ppCall('aCoList', [K]), ppCall('aScore', [K]).catch(function () { return null; })]).then(function (res) {
+  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aWho', [K]), ppCall('aCoList', [K]), ppCall('aScore', [K]).catch(function () { return null; }), ppCall('aBook', [K]).catch(function () { return null; })]).then(function (res) {
     var cl = res[2], co = cl.list.filter(function (c) { return c.id === (PP_CO || cl.current); })[0], ct = ppCoText(co);
     var more = ''; try { more = String(JSON.parse(ppStore(ppCoKey('bmaiFunderEdits')) || '{}').more || '').trim(); } catch (e) {}
-    var SC = res[3], r = res[0], who = res[1], c = r.cred || { men: 0, earned: 0, cert: 0, proof: 0, proofTotal: 0, labs: 0, labsTotal: 0, attendance: { rate: null, perDay: [] } }, im = r.impact;
+    var BK = res[4], SC = BK && res[3], r = res[0], who = res[1], c = r.cred || { men: 0, earned: 0, cert: 0, proof: 0, proofTotal: 0, labs: 0, labsTotal: 0, attendance: { rate: null, perDay: [] } }, im = r.impact;
     var foot = function (n) { return '<footer><span>A program of Mumineen Community Development Corporation</span><span class="km">Powered by <img src="../knowmark-lockup.png?v=2" alt="knowmark by Know More"></span><span>Page ' + n + ' of 2</span></footer>'; };
     var head = '<header><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"><span>Impact report | ' + E('funder', '[FUNDER NAME]') + '</span></header>';
     var tile = function (v, t, m, col) { return '<div class="tile" style="border-top:4px solid ' + col + '"><b>' + v + '</b><span class="t">' + t + '</span><span class="m">' + m + '</span></div>'; };
@@ -84,18 +85,18 @@ main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighte
     var p1 = '<section class="page">' + head + '<main>' +
       '<div style="display:flex;flex-direction:column;gap:8px"><span class="k">' + ppEsc((co || {}).track || 'Track B') + ', Career Advance | ' + ppEsc(ct.full) + '</span><h1>Cohort impact report</h1><span class="sub">' + ct.span + ' | English Foundation Building (CICF) | Prepared for ' + E('funder2', '[FUNDER NAME]') + ' by ' + E('by', (who.first + ' ' + (who.last || '')).trim() + (who.role === 'lead' ? ', lead facilitator' : ', facilitator')) + '</span></div>' +
       '<p class="line">' + ppEsc(im.line) + '</p>' +
-      '<section style="display:flex;flex-direction:column;gap:12px"><h2>At a glance</h2><div class="tiles' + (SC ? ' five' : '') + '">' +
+      '<section style="display:flex;flex-direction:column;gap:12px"><h2>At a glance</h2><div class="tiles' + (SC ? ' seven' : '') + '">' +
         tile(im.trained, 'Men trained', im.cohorts + (im.cohorts === 1 ? ' cohort' : ' cohorts') + ', Track B', '#ffbb00') +
         tile(im.contactHours, 'Contact hours', held + (held === 1 ? ' session day' : ' session days') + ' so far', '#ffbb00') +
         tile(c.attendance.rate == null ? 'n/a' : c.attendance.rate + '%', 'Attendance', 'Across all sessions', '#0f6b58') +
         (SC ? '' : tile(c.earned, 'Earned the credential', 'Of ' + c.men + ' men', '#0f6b58') + tile(sg(r.np.nps), 'Program NPS', 'Would recommend BMAI', '#45c4a8')) +
+        (SC ? tile(sg(r.np.nps), 'Program NPS', 'Would recommend BMAI', '#45c4a8') : '') +
         tile(sg(r.nf.nps), 'Facilitator NPS', 'Rated by the men', '#45c4a8') +
-        (SC ? '' : tile(r.conf.now == null ? 'n/a' : r.conf.now, 'AI confidence', r.conf.before == null ? 'Out of 5' : 'Up from ' + r.conf.before + ', out of 5', '#c3bcb1')) +
+        (tile(r.conf.now == null ? 'n/a' : r.conf.now, 'AI confidence', r.conf.before == null ? 'Out of 5' : 'Up from ' + r.conf.before + ', out of 5', '#c3bcb1')) +
         tile(r.rate == null ? 'n/a' : r.rate + '%', 'Responded', r.n + ' User Reviews', '#c3bcb1') + '</div></section>' +
-      (SC ? '<div class="duo"><section><h2>Program scorecard</h2><table class="sc"><thead><tr><th scope="col">Measure</th><th scope="col">Result</th><th scope="col">Goal</th><th scope="col">Status</th></tr></thead><tbody>' + scoRows(SC, r).map(function (x) { return '<tr><td>' + x.t + '</td><td><b>' + x.v + '</b></td><td>' + x.gt + '</td><td>' + x.s[0] + '</td></tr>'; }).join('') + '</tbody></table></section>' : '') +
-      '<section' + (SC ? '' : ' style="display:flex;flex-direction:column;gap:10px"') + '><h2>Attendance by day</h2>' + c.attendance.perDay.map(function (d) { return '<div class="row"><span>' + ppEsc(SC ? String(d.label).split(' | ')[0] : d.label) + '</span><div class="tr">' + (d.marked ? '<i style="width:' + d.pct + '%"></i>' : '') + '</div><b>' + (d.marked ? d.pct + '%' : (d.upcoming ? 'Upcoming' : 'n/a')) + '</b></div>'; }).join('') +
-      '<p class="note">Late and Left early count as attended. The BMAI credential requires 3 of 4 days.</p></section>' + (SC ? '</div><p class="body"><b>What the numbers mean:</b> ' + E('words', '[What the results tell us, and what changes next, in two sentences]') + '</p>' + (more ? '<p class="body" id="more"><b>Also:</b> ' + E('more', more) + '</p>' : '') : '') +
-      '<section style="display:flex;flex-direction:column;gap:8px"><h2>About the program</h2><p class="body">Black Men in AI Track B is a four-day, employer-sponsored intensive. In-person sessions pair with the BMAI Hub, where the men check in daily, complete labs and build a Proof Packet that facilitators review. Graduates earn the BMAI credential and work toward the Google AI Professional Certificate.</p></section>' +
+      (SC ? '<section style="display:flex;flex-direction:column;gap:8px"><h2>Grant targets</h2><table class="sc"><thead><tr><th scope="col">Outcome</th><th scope="col">Result</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead><tbody>' + grantRows(BK, r, SC).map(function (x) { return '<tr><td>' + x.t + (x.m ? ' (12 months)' : '') + '</td><td><b>' + (x.v ? x.v.replace(/ (\(.*)/, '</b> $1<b>') : 'Not tracked yet') + '</b></td><td>' + x.gt + '</td><td>' + (x.v ? x.s : '') + '</td></tr>'; }).join('') + '</tbody></table><p class="note">Targets are from the ' + ppEsc(BK.grant.name) + ', for the whole grant. This report also counts the BMAI and Google AI Professional credentials and added duties at work, which the application did not list. The first work check-in is due ' + ppEsc(BK.first) + '.</p></section>' : '') +
+      '<section style="display:flex;flex-direction:column;gap:' + (SC ? 6 : 10) + 'px"><h2>Attendance by day</h2>' + (SC ? '<div class="days">' : '') + c.attendance.perDay.map(function (d) { return '<div class="row"><span>' + ppEsc(SC ? String(d.label).split(' | ')[0] : d.label) + '</span><div class="tr">' + (d.marked ? '<i style="width:' + d.pct + '%"></i>' : '') + '</div><b>' + (d.marked ? d.pct + '%' : (d.upcoming ? 'Upcoming' : 'n/a')) + '</b></div>'; }).join('') + (SC ? '</div>' : '') +
+      '<p class="note">Late and Left early count as attended. The BMAI credential requires 3 of 4 days.</p></section>' + (SC ? '<p class="body"><b>What the numbers mean:</b> ' + E('words', '[What the results tell us, and what changes next, in two sentences]') + '</p>' + (more ? '<p class="body" id="more"><b>Also:</b> ' + E('more', more) + '</p>' : '') : '') +
       '</main>' + foot(1) + '</section>';
     var dims = r.gap.filter(function (g) { return g.m != null; });
     var q = r.quotes.filter(function (x) { return x.q.length < 170; }).slice(0, 4);
@@ -110,6 +111,7 @@ main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighte
         tile(c.proof + ' of ' + c.proofTotal, 'Proof Packet pieces approved', 'Reviewed by facilitators', '#45c4a8') + tile(c.labs, 'Lab builds completed', 'Across the hub labs', '#c3bcb1') + '</div></section>' +
       '<section style="display:flex;flex-direction:column;gap:10px"><h2>What we heard, and what we\'re changing</h2><div class="chg">' +
         (ch.length ? ch.map(function (x, i) { return '<div>' + ppEsc(fdCut(x.t)) + '</div><div>' + E('chg' + i, '[What we are changing for the next cohort]') + '</div>'; }).join('') : '<div>' + E('heard0', '[What the men asked for]') + '</div><div>' + E('chg0', '[What we are changing for the next cohort]') + '</div>') + '</div></section>' +
+      '<section style="display:flex;flex-direction:column;gap:8px"><h2>About the program</h2><p class="body">Black Men in AI Track B is a four-day, employer-sponsored intensive. In-person sessions pair with the BMAI Hub, where the men check in daily, complete labs and build a Proof Packet that facilitators review. Graduates earn the BMAI credential and work toward the Google AI Professional Certificate.</p></section>' +
       '<div class="next"><b>Next cohort</b> ' + E('nextwhen', 'January 2027') + ' | ' + E('dates', '[DATES]') + ' | ' + E('seats', '[SEATS]') + ' seats<br>Questions about this report: ' + E('contact', (who.first + ' ' + (who.last || '')).trim()) + ', ' + E('email', '[EMAIL]') + '</div>' +
       '</main>' + foot(2) + '</section>';
     out.innerHTML = p1 + p2;
