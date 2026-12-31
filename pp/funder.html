@@ -7,7 +7,7 @@
 <title>Cohort impact report | Black Men in AI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Public+Sans:wght@400;600;700;800&display=swap">
 <script src="pp-common.js?v=11"></script>
-<script src="team.js?v=3"></script>
+<script src="team.js?v=4"></script>
 <style>
 @page{size:letter;margin:0}
 *{box-sizing:border-box}
@@ -34,7 +34,7 @@ h2{margin:0;font-family:Archivo,Arial,sans-serif;font-size:20px}
 .row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:14px}
 .tr{height:12px;background:#ece7df;border-radius:6px}.tr i{display:block;height:12px;background:#0f6b58;border-radius:6px}
 .five{grid-template-columns:repeat(5,minmax(0,1fr))}
-.seven{grid-template-columns:repeat(4,minmax(0,1fr))}
+.col{display:flex;flex-direction:column;gap:8px}.tile small{font:600 15px 'Public Sans',Arial,sans-serif}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}.panel{background:#e0f4ef;border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:6px!important}.big{font:800 24px/24px Archivo,Arial,sans-serif}.mini{margin:0;padding:6px 0 0;list-style:none;border-top:1px solid #a9d3c9;font-size:13px;line-height:19px}.two .dim{grid-template-columns:minmax(0,1fr) 74px 28px;margin-bottom:7px;font-size:13px;line-height:17px;gap:10px}
 .sc{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}.sc th{text-align:left;font-size:12px;color:#545455;padding:0 10px 4px 0}.sc td{border-top:1px solid #e3ded5;padding:5px 10px 5px 0;white-space:nowrap}.sc td:first-child{font-weight:700}.sc td:last-child,.sc th:last-child{padding-right:0}.sc b{font-family:Archivo,Arial,sans-serif;font-size:15px}
 .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.days .row{grid-template-columns:42px minmax(0,1fr) auto;font-size:13px}
 .note{margin:0;font-size:13px;color:#545455}
@@ -52,7 +52,7 @@ footer{margin-top:auto;margin-bottom:24px;padding:14px 48px 0;border-top:1px sol
 footer .km{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7a746b;white-space:nowrap}footer .km img{height:15px;width:auto;display:block}
 /* Two pages, always: a full report tightens its spacing before anything can be cut off. */
 main.tight{gap:12px;padding-top:18px}main.tight .line{padding:12px 20px;font-size:16px;line-height:23px}main.tight p.body{line-height:20px}main.tight .tile{padding:8px 12px}main.tight .quote{padding:7px 12px}main.tight .chg div{padding:2px 0}
-main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighter h2{font-size:18px}main.tighter p.body,main.tighter .quote,main.tighter .chg,main.tighter .dim{font-size:13px;line-height:18px}main.tighter .tile b{font-size:24px}main.tighter .sc td{padding:3px 10px 3px 0}main.tighter .tile,.p2 main.tighter .tile{padding:6px 12px}main.tighter .quote,.p2 main.tighter .quote{padding:6px 12px}main.tighter .note{font-size:12px;line-height:16px}main.tighter .next{padding:9px 20px;font-size:14px;line-height:20px}
+main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighter h2{font-size:18px}main.tighter p.body,main.tighter .quote,main.tighter .chg,main.tighter .dim{font-size:13px;line-height:18px}main.tighter .tile b{font-size:24px}main.tighter .sc td{padding:3px 10px 3px 0}main.tighter .tile,.p2 main.tighter .tile{padding:6px 12px}main.tighter .quote,.p2 main.tighter .quote{padding:6px 12px}main.tightest .quote:nth-child(n+3){display:none}main.tighter .panel{padding:10px 16px}main.tighter .note{font-size:12px;line-height:16px}main.tighter .next{padding:9px 20px;font-size:14px;line-height:20px}
 [contenteditable]{outline:none;border-bottom:2px dashed #ffbb00;background:#fffbea;padding:0 2px}
 [contenteditable]:focus{background:#fff4d6}
 .next [contenteditable]{color:#fff;background:rgba(255,255,255,.16)}
@@ -74,10 +74,10 @@ main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighte
   if (!K) { out.innerHTML = '<div class="err">Sign in to the Facilitator Hub first, then open the report from the Insights tab.</div>'; return; }
   var E = function (k, t) { return '<span contenteditable="true" spellcheck="true" data-ed="' + k + '">' + ppEsc(t) + '</span>'; };
   var sg = function (v) { return v == null ? 'n/a' : (v > 0 ? '+' + v : String(v)); };
-  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aWho', [K]), ppCall('aCoList', [K]), ppCall('aScore', [K]).catch(function () { return null; }), ppCall('aBook', [K]).catch(function () { return null; })]).then(function (res) {
+  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aWho', [K]), ppCall('aCoList', [K]), ppCall('aScore', [K]).catch(function () { return null; }), ppCall('aBook', [K]).catch(function () { return null; }), ppCall('aTools', [K]).catch(function () { return null; })]).then(function (res) {
     var cl = res[2], co = cl.list.filter(function (c) { return c.id === (PP_CO || cl.current); })[0], ct = ppCoText(co);
-    var more = ''; try { more = String(JSON.parse(ppStore(ppCoKey('bmaiFunderEdits')) || '{}').more || '').trim(); } catch (e) {}
-    var BK = res[4], SC = BK && res[3], r = res[0], who = res[1], c = r.cred || { men: 0, earned: 0, cert: 0, proof: 0, proofTotal: 0, labs: 0, labsTotal: 0, attendance: { rate: null, perDay: [] } }, im = r.impact;
+    var SV = {}; try { SV = JSON.parse(ppStore(ppCoKey('bmaiFunderEdits')) || '{}'); } catch (e) {} var more = String(SV.more || '').trim();
+    var BK = res[4], T = res[5], SC = BK && res[3], r = res[0], who = res[1], c = r.cred || { men: 0, earned: 0, cert: 0, proof: 0, proofTotal: 0, labs: 0, labsTotal: 0, attendance: { rate: null, perDay: [] } }, im = r.impact;
     var foot = function (n) { return '<footer><span>A program of Mumineen Community Development Corporation</span><span class="km">Powered by <img src="../knowmark-lockup.png?v=2" alt="knowmark by Know More"></span><span>Page ' + n + ' of 2</span></footer>'; };
     var head = '<header><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"><span>Impact report | ' + E('funder', '[FUNDER NAME]') + '</span></header>';
     var tile = function (v, t, m, col) { return '<div class="tile" style="border-top:4px solid ' + col + '"><b>' + v + '</b><span class="t">' + t + '</span><span class="m">' + m + '</span></div>'; };
@@ -85,34 +85,32 @@ main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighte
     var p1 = '<section class="page">' + head + '<main>' +
       '<div style="display:flex;flex-direction:column;gap:8px"><span class="k">' + ppEsc((co || {}).track || 'Track B') + ', Career Advance | ' + ppEsc(ct.full) + '</span><h1>Cohort impact report</h1><span class="sub">' + ct.span + ' | English Foundation Building (CICF) | Prepared for ' + E('funder2', '[FUNDER NAME]') + ' by ' + E('by', (who.first + ' ' + (who.last || '')).trim() + (who.role === 'lead' ? ', lead facilitator' : ', facilitator')) + '</span></div>' +
       '<p class="line">' + ppEsc(im.line) + '</p>' +
-      '<section style="display:flex;flex-direction:column;gap:12px"><h2>At a glance</h2><div class="tiles' + (SC ? ' seven' : '') + '">' +
-        tile(im.trained, 'Men trained', im.cohorts + (im.cohorts === 1 ? ' cohort' : ' cohorts') + ', Track B', '#ffbb00') +
-        tile(im.contactHours, 'Contact hours', held + (held === 1 ? ' session day' : ' session days') + ' so far', '#ffbb00') +
+      '<section class="col"><h2>At a glance</h2><div class="tiles five">' +
+        tile(im.trained + (c.men ? '<small> of ' + c.men + '</small>' : ''), 'Men trained', 'One day or more', '#ffbb00') +
+        tile(im.contactHours, 'Contact hours', held + (held === 1 ? ' session day' : ' session days'), '#ffbb00') +
         tile(c.attendance.rate == null ? 'n/a' : c.attendance.rate + '%', 'Attendance', 'Across all sessions', '#0f6b58') +
-        (SC ? '' : tile(c.earned, 'Earned the credential', 'Of ' + c.men + ' men', '#0f6b58') + tile(sg(r.np.nps), 'Program NPS', 'Would recommend BMAI', '#45c4a8')) +
-        (SC ? tile(sg(r.np.nps), 'Program NPS', 'Would recommend BMAI', '#45c4a8') : '') +
-        tile(sg(r.nf.nps), 'Facilitator NPS', 'Rated by the men', '#45c4a8') +
-        (tile(r.conf.now == null ? 'n/a' : r.conf.now, 'AI confidence', r.conf.before == null ? 'Out of 5' : 'Up from ' + r.conf.before + ', out of 5', '#c3bcb1')) +
-        tile(r.rate == null ? 'n/a' : r.rate + '%', 'Responded', r.n + ' User Reviews', '#c3bcb1') + '</div></section>' +
-      (SC ? '<section style="display:flex;flex-direction:column;gap:8px"><h2>Grant targets</h2><table class="sc"><thead><tr><th scope="col">Outcome</th><th scope="col">Result</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead><tbody>' + grantRows(BK, r, SC).map(function (x) { return '<tr><td>' + x.t + (x.m ? ' (12 months)' : '') + '</td><td><b>' + (x.v ? x.v.replace(/ (\(.*)/, '</b> $1<b>') : 'Not tracked yet') + '</b></td><td>' + x.gt + '</td><td>' + (x.v ? x.s : '') + '</td></tr>'; }).join('') + '</tbody></table><p class="note">Targets are from the ' + ppEsc(BK.grant.name) + ', for the whole grant. This report also counts the BMAI and Google AI Professional credentials and added duties at work, which the application did not list. The first work check-in is due ' + ppEsc(BK.first) + '.</p></section>' : '') +
+        tile(sg(r.np.nps), 'Program NPS', 'From ' + r.n + ' reviews', '#45c4a8') +
+        tile(r.conf.now == null ? 'n/a' : (r.conf.before == null ? '' : r.conf.before + '<small> to </small>') + r.conf.now, 'AI confidence', 'Before, now (of 5)', '#45c4a8') + '</div></section>' +
+      (SC ? '<section style="display:flex;flex-direction:column;gap:8px"><h2>Grant targets</h2><table class="sc"><thead><tr><th scope="col">Outcome</th><th scope="col">Result</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead><tbody>' + grantRows(BK, r, SC).map(function (x) { return '<tr><td>' + x.t + (x.m ? ' (12 months)' : '') + '</td><td><b>' + (x.v ? x.v.replace(/ (\(.*)/, '</b> $1<b>') : 'Not tracked yet') + '</b></td><td>' + x.gt + '</td><td>' + (x.v ? x.s : '') + '</td></tr>'; }).join('') + '</tbody></table><p class="note">Targets are from the ' + ppEsc(BK.grant.name) + ', for the whole grant. This report also counts the BMAI and Google AI Professional credentials and added duties at work, which the application did not list. The first work check-in is due ' + ppEsc(BK.first) + '.</p></section><section class="panel"><p class="body"><b>The BMAI AI-Ready Professional credential is new.</b> It was not in the ' + ppEsc(BK.grant.name) + '. An industry certificate shows what a man knows. This one shows what he can do at work: he attends at least ' + SC.need + ' of ' + SC.days + ' days, a facilitator approves all 8 pieces of his Proof Packet, and he is scored on six workplace AI skills. Anyone can verify it online. It adds to the industry certificates; it does not replace them.</p></section>' : '') +
       '<section style="display:flex;flex-direction:column;gap:' + (SC ? 6 : 10) + 'px"><h2>Attendance by day</h2>' + (SC ? '<div class="days">' : '') + c.attendance.perDay.map(function (d) { return '<div class="row"><span>' + ppEsc(SC ? String(d.label).split(' | ')[0] : d.label) + '</span><div class="tr">' + (d.marked ? '<i style="width:' + d.pct + '%"></i>' : '') + '</div><b>' + (d.marked ? d.pct + '%' : (d.upcoming ? 'Upcoming' : 'n/a')) + '</b></div>'; }).join('') + (SC ? '</div>' : '') +
       '<p class="note">Late and Left early count as attended. The BMAI credential requires 3 of 4 days.</p></section>' + (SC ? '<p class="body"><b>What the numbers mean:</b> ' + E('words', '[What the results tell us, and what changes next, in two sentences]') + '</p>' + (more ? '<p class="body" id="more"><b>Also:</b> ' + E('more', more) + '</p>' : '') : '') +
       '</main>' + foot(1) + '</section>';
     var dims = r.gap.filter(function (g) { return g.m != null; });
     var q = r.quotes.filter(function (x) { return x.q.length < 170; }).slice(0, 4);
     var ch = r.changes.filter(function (x) { x = String(x.t || '').trim(); return x.length >= 12 && !/^(n\/?a|none|nothing|not sure|no|great|good|we.?re good|everything)\b/i.test(x); }).slice(0, 2);
+    var mini = function (v, t) { return '<li><b>' + v + '</b> ' + t + '</li>'; }, cty = BK && BK.known ? Math.round(BK.county.marion / BK.known * 100) : null;
+    var half = Math.ceil(dims.length / 2), bars = function (L) { return '<div>' + L.map(function (g) { return '<div class="dim"><span>' + ppEsc(g.men) + '</span><div class="tr"><i style="width:' + (g.m / 5 * 100) + '%"></i></div><b>' + g.m.toFixed(1) + '</b></div>'; }).join('') + '</div>'; };
     var p2 = '<section class="page p2">' + head + '<main>' +
-      '<section style="display:flex;flex-direction:column;gap:10px"><h2>What the men said</h2><p class="note">Average out of 5, from ' + r.n + ' User Reviews</p>' +
-        dims.map(function (g) { return '<div class="dim"><span>' + ppEsc(g.men) + '</span><div class="tr"><i style="width:' + (g.m / 5 * 100) + '%"></i></div><b>' + g.m.toFixed(1) + '</b></div>'; }).join('') + '</section>' +
-      '<section style="display:flex;flex-direction:column;gap:10px"><h2>In their words</h2><p class="note">Shared with permission.</p><div class="quotes">' +
+      '<div class="two"><section class="panel"><h2>Where the men come from</h2>' + (cty == null ? '<p class="body"><b>Not tracked yet.</b> ' + ((co || {}).id === 'c1' ? 'Starting with the next cohort, each man gives his city, state, county and ZIP code when he signs up.' : 'This fills in as the men set up their profiles.') + '</p>' :
+          '<p class="body"><b class="big">' + cty + '%</b> live in Marion County (' + BK.county.marion + ' of ' + BK.known + (BK.known < BK.men ? ' who told us' : '') + '). Target: ' + BK.grant.county + '%.</p>' + (fdFrom(BK) ? '<p class="body">' + ppEsc(fdFrom(BK)) + '</p>' : '')) + '</section>' +
+        '<section class="panel"><h2>What they built</h2><p class="body">' + (T && T.builds ? ppEsc(fdBuilt(T, fdThemes((co || {}).id, SV.themes))) : '<b>Not tracked yet.</b> This fills in as the men save their work.') + '</p>' + (c.proof || c.labs ? '<ul class="mini">' + mini(c.proof + ' of ' + c.proofTotal, 'Proof Packet pieces approved by a facilitator') + mini(c.labs, 'labs finished') + mini(c.cert, 'Google AI Professional Certificates earned') + '</ul>' : '') + '</section></div>' +
+      '<section class="col"><h2>What the men said</h2><p class="note">Average out of 5, from ' + r.n + ' User Reviews' + (r.rate == null ? '' : ' (' + r.rate + '% of those possible)') + '. Facilitator NPS: ' + sg(r.nf.nps) + '.</p>' + (dims.length ? '<div class="two">' + bars(dims.slice(0, half)) + bars(dims.slice(half)) + '</div>' : '') + '</section>' +
+      '<section class="col"><h2>In their words</h2><p class="note">Shared with permission.</p><div class="quotes">' +
         (q.length ? q.map(function (x) { return '<blockquote class="quote">&ldquo;' + ppEsc(x.q) + '&rdquo;<small>' + (x.who ? ppEsc(x.who) + ', ' : '') + 'Track B</small></blockquote>'; }).join('') : '<p class="note">No shareable quotes yet.</p>') + '</div></section>' +
-      '<section style="display:flex;flex-direction:column;gap:10px"><h2>Credential progress</h2><p class="note">BMAI credential: 3 of 4 days, all 8 Proof Packet pieces approved and a released scorecard.</p><div class="cred">' +
-        tile(c.earned + ' of ' + c.men, 'BMAI credential earned', 'At the time of this report', '#ffbb00') + tile(c.cert + ' of ' + c.men, 'Google AI Professional Certificate', 'Earned so far', '#0f6b58') +
-        tile(c.proof + ' of ' + c.proofTotal, 'Proof Packet pieces approved', 'Reviewed by facilitators', '#45c4a8') + tile(c.labs, 'Lab builds completed', 'Across the hub labs', '#c3bcb1') + '</div></section>' +
-      '<section style="display:flex;flex-direction:column;gap:10px"><h2>What we heard, and what we\'re changing</h2><div class="chg">' +
+      '<section class="col"><h2>What we heard, and what we\'re changing</h2><div class="chg">' +
         (ch.length ? ch.map(function (x, i) { return '<div>' + ppEsc(fdCut(x.t)) + '</div><div>' + E('chg' + i, '[What we are changing for the next cohort]') + '</div>'; }).join('') : '<div>' + E('heard0', '[What the men asked for]') + '</div><div>' + E('chg0', '[What we are changing for the next cohort]') + '</div>') + '</div></section>' +
-      '<section style="display:flex;flex-direction:column;gap:8px"><h2>About the program</h2><p class="body">Black Men in AI Track B is a four-day, employer-sponsored intensive. In-person sessions pair with the BMAI Hub, where the men check in daily, complete labs and build a Proof Packet that facilitators review. Graduates earn the BMAI credential and work toward the Google AI Professional Certificate.</p></section>' +
-      '<div class="next"><b>Next cohort</b> ' + E('nextwhen', 'January 2027') + ' | ' + E('dates', '[DATES]') + ' | ' + E('seats', '[SEATS]') + ' seats<br>Questions about this report: ' + E('contact', (who.first + ' ' + (who.last || '')).trim()) + ', ' + E('email', '[EMAIL]') + '</div>' +
+      '<section class="col"><h2>About the program</h2><p class="body">Black Men in AI Track B is a four-day, in-person intensive, backed by the BMAI Hub, where men check in, finish labs and turn in their work.</p></section>' +
+      '<div class="next"><b>Next cohort</b> ' + (SV.dates && String(SV.dates).indexOf(String(SV.nextwhen || 'January').slice(0, 3)) >= 0 ? '' : E('nextwhen', 'January 2027') + ' | ') + E('dates', '[DATES]') + (SV.seats || !SV.dates ? '<span> | ' + E('seats', '[SEATS]') + ' seats</span>' : '') + '<br>Questions about this report: ' + E('contact', (who.first + ' ' + (who.last || '')).trim()) + ', ' + E('email', '[EMAIL]') + '</div>' +
       '</main>' + foot(2) + '</section>';
     out.innerHTML = p1 + p2;
     var saved = {}; try { saved = JSON.parse(ppStore(ppCoKey('bmaiFunderEdits')) || '{}'); } catch (e) {}
@@ -123,7 +121,7 @@ main.tighter{gap:8px;padding-top:12px}main.tighter h1{font-size:30px}main.tighte
         try { ppStore(ppCoKey('bmaiFunderEdits'), JSON.stringify(saved)); } catch (e) {}
       });
     });
-    var fit = function () { [].forEach.call(document.querySelectorAll('.page main'), function (m) { var pg = m.parentNode, f = pg.querySelector('footer'), over = function () { return f.getBoundingClientRect().bottom > pg.getBoundingClientRect().bottom - 23 || m.lastElementChild.getBoundingClientRect().bottom > f.getBoundingClientRect().top - 6; }; m.classList.remove('tight', 'tighter'); if (over()) m.classList.add('tight'); if (over()) m.classList.add('tighter'); }); };
+    var fit = function () { [].forEach.call(document.querySelectorAll('.page main'), function (m) { var pg = m.parentNode, f = pg.querySelector('footer'), over = function () { return f.getBoundingClientRect().bottom > pg.getBoundingClientRect().bottom - 23 || m.lastElementChild.getBoundingClientRect().bottom > f.getBoundingClientRect().top - 6; }; m.classList.remove('tight', 'tighter', 'tightest'); if (over()) m.classList.add('tight'); if (over()) m.classList.add('tighter'); if (over()) m.classList.add('tightest'); }); };
     fit(); addEventListener('input', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }).catch(function (e) { out.innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
   document.getElementById('pdf').onclick = function () {

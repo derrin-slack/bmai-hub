@@ -214,7 +214,7 @@ function inTools() {
   return inCard('Builds with each tool', t.tools.length ? '<p class="pgn">' + t.builds + (t.builds === 1 ? ' build' : ' builds') + ' from ' + roMen(t.men) + '. One build can use several tools. It counts what each man picked for \u201cWhich AI tool did you use?\u201d in Proof Packet piece 5.</p><div class="inbars">' + t.tools.map(function (x) { return '<div><span>' + ppEsc(x.tool) + '</span><i><u style="width:' + (x.n / max * 100) + '%"></u></i><b>' + x.n + '</b></div>'; }).join('') + '</div>' : '<p>No builds saved yet. This fills in as the men save Proof Packet piece 5.</p>');
 }
 /* the two funder reports: same records, same saved details */
-var FDW = { pdf: ['PDF Report', 'funder.html?v=4'], book: ['Designed Report', 'book.html?v=2'] }, FDPICK = 'pdf';
+var FDW = { pdf: ['PDF Report', 'funder.html?v=5'], book: ['Designed Report', 'book.html?v=3'] }, FDPICK = 'pdf';
 function fdWay(k, t) { return '<a data-fdopen="' + k + '" href="' + FDW[k][1] + '" target="_blank" rel="noopener"><b>' + FDW[k][0] + '</b><span>' + t + '</span></a>'; }
 function inFund(r) {
   var im = r.impact;
@@ -378,7 +378,7 @@ function fdStatus() {
 }
 /* The report opens once "What the numbers mean" is written. The form comes up first when it is blank. */
 function fdWords() { var w = String(fdSaved().words || '').trim(); return w.length >= 12 && !/^\[/.test(w); }
-var FDK = ['words', 'more', 'funder', 'by', 'nextwhen', 'dates', 'seats', 'contact', 'email'];
+var FDK = ['words', 'more', 'themes', 'funder', 'by', 'nextwhen', 'dates', 'seats', 'contact', 'email'];
 function fdForm(r) {
   var s = fdSaved(), who = WHO || {}, e = ppEsc, C = coNow(), chg = ((EVS.whole || r).changes || []).filter(function (x) { return fdKeep(x.t); }).slice(0, 2);
   var v = function (k, d) { var x = s[k]; return e(x && !/^\[/.test(x) ? x : (d || '')); };
@@ -387,6 +387,7 @@ function fdForm(r) {
     '<div' + (FDASK ? ' class="notice"' : '') + '><label for="fd_words" class="pgl">What the numbers mean</label><textarea id="fd_words" class="pgta" rows="4" maxlength="420" aria-describedby="fdleft" placeholder="Two sentences: what the results tell us, and what changes next">' + v('words') + '</textarea><small id="fdleft"></small></div>' +
     (chg.length ? '<fieldset><legend>What we heard, and what we are changing</legend>' + chg.map(function (x, i) { return '<div><label for="fd_chg' + i + '">They said: \u201c' + e(fdCut(x.t)) + '\u201d</label><input id="fd_chg' + i + '" type="text" maxlength="140" value="' + v('chg' + i) + '" placeholder="One line on what changes for the next cohort"></div>'; }).join('') + '</fieldset>' : '') +
     '<div><label for="fd_more" class="pgl">Anything else to include</label><textarea id="fd_more" class="pgta" rows="2" maxlength="280" aria-describedby="fdmleft" placeholder="Optional: a win, a partner to thank, or a need">' + v('more') + '</textarea><small id="fdmleft"></small></div>' +
+    f('themes', 'Three themes in what the men built', e(fdThemes(PP_CO || 'c1', s.themes)), 'For example, saving time at work, serving the community, and finding a job', '') +
     '<div class="fdg">' + f('funder', 'Funder name', v('funder'), 'For example, IAAQLI') + f('by', 'Prepared by', v('by', (who.first || '') + ' ' + (who.last || '') + (who.role === 'lead' ? ', lead facilitator' : '')), 'Your name and role') + '</div><div class="fdg three">' + f('nextwhen', 'Next cohort', v('nextwhen', PP_CO === 'c1' || !PP_CO ? 'January 2027' : ''), 'Month and year') + f('dates', 'Next cohort dates', v('dates'), 'For example, Jan 16 to 17 and Jan 23 to 24', 'wide') + f('seats', 'Open seats', v('seats'), '15') + '</div><div class="fdg">' + f('contact', 'Questions go to', v('contact', 'Mumineen CDC'), 'Name or organization') + f('email', 'Contact email', v('email', 'connect@mumineencdc.org'), 'name@example.org') + '</div></form>' +
     '<aside class="pgcard fdprev" aria-label="How it prints"><h2>How it prints</h2><div id="fdprev" aria-live="polite"></div><div class="pgacts">' + pgBtn('PDF Report', 'data-fdgo="pdf"', 'gold') + pgBtn('Designed Report', 'data-fdgo="book"') + pgBtn('Save Only', 'id="fdsave"') + (FDASK ? pgBtn('Open Anyway', 'id="fdany"') : '') + '</div><p id="fdm" role="status" class="pgn"></p></aside></div>';
 }

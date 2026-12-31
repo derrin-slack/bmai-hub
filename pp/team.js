@@ -31,6 +31,12 @@ function grantRows(b, i, s) {
     { k: 'later', m: 1, t: 'Moved into AI roles or training', v: null, gt: 'Count', s: NT }
   ];
 }
+/* Themes in what the men built: typed in the report form, or written here for a cohort whose builds have been read. */
+var FD_THEMES = { c1: 'saving time at work, serving the community, and building a career or business' };
+function fdThemes(id, saved) { return String(saved || FD_THEMES[id] || '').trim().replace(/[.\s]+$/, ''); }
+function fdNum(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+function fdBuilt(T, th) { return fdNum(T.men, 'man', 'men') + ' built ' + fdNum(T.builds, 'project', 'projects') + (th ? ', in ' + (th.split(/, | and /).length > 2 ? 'three themes' : 'these themes') + ': ' + th : ' from their own work') + '.'; }
+function fdFrom(b) { var t = b.towns || [], o = b.county.other + b.county.out; return !o ? '' : fdNum(o, 'man', 'men') + ' came from outside Marion County' + (t.length ? ': ' + (t.length > 1 ? t.slice(0, -1).slice(0, 5).join('; ') + (t.length > 6 ? '; and others' : '; and ' + t[t.length - 1]) : t[0]) : '') + '.'; }
 /* Shorten a man's words at the end of a word, for the funder report and its form. */
 function fdCut(t) { t = String(t || '').trim(); return t.length <= 140 ? t : t.slice(0, 137).replace(/[\s,.;:]+\S*$/, '') + '...'; }
 function scoLoad() { SCO = null; ppCall('aScore', [K]).then(function (s) { SCO = s; }, function (e) { console.error(e); SCO = false; }).then(function () { if (TAB === 'in' && EVS.ins && !INF) inRender(); }); }
