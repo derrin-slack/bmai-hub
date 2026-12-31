@@ -12,7 +12,7 @@ function navWaiting() { return (LIST || []).reduce(function (a, m) { return a + 
 function navMap() {
   var lead = roLead(), me = WHO && WHO.personal, co = PP_CO ? '&co=' + PP_CO : '';
   return [
-    ['today', 'Today', [['db', 'Dashboard'], ['at', 'Attendance'], ['ch', 'Check-Ins'], ['su', 'Support', supNew()]]],
+    ['today', 'Today', [['db', 'Dashboard'], dpOn() && ['dp', 'Day Plan'], ['at', 'Attendance'], ['ch', 'Check-Ins'], ['su', 'Support', supNew()]]],
     ['learn', 'Learners', [['rs:all', 'Roster'], ['rs:ready', 'Ready for Day One'], ['rs:pods', 'Pods'], me && ['', 'Cohort Directory', 0, '/pp/packet.html?v=directory&f=1' + co, true]]],
     ['proof', 'Labs and Proof', [['pp', 'Proof Packets', navWaiting()], ['rs:boards', 'Build Boards'], ['sc', 'Scorecards']]],
     ['rep', 'Reports', [['in', 'Insights'], ['rn', 'Release Notes'], ['cl', 'Change Log'], ['in:funder', 'Funder Report']]],

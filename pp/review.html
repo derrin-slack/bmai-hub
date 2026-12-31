@@ -15,7 +15,7 @@
 <script src="team.js?v=2"></script>
 <script src="fac-live.js?v=4"></script>
 <script src="messages.js?v=2"></script>
-<link rel="stylesheet" href="pages.css?v=2">
+<link rel="stylesheet" href="pages.css?v=3">
 <style>
 .chips .chip{border:0;cursor:default;background:none}
 .qrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
@@ -160,12 +160,13 @@
 <footer id="tfoot" style="display:none;max-width:1140px;margin:28px auto 40px;padding:0 20px;font-size:14px;color:#545455"><a href="#" data-tour="1" style="font-weight:700;color:#0f6b58">Take the tour</a> | a two-minute look at the Facilitator Hub</footer>
 </div></div>
 <script src="libart.js?v=1"></script>
-<script src="menu.js?v=2"></script>
-<script src="dash.js?v=3"></script>
-<script src="pages.js?v=1"></script>
+<script src="menu.js?v=3"></script>
+<script src="dash.js?v=4"></script>
+<script src="pages.js?v=2"></script>
 <script src="pages2.js?v=1"></script>
 <script src="logi.js?v=1"></script>
-<script src="tour.js?v=3"></script>
+<script src="plan.js?v=1"></script>
+<script src="tour.js?v=4"></script>
 <script>
 var K = null, LIST = [], SEL = null, MAN = null, DIRTY = {}, TAB = 'db', ATD = null, ATR = null, QUEUE = [], WHO = null, SCL = [], SCS = null, SCM = null;
 function flush(id, beacon) {
@@ -186,7 +187,7 @@ var STD = {
   cast: ['All four roles have a tool', 'Each "why" is his own reason']
 };
 function start() {
-  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') { TAB = 'in'; INV = 'tools'; } if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'log') TAB = 'cl'; if (q.get('tab') === 'messages') TAB = 'mg'; if (q.get('tab') === 'signatures') TAB = 'sg'; if (q.get('tab') === 'library') { TAB = 'lib'; if (q.get('sub') === 'men') LIBS = 'men'; } if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
+  var q = new URLSearchParams(location.search); if (q.get('m')) SEL = q.get('m'); if (q.get('tab') === 'challenge') TAB = 'ch'; if (q.get('tab') === 'scores') TAB = 'sc'; if (q.get('tab') === 'tools') { TAB = 'in'; INV = 'tools'; } if (q.get('tab') === 'roster') TAB = 'rs'; if (q.get('tab') === 'support') TAB = 'su'; if (q.get('tab') === 'packets' || q.get('m')) TAB = 'pp'; if (q.get('tab') === 'attendance') TAB = 'at'; if (q.get('tab') === 'release') TAB = 'rn'; if (q.get('tab') === 'insights') TAB = 'in'; if (q.get('tab') === 'log') TAB = 'cl'; if (q.get('tab') === 'messages') TAB = 'mg'; if (q.get('tab') === 'signatures') TAB = 'sg'; if (q.get('tab') === 'plan') TAB = 'dp'; if (q.get('tab') === 'library') { TAB = 'lib'; if (q.get('sub') === 'men') LIBS = 'men'; } if (/^(ready|pods|boards|tasks)$/.test(q.get('sub') || '')) RSUB = q.get('sub');
   K = ppStore('ppK');
   if (!K) return keyView();
   loadList();
@@ -228,6 +229,7 @@ function render() {
   document.getElementById('meta').innerHTML = (WHO ? '<span class="mhide">Signed in as ' + ppEsc(WHO.first) + (WHO.role === 'lead' ? ' (lead facilitator)' : '') + (WHO.personal ? '' : ' (shared key)') + '</span>' : '') + '<a href="#" data-lview="1" style="color:#ffbb00;font-size:13px;font-weight:700"><span class="mhide">Switch to learner view</span><span class="mshow">Learner view</span></a> ' + '<a href="#" data-signout="1" style="color:#c9c2b6;font-size:13px">Sign out</a>';
   document.getElementById('coslot').innerHTML = coPick(); coBind(); if (COS.length > 1) ppStore('ppCo', PP_CO);
   document.getElementById('tfoot').style.display = ''; tourMaybe();
+  if (TAB === 'dp') { dpView(); return; }
   if (TAB === 'sg') { sgView(); return; }
   if (TAB === 'lib') { libView(); return; }
   if (TAB === 'su') { suView(); return; }
@@ -253,7 +255,7 @@ var DB = null, DBF = 'all';
 var ST = { ready: ['Credential ready', '#e0f4ef', '#0f6b58'], track: ['On track', '#e9e5de', '#14110f'], risk: ['At risk', '#fbeceb', '#9c2b2b'], missed: ['Missed too many days', '#9c2b2b', '#ffffff'] };
 function dbView() {
   app.innerHTML = rtabs() + '<div class="dbw"><div class="center"><span class="spin"></span> Loading your dashboard...</div></div>'; bindRtabs();
-  lgLoad(); ppCall('aDash', [K]).then(function (r) { DB = r; dbRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
+  lgLoad(); dpLoad(function () { if (TAB === 'db') dpFill(); }); ppCall('aDash', [K]).then(function (r) { DB = r; dbRender(); }).catch(function (e) { app.querySelector('.dbw').innerHTML = '<div class="err">' + ppEsc(e.message) + '</div>'; });
 }
 /* Watch list outreach: Text, Call and Email with a starter message, plus a shared "reached out" note. */
 var WICO = { text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
