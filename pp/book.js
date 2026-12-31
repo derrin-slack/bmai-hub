@@ -1,4 +1,4 @@
-/* Designed funder report. Same records as funder.html (aInsights, aScore, aCoList) plus the AI Tools list already on Insights.
+/* Designed funder report. Same records as funder.html (aInsights, aScore, aCoList) plus the AI Tools list and the grant record (aBook).
    Nothing is guessed: a number with no record behind it reads "Not tracked yet" or its block is left out. Claims number their sources in the order they appear. */
 (function () {
   var K = ppStore('ppK'), out = document.getElementById('book'), nav = document.getElementById('bknav'), todo = document.getElementById('todo');
@@ -6,9 +6,9 @@
   var ed = document.getElementById('bkedit'); if (PP_CO) ed.href += '&co=' + encodeURIComponent(PP_CO);
   var saved = function () { try { return JSON.parse(ppStore(ppCoKey('bmaiFunderEdits')) || '{}'); } catch (e) { return {}; } }, NT = 'Not tracked yet', AT = 0, NAMES = ['Cover', 'At a Glance', 'Proof', 'What’s Next'];
   var sg = function (v) { return v > 0 ? '+' + v : String(v); }, e = ppEsc, pl = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
-  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aCoList', [K]), ppCall('aScore', [K]).catch(function () { return null; }), ppCall('aTools', [K]).catch(function () { return null; })]).then(function (res) { paint(res[0], res[1], res[2], res[3]); }).catch(function (x) { out.innerHTML = '<div class="err">' + e(x.message) + '</div>'; });
+  Promise.all([ppCall('aInsights', [K, 'all']), ppCall('aCoList', [K]), ppCall('aScore', [K]).catch(function () { return null; }), ppCall('aTools', [K]).catch(function () { return null; }), ppCall('aBook', [K]).catch(function () { return null; })]).then(function (res) { paint(res[0], res[1], res[2], res[3], res[4]); }).catch(function (x) { out.innerHTML = '<div class="err">' + e(x.message) + '</div>'; });
 
-  function paint(r, cl, S, T) {
+  function paint(r, cl, S, T, B) {
     var co = cl.list.filter(function (c) { return c.id === (PP_CO || cl.current); })[0], ct = ppCoText(co), D = saved(), val = function (k) { var x = String(D[k] || '').trim(); return x && !/^\[/.test(x) ? x : ''; };
     var c = r.cred || {}, days = (c.attendance || {}).perDay || [], held = days.filter(function (d) { return d.marked; }), any = held.length > 0, men = S ? S.enrolled : c.men, im = r.impact || {}, open = !any || !S || !S.over;
     var need = S ? S.need : 3, tot = S ? S.days : 4, short = function (l) { return String(l).split(' | ')[0]; }, date = function (l) { return String(l).split(' | ')[1] || ''; };
@@ -16,18 +16,23 @@
 
     /* numbered source notes, only for claims that are on the page */
     var SRC = {
-      fin: ['Finished.', 'BMAI Hub attendance: men who came to at least ' + need + ' of ' + tot + ' days, out of everyone enrolled.'],
-      att: ['Attendance.', 'BMAI Hub attendance, marked for each man at each session. Late and left early count as attended.'],
-      hrs: ['Contact hours.', 'Hours each session ran, times the men who came that day.'],
-      cred: ['BMAI credential.', 'Men who met every requirement: ' + need + ' of ' + tot + ' days, all 8 Proof Packet pieces approved and a released scorecard.'],
-      nps: ['Net Promoter Score.', pl(r.n, 'User Review', 'User Reviews') + '. The share who scored 9 or 10, minus the share who scored 0 to 6.'],
-      conf: ['Confidence.', 'The same User Reviews. Each man rated himself before that day and right now, so this is his own view, not a skills test.'],
-      labs: ['Lab builds.', 'Labs the men finished on the BMAI Hub.'],
-      pp: ['Proof Packets.', 'Pieces a facilitator reviewed and approved, out of 8 for each man.'],
-      goog: ['Google certificate.', 'Google AI Professional Certificates the men finished and reported on the hub.'],
-      tools: ['Tools.', 'What each man picked for “Which AI tool did you use?” in his Proof Packet. One build can use several.'],
-      quote: ['Quotes.', 'User Reviews, only from men who said yes to sharing. Names are left out.'],
-      later: ['Promotions.', 'The program asks each man 12 months after graduation.']
+      fin: ['Finished.', 'Men marked present at least ' + need + ' of ' + tot + ' days, out of everyone enrolled.'],
+      att: ['Attendance.', 'Marked on the BMAI Hub at each session. Late and left early count.'],
+      hrs: ['Contact hours.', 'Session hours times the men who came.'],
+      cred: ['BMAI credential.', need + ' of ' + tot + ' days, all 8 Proof Packet pieces approved and a scorecard.'],
+      nps: ['Net Promoter Score.', pl(r.n, 'User Review', 'User Reviews') + '. Share scoring 9 or 10, minus share scoring 0 to 6.'],
+      conf: ['Confidence.', 'Same reviews. Each man rated himself, before and now. It is not a skills test.'],
+      labs: ['Lab builds.', 'Labs finished on the BMAI Hub.'],
+      pp: ['Proof Packets.', 'Pieces a facilitator approved, out of 8 a man.'],
+      goog: ['Google certificate.', 'Google AI Professional, reported by the men.'],
+      tools: ['Tools.', 'What each man picked in his Proof Packet. One build can use several.'],
+      quote: ['Quotes.', 'User Reviews, only where a man said yes to sharing.'],
+      later: ['Work outcomes.', 'Men report these at 3, 6 and 12 months' + (B ? '; the first check-in is due ' + e(B.first) : '') + '.'],
+      men: ['Enrolled.', 'Everyone on the hub roster for each open or finished cohort, by ' + e(B ? B.grant.by : '') + '.'],
+      held: ['Counted credentials.', 'BMAI and Google AI Professional. AWS, Microsoft and Google AI Essentials count too, but the hub does not record them yet.'],
+      county: ['Where men live.', 'What each man gave in his profile. ZIP codes with one or two men show no count. Map: U.S. Census Bureau.'],
+      grant: ['Grant targets.', B ? 'From the ' + e(B.grant.name) + ', for the whole grant through ' + e(B.grant.by) + '. This report also counts the BMAI and Google AI Professional credentials and added duties at work, which the application did not list.' : ''],
+      built: ['Builds.', 'Described only where a man said yes.']
     }, used = [], n = function (k) { var i = used.indexOf(k); if (i < 0) i = used.push(k) - 1; return '<sup><a href="#s' + (i + 1) + '" data-src="' + (i + 1) + '" aria-label="Source note ' + (i + 1) + '">' + (i + 1) + '</a></sup>'; };
     var foot = function (p, by) { return '<div class="ft">' + (by ? '<span class="by">Powered by <img src="../knowmark-lockup.png?v=2" alt="knowmark by Know More"></span>' : '<span>Black Men in AI | ' + e(ct.full) + '</span>') + '<b>' + p + '</b></div>'; };
     var stat = function (ok, v, k, t) { return '<div class="st">' + (ok ? '<b>' + v + n(k) + '</b>' : '<b class="nt">' + NT + '</b>') + '<span>' + t + '</span></div>'; };
@@ -48,12 +53,18 @@
     if (!any) h2 = 'Results fill in once the first session is held.';
     else if (done && S.over) h2 = S.done + ' of ' + men + ' men finished, and ' + (c.earned || 0) + ' earned the BMAI credential.';
     else h2 = pl(im.trained, 'man has', 'men have') + ' trained so far, across ' + pl(held.length, 'session', 'sessions') + '.';
-    var p3 = '<section class="pg"><span class="k">At a glance</span><h2>' + h2 + '</h2><div class="four">' +
-      stat(done && (S.over || S.done > 0), fin + '%', 'fin', 'finished the program' + (done ? ' (' + S.done + ' of ' + men + ')' : '') + ', at least ' + need + ' of ' + tot + ' days') +
+    var geo = B && B.known, cty = geo ? B.county : {}, WHERE = function () { return ''; }, cs = geo ? Math.round(cty.marion / B.known * 100) : 0;
+    if (geo) {
+      var ZN = {}; B.zips.forEach(function (z) { ZN[z.z] = z.n || 1; }); var tone = function (v) { return !v ? '#f1ede5' : v < 3 ? '#bfe6dc' : v < 5 ? '#45c4a8' : '#0f6b58'; }, off = B.zips.filter(function (z) { return !ZMAP.z[z.z]; }).length, big = B.zips.filter(function (z) { return z.n; }), on = B.zips.length - off;
+      WHERE = function () { return '<div class="geo"><svg viewBox="-2 -2 ' + (ZMAP.w + 4) + ' ' + (ZMAP.h + 4) + '" role="img" aria-label="Map of Marion County by ZIP code. ' + e(big.length ? big.map(function (z) { return z.z + ': ' + z.n + ' men'; }).join(', ') : 'No ZIP code has three or more men') + '">' + Object.keys(ZMAP.z).map(function (z) { return '<path d="' + ZMAP.z[z][2] + '" fill="' + tone(ZN[z]) + '" stroke="#8d857a" stroke-width=".8" stroke-linejoin="round"/>'; }).join('') + big.filter(function (z) { return ZMAP.z[z.z]; }).map(function (z) { var m = ZMAP.z[z.z]; return '<text x="' + m[0] + '" y="' + (m[1] + 6) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + (z.n > 4 ? '#fff' : '#14110f') + '">' + z.n + '</text>'; }).join('') + '</svg>' +
+        '<div><h3>Where the men live</h3><p><b class="bigp">' + cs + '%' + n('county') + '</b> live in Marion County (' + cty.marion + ' of ' + (B.known < B.men ? 'the ' : '') + pl(B.known, 'man', 'men') + (B.known < B.men ? ' who told us' : '') + '). <b>Grant target: ' + B.grant.county + '%</b></p>' + (on ? '<p class="mut">They come from ' + pl(on, 'ZIP code', 'ZIP codes') + ' on this map.</p>' : '') + '<ul class="key"><li><i style="background:' + tone(1) + '"></i>1 or 2 men</li>' + (big.length ? '<li><i style="background:' + tone(3) + '"></i>3 or 4</li><li><i style="background:' + tone(5) + '"></i>5 or more</li>' : '') + '</ul></div></div>'; };
+    } else if (B) WHERE = function () { return '<p class="mut"><b>Where the men live:</b> ' + NT + '. ' + ((co || {}).id === 'c1' ? 'Men give their county and ZIP code at sign-up starting with the next cohort.' : 'It fills in as men set up their profiles.') + '</p>'; };
+    var p3 = '<section class="pg' + (geo ? ' hasgeo' : '') + '"><span class="k">At a glance</span><h2>' + h2 + '</h2><div class="four">' +
+      stat(done && (S.over || S.done > 0), fin + '%', 'fin', 'finished the program' + (done ? ' (' + S.done + ' of ' + men + ')' : '') + ', at least ' + need + ' of ' + tot + ' days' + (B ? '. <b>Grant target: ' + B.grant.done + '%</b>' : '')) +
       stat(cp.rate != null, cp.rate + '%', 'att', 'average attendance across ' + (any ? pl(held.length, 'session', 'sessions') : 'all sessions')) +
       stat(any && im.contactHours > 0, im.contactHours, 'hrs', 'contact hours of in-person training') +
       stat(any && (S && S.over || c.earned > 0), c.earned, 'cred', 'earned the BMAI credential' + (any && men ? ' (of ' + men + ')' : '')) + '</div>' +
-      '<div class="dark">' + (r.np && r.np.nps != null ? '<b>' + sg(r.np.nps) + n('nps') + '</b><p>Net Promoter Score, on a scale from -100 to +100. It shows how likely the men are to recommend the program.</p>' : '<p><span class="nt">' + NT + '.</span> Net Promoter Score comes from the first User Reviews.</p>') + '</div>' + (any ? '<p class="mut">' + im.trained + ' of ' + men + ' men came to at least one day.</p>' : '') + foot(3) + '</section>';
+      '<div class="dark">' + (r.np && r.np.nps != null ? '<b>' + sg(r.np.nps) + n('nps') + '</b><p>Net Promoter Score, on a scale from -100 to +100. It shows how likely the men are to recommend the program.</p>' : '<p><span class="nt">' + NT + '.</span> Net Promoter Score comes from the first User Reviews.</p>') + '</div>' + (any && !geo ? '<p class="mut">' + im.trained + ' of ' + men + ' men came to at least one day.</p>' : '') + WHERE() + foot(3) + '</section>';
     var ah = !any ? 'Attendance by session' : held.length === 1 ? 'Attendance was ' + f.pct + '% on ' + short(f.label) : f.pct === l.pct ? 'Attendance held at ' + l.pct + '% from ' + short(f.label) + ' to ' + short(l.label) : 'Attendance went from ' + f.pct + '% on ' + short(f.label) + ' to ' + l.pct + '% on ' + short(l.label);
     var cf = r.conf || {}, both = cf.now != null && cf.before != null, ch = !both ? 'Confidence, before and after' : 'Confidence ' + (cf.now > cf.before ? 'rose' : cf.now < cf.before ? 'went' : 'stayed') + (cf.now === cf.before ? ' at ' + cf.now : ' from ' + cf.before + ' to ' + cf.now) + ' out of 5';
     var hb = function (t, v, cls) { return '<span>' + t + '</span><i><u class="' + cls + '" style="width:' + v / 5 * 100 + '%"></u></i><b>' + v + '</b>'; };
@@ -61,10 +72,10 @@
       '<h3 style="margin-top:12px">' + ch + (both ? n('conf') : '') + '</h3>' + (both ? '<div class="hb">' + hb('Before', cf.before, 'bf') + hb('Right now', cf.now, '') + '</div><p class="mut">The question: “How confident are you using AI tools for real work?” Averages from ' + pl(r.n, 'User Review', 'User Reviews') + '.</p>' : '<p class="nt">' + NT + '. It comes from the User Reviews.</p>') + foot(4) + '</section>';
 
     /* 3. proof of progress */
-    var row = function (t, ok, v, k) { return '<tr><th scope="row">' + t + '</th><td' + (ok ? '' : ' class="nt"') + '>' + (ok ? v : NT) + '</td><td>' + (ok || k === 'later' ? n(k) : '') + '</td></tr>'; };
-    var p5 = '<section class="pg"><span class="k">Practice and proof</span><h2>' + (c.proof > 0 ? 'The men didn’t just attend. They built things a facilitator signed off on.' : 'What the men build, and what a facilitator signs off on.') + '</h2><table><thead><tr><th scope="col">Outcome</th><th scope="col">Result</th><th scope="col">Source</th></tr></thead><tbody>' +
-      row('Lab builds finished', c.labs > 0, c.labs, 'labs') + row('Proof Packet pieces approved', c.proof > 0, c.proof + ' of ' + c.proofTotal, 'pp') + row('BMAI credential earned', any && (S && S.over || c.earned > 0), c.earned + ' of ' + men, 'cred') + row('Google AI Professional Certificate earned', c.cert > 0, c.cert + ' of ' + men, 'goog') + row('Promoted or took on more at work' + (S && S.promoDue ? ' (we ask in ' + e(S.promoDue) + ')' : ''), false, '', 'later') + '</tbody></table>' +
-      '<h3 style="margin-top:6px">What they built with</h3>' + (T && T.builds ? '<p>' + pl(T.men, 'man', 'men') + ' saved ' + pl(T.builds, 'build', 'builds') + ' from their own work.' + n('tools') + ' The tools they used most, and how many builds used each:</p><ul class="chips">' + T.tools.slice(0, 5).map(function (x) { return '<li>' + e(x.tool) + ' <b>' + x.n + '</b></li>'; }).join('') + '</ul>' : '<p class="nt">' + NT + '. This fills in as the men save their builds.</p>') + foot(5) + '</section>';
+    var g3 = [[c.labs > 0, c.labs, 'labs', 'lab builds finished'], [c.proof > 0, c.proof + '<small> of ' + c.proofTotal + '</small>', 'pp', 'Proof Packet pieces approved'], [c.cert > 0, c.cert, 'goog', 'Google AI certificates earned']], bl = B ? B.builds : [];
+    var rows = B && S ? grantRows(B, r, S) : [], p5 = '<section class="pg"><span class="k">Practice and proof</span><h2>' + (c.proof > 0 ? 'They built it, and a facilitator signed off.' : 'What the men build and earn') + '</h2><div class="three">' + g3.map(function (x) { return '<div>' + (x[0] ? '<b>' + x[1] + n(x[2]) + '</b>' : '<b class="nt">' + NT + '</b>') + '<span>' + x[3] + '</span></div>'; }).join('') + '</div>' +
+      (rows.length ? '<table><thead><tr><th scope="col">Grant outcome</th><th scope="col">Result</th><th scope="col">Target' + n('grant') + '</th></tr></thead><tbody>' + rows.map(function (x, i) { return (x.m && !rows[i - 1].m ? '<tr class="grp"><th colspan="3" scope="colgroup">Within 12 months of graduation</th></tr>' : '') + '<tr><th scope="row">' + x.t + (x.v || x.k === 'later' ? n(x.k) : '') + '</th><td' + (x.v ? '' : ' class="nt"') + '>' + (x.v ? x.v.replace(/ (\(.*)/, ' <small>$1</small>') : NT) + '</td><td class="tg">' + x.gt + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+      '<h3>What they built' + (bl.length ? '' : ' with') + '</h3>' + (bl.length ? '<ul class="blt">' + bl.slice(0, 2).map(function (x) { return '<li><b>' + e(x.n) + '.</b> ' + e(fdCut(x.w)) + n('built') + '</li>'; }).join('') + '</ul>' : '') + (T && T.builds ? '<p class="tl">' + pl(T.men, 'man', 'men') + ' saved ' + pl(T.builds, 'build', 'builds') + ' from their own work.' + n('tools') + ' Tools used most: ' + T.tools.slice(0, 5).map(function (x) { return '<b>' + e(x.tool) + '</b>&nbsp;' + x.n; }).join(', ') + '.</p>' : '<p class="nt">' + NT + '. This fills in as the men save their builds.</p>') + foot(5) + '</section>';
     var Q = (r.quotes || []).filter(function (x) { return x.q.length >= 25 && x.q.length < 170; }), rank = Q.map(function (x, i) { return i; }).sort(function (a, b) { var w = function (i) { return Math.abs(Q[i].q.length - 95); }; return w(a) - w(b); });
     var pick = [], qk = ppCoKey('bmaiBookQuotes'); try { pick = JSON.parse(ppStore(qk) || '[]').map(function (t) { for (var i = 0; i < Q.length; i++) if (Q[i].q === t) return i; return -1; }).filter(function (i) { return i >= 0; }); } catch (x) {}
     rank.forEach(function (i) { if (pick.length < 2 && pick.indexOf(i) < 0 && (!pick.length || Q[pick[0]].day !== Q[i].day)) pick.push(i); }); rank.forEach(function (i) { if (pick.length < 2 && pick.indexOf(i) < 0) pick.push(i); });
@@ -76,7 +87,7 @@
     /* 4. next steps and sources */
     var keep = function (x) { x = String(x.t || '').trim(); return x.length >= 12 && !/^(n\/?a|none|nothing|not sure|no|great|good|we.?re good|everything)\b/i.test(x); }, said = (r.changes || []).filter(keep).slice(0, 2), recs = [];
     said.forEach(function (x, i) { var a = val('chg' + i); if (a) recs.push('<b>' + e(a) + '</b><small>The men said: “' + e(fdCut(x.t)) + '”</small>'); else left.push(i ? 'the second change' : 'the first change'); });
-    if (S && S.promoDue) recs.push('<b>Follow up 12 months after graduation.</b><small>In ' + e(S.promoDue) + ', the program asks each man if he was promoted or took on more.' + n('later') + '</small>');
+    if (S && S.promoDue) recs.push('<b>Check in with each man at 3, 6 and 12 months.</b><small>Ask about jobs, raises, added duties and AI training.' + (B ? ' The first check-in is due ' + e(B.first) + '.' : '') + n('later') + '</small>');
     var W = ['', 'One step', 'Two steps', 'Three steps'], nw = /^([A-Z][a-z]{2})[a-z]* (\d{4})$/.exec(val('nextwhen')), nx = nw && val('dates').indexOf(nw[1]) >= 0 ? val('dates') + (val('dates').indexOf(nw[2]) < 0 ? ', ' + nw[2] : '') : [val('nextwhen'), val('dates')].filter(Boolean).join(', '), seats = val('seats'), who = val('contact'), mail = val('email');
     var p7 = '<section class="pg"><span class="k">What’s next</span><h2>' + (recs.length ? W[recs.length] + ' we recommend from here' : 'Next steps come from the men’s reviews') + '</h2>' + (recs.length ? '<ol class="rec">' + recs.map(function (x, i) { return '<li><b>' + (i + 1) + '</b><span>' + x + '</span></li>'; }).join('') + '</ol>' : '<p class="nt">' + NT + '. Recommendations fill in after the first User Reviews.</p>') +
       (nx ? '<div class="box"><b>Next cohort:</b> ' + e(nx) + (seats ? '. ' + e(seats) + ' open ' + (seats === '1' ? 'seat' : 'seats') : '') + '.</div>' : '') + (who || mail ? '<div class="fn" style="margin-top:auto"><span>Questions about this report? Contact ' + e([who, mail].filter(Boolean).join(', ')) + '.</span></div>' : '') + foot(7).replace('class="ft"', 'class="ft"' + (who || mail ? ' style="margin-top:0"' : '')) + '</section>';
@@ -84,7 +95,7 @@
 
     out.innerHTML = [[p1, p2], [p3, p4], [p5, p6], [p7, p8]].map(function (x, i) { return '<div class="sp" data-i="' + i + '" role="group" aria-label="' + NAMES[i] + '">' + x.join('') + '</div>'; }).join('');
     todo.hidden = !left.length && any; todo.innerHTML = (any ? '' : '<b>' + e((co || {}).name || 'This cohort') + ' has not met yet</b> Most of this report says “' + NT + '” until attendance is taken on Day 1.') + (left.length && any ? '<b>Before you send it</b> Add ' + left.join(', ').replace(/, ([^,]*)$/, left.length > 2 ? ', and $1' : ' and $1') + ' in Edit Details. Blank parts are left out of the report.' : '');
-    [].forEach.call(out.querySelectorAll('[data-sw]'), function (b) { b.onclick = function () { var s = +b.getAttribute('data-sw'), i = pick[s]; do { i = (i + 1) % Q.length; } while (pick.indexOf(i) >= 0); pick[s] = i; ppStore(qk, JSON.stringify(pick.map(function (j) { return Q[j].q; }))); paint(r, cl, S, T); var again = out.querySelector('[data-sw="' + s + '"]'); if (again) again.focus(); }; });
+    [].forEach.call(out.querySelectorAll('[data-sw]'), function (b) { b.onclick = function () { var s = +b.getAttribute('data-sw'), i = pick[s]; do { i = (i + 1) % Q.length; } while (pick.indexOf(i) >= 0); pick[s] = i; ppStore(qk, JSON.stringify(pick.map(function (j) { return Q[j].q; }))); paint(r, cl, S, T, B); var again = out.querySelector('[data-sw="' + s + '"]'); if (again) again.focus(); }; });
     [].forEach.call(out.querySelectorAll('[data-src]'), function (a) { a.onclick = function () { go(3); }; });
     go(AT); fit();
   }

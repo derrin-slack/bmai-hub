@@ -820,7 +820,7 @@ function buildsForm(d, dis) {
       }).join('') + '</div><input type="text" id="f_o' + n + '" name="o' + n + '" placeholder="Name the other tool" value="' + ppEsc(other) + '" style="max-width:320px;display:' + (other ? 'block' : 'none') + '"' + dis + '></div>' +
       '<div class="full"><label for="f_d' + n + '">What would you do differently?</label><input id="f_d' + n + '" name="d' + n + '" type="text" value="' + ppEsc(f['d' + n] || '') + '"' + dis + '></div></div>' +
       '<div class="files" id="bf' + n + '">' + files.map(function (x) { return '<div class="file" style="background:rgba(255,255,255,.7)"><span>' + ppEsc(x.name) + '</span><span><button data-open="' + x.id + '">Open</button>' + (dis ? '' : '<button data-rm="' + x.id + '">Remove</button>') + '</span></div>'; }).join('') + '</div><div id="bum' + n + '"></div>' +
-      '<label class="own"><input type="checkbox" name="k' + n + '" value="yes"' + (f['k' + n] === 'yes' ? ' checked' : '') + dis + '> This is my own work, and it shares no one\'s private information.</label></div>';
+      '<label class="own"><input type="checkbox" name="k' + n + '" value="yes"' + (f['k' + n] === 'yes' ? ' checked' : '') + dis + '> This is my own work, and it shares no one\'s private information.</label>' + (CW ? '<label class="own"><input type="checkbox" name="p' + n + '" value="yes"' + (f['p' + n] === 'yes' ? ' checked' : '') + dis + '> Optional: BMAI may describe this build in reports to our funders. They won\'t see my name.</label>' : '') + '</div>';
   }
   return h + '</form>';
 }

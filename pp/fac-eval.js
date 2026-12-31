@@ -214,7 +214,7 @@ function inTools() {
   return inCard('Builds with each tool', t.tools.length ? '<p class="pgn">' + t.builds + (t.builds === 1 ? ' build' : ' builds') + ' from ' + roMen(t.men) + '. One build can use several tools. It counts what each man picked for \u201cWhich AI tool did you use?\u201d in Proof Packet piece 5.</p><div class="inbars">' + t.tools.map(function (x) { return '<div><span>' + ppEsc(x.tool) + '</span><i><u style="width:' + (x.n / max * 100) + '%"></u></i><b>' + x.n + '</b></div>'; }).join('') + '</div>' : '<p>No builds saved yet. This fills in as the men save Proof Packet piece 5.</p>');
 }
 /* the two funder reports: same records, same saved details */
-var FDW = { pdf: ['PDF Report', 'funder.html?v=3'], book: ['Designed Report', 'book.html?v=1'] }, FDPICK = 'pdf';
+var FDW = { pdf: ['PDF Report', 'funder.html?v=4'], book: ['Designed Report', 'book.html?v=2'] }, FDPICK = 'pdf';
 function fdWay(k, t) { return '<a data-fdopen="' + k + '" href="' + FDW[k][1] + '" target="_blank" rel="noopener"><b>' + FDW[k][0] + '</b><span>' + t + '</span></a>'; }
 function inFund(r) {
   var im = r.impact;

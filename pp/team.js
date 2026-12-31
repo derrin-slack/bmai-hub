@@ -16,6 +16,21 @@ function scoRows(s, i) {
     { t: 'Promoted or took on more', m: 'Asked 12 months after graduation', v: 'Due ' + s.promoDue, bar: 0, goal: g.promo, gt: g.promo + '%', s: ['Too early', 'n'], later: 1 }
   ];
 }
+/* Grant rows for both funder reports. b: aBook, i: aInsights, s: aScore. Insights keeps the program's own goals (scoRows). */
+function grantRows(b, i, s) {
+  var g = b.grant, any = s.held > 0, NT = 'Not tracked yet', P = function (x, y) { return y ? Math.round(x / y * 100) : null; }, st = function (v, t) { return v == null ? NT : v >= t ? 'Met target' : s.over ? 'Below target' : 'So far'; };
+  var seen = any && (s.over || s.done > 0), d = seen ? P(s.done, s.enrolled) : null, h = seen && b.fin ? P(b.held, b.fin) : null, all = seen && b.fin ? P(b.held, s.enrolled) : null, c = b.known ? P(b.county.marion, b.known) : null, pc = function (v, x, y) { return v == null ? null : v + '% (' + x + ' of ' + y + ')'; };
+  return [
+    { k: 'men', t: 'Men enrolled, all cohorts', v: String(b.enrolled), gt: String(g.men), s: b.enrolled >= g.men ? 'Met target' : 'So far' },
+    { k: 'fin', t: 'Finished the program', v: pc(d, s.done, s.enrolled), gt: g.done + '%', s: st(d, g.done) },
+    { k: 'held', t: 'Credential, of finishers', v: pc(h, b.held, b.fin), gt: g.cred + '%', s: st(h, g.cred) },
+    { k: 'held', t: 'Credential, of all enrolled', v: pc(all, b.held, s.enrolled), gt: 'None', s: all == null ? NT : 'For context' },
+    { k: 'county', t: 'Live in Marion County', v: pc(c, b.county.marion, b.known), gt: g.county + '%', s: st(c, g.county) },
+    { k: 'later', m: 1, t: 'Working, or using AI at work', v: null, gt: g.work + '%', s: NT },
+    { k: 'later', m: 1, t: 'Employed men with a raise, promotion or more duties', v: null, gt: g.rise + '%', s: NT },
+    { k: 'later', m: 1, t: 'Moved into AI roles or training', v: null, gt: 'Count', s: NT }
+  ];
+}
 /* Shorten a man's words at the end of a word, for the funder report and its form. */
 function fdCut(t) { t = String(t || '').trim(); return t.length <= 140 ? t : t.slice(0, 137).replace(/[\s,.;:]+\S*$/, '') + '...'; }
 function scoLoad() { SCO = null; ppCall('aScore', [K]).then(function (s) { SCO = s; }, function (e) { console.error(e); SCO = false; }).then(function () { if (TAB === 'in' && EVS.ins && !INF) inRender(); }); }
