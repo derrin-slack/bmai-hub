@@ -103,4 +103,14 @@
   addEventListener('resize', size); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (out.querySelector('.pg')) fit(); });
   addEventListener('keydown', function (ev) { if (ev.target.closest && ev.target.closest('input,textarea,select')) return; if (ev.key === 'ArrowRight') go(AT + 1); if (ev.key === 'ArrowLeft') go(AT - 1); });
   document.getElementById('bkpdf').onclick = function () { window.print(); };
+  /* Booklet: eight pages on two sheets, in the order that reads correctly once folded. The cover sits on the right, so it lands on the front. */
+  var dlg = document.getElementById('folddlg'), fold = document.getElementById('fold');
+  document.getElementById('bkfold').onclick = function () { if (out.querySelector('.pg')) dlg.showModal(); };
+  document.getElementById('foldno').onclick = function () { dlg.close(); };
+  document.getElementById('foldgo').onclick = function () {
+    dlg.close(); fit(); var P = out.querySelectorAll('.pg'); fold.innerHTML = '';
+    [[8, 1], [2, 7], [6, 3], [4, 5]].forEach(function (pair) { var s = document.createElement('div'); s.className = 'sp on'; pair.forEach(function (n) { var c = P[n - 1].cloneNode(true); [].forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); }); s.appendChild(c); }); fold.appendChild(s); });
+    document.body.classList.add('folding'); window.print();
+  };
+  addEventListener('afterprint', function () { document.body.classList.remove('folding'); fold.innerHTML = ''; });
 })();

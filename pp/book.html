@@ -13,10 +13,12 @@
 <script src="team.js?v=2"></script>
 </head>
 <body>
-<header class="bar"><div class="bl"><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"><b>Designed report</b></div><div class="ba"><a class="bb" id="bkedit" href="review.html?tab=report">Edit Details</a><button type="button" class="bb gold" id="bkpdf">Save PDF</button></div></header>
+<header class="bar"><div class="bl"><img src="bmai-logo-cream.png?v=tm1" alt="Black Men in AI"><b>Designed report</b></div><div class="ba"><a class="bb" id="bkedit" href="review.html?tab=report">Edit Details</a><button type="button" class="bb" id="bkfold">Print Booklet</button><button type="button" class="bb gold" id="bkpdf">Save PDF</button></div></header>
 <div id="todo" class="todo" hidden></div>
 <main id="book" aria-live="polite"><p class="load">Loading the report...</p></main>
 <nav class="tabs" id="bknav" aria-label="Report pages" hidden></nav>
+<div id="fold" hidden></div>
+<dialog id="folddlg" aria-labelledby="foldh"><h2 id="foldh">Print and fold it</h2><p>It prints on two letter sheets. In the print window, choose these settings:</p><ul><li>Print on both sides</li><li>Flip on the <b>short</b> edge</li><li>Landscape, 100% size</li></ul><p>Stack the two sheets, then fold them in half with the cover facing out. Add two staples on the fold if you like.</p><div><button type="button" class="bb gold" id="foldgo">Print Now</button><button type="button" class="bb dk" id="foldno">Cancel</button></div></dialog>
 <script src="book.js?v=1"></script>
 </body>
 </html>
